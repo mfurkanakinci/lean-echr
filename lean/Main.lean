@@ -780,15 +780,14 @@ def buildGoldenJson : String :=
 -- 3. Independent 30-Case HUDOC Pilot Evaluator (`lake exe echr pilot30`)
 -- ============================================================================
 
-private def pilotRowJson
+private def pilotRowJsonWithCanon
     (pilotId hudocItemId moduleCode provision evaluationMode : String)
-    (canonicalIdx : Nat) (vs : List Verdict) : String :=
+    (canonV : Verdict) (vs : List Verdict) : String :=
   let satN := vs.countP (fun v => v.status == .sat)
   let violN := vs.countP (fun v => v.status == .viol)
   let undetN := vs.countP (fun v => v.status == .undet)
   let confN := vs.countP (fun v => v.status == .conf)
   let invariant := (satN == vs.length) || (violN == vs.length) || (undetN == vs.length) || (confN == vs.length)
-  let canonV := vs.getD canonicalIdx Verdict.mkSat
   "    {" ++
     "\"pilotId\": " ++ jsonStr pilotId ++ ", " ++
     "\"hudocItemId\": " ++ jsonStr hudocItemId ++ ", " ++
@@ -804,7 +803,13 @@ private def pilotRowJson
     "\"canonicalUncertain\": " ++ jsonStrList (canonV.uncertain.map uncertainStr) ++
   "}"
 
-def buildPilot30Json : String :=
+private def pilotRowJson
+    (pilotId hudocItemId moduleCode provision evaluationMode : String)
+    (canonicalIdx : Nat) (vs : List Verdict) : String :=
+  pilotRowJsonWithCanon pilotId hudocItemId moduleCode provision evaluationMode
+    (vs.getD canonicalIdx Verdict.mkSat) vs
+
+private def buildPilot30Rows : List String :=
   let m1Rs := Echr.Reasoning.JurisdictionAttributionDefeasible.allJurisdictionReadings
   let m2Rs := Echr.Reasoning.AdmissibilityDefeasible.allReadings
   let m3Rs := Echr.Reasoning.DerogationAbuseDefeasible.allDerogationAbuseReadings
@@ -1110,12 +1115,799 @@ def buildPilot30Json : String :=
       lackOfIndividualDecisionDueToOwnCulpableConduct := .yes
     })
 
-  let rows := [
+  [
     p01, p02, p03, p04, p05, p06, p08, p09, p10, p11, p12, p13,
     p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p28, p30
   ]
+
+def buildPilot30Json : String :=
+  let rows := buildPilot30Rows
   "{\n" ++
   "  \"source\": \"lake exe echr pilot30\",\n" ++
+  "  \"inScopeEvaluatedCases\": " ++ toString rows.length ++ ",\n" ++
+  "  \"results\": [\n" ++
+  String.intercalate ",\n" rows ++ "\n" ++
+  "  ]\n" ++
+  "}"
+
+-- ============================================================================
+-- 4. Independent 100-Case Pan-European HUDOC Benchmark (`lake exe echr pilot100`)
+-- ============================================================================
+
+private def pilot100M1Rows : List String :=
+  let rs := Echr.Reasoning.JurisdictionAttributionDefeasible.allJurisdictionReadings
+  let cR := Echr.Reasoning.JurisdictionAttributionDefeasible.r_strasbourg
+  let evalA1 (inp : Echr.Reasoning.JurisdictionAttributionDefeasible.Art1Input) :=
+    (Echr.Reasoning.JurisdictionAttributionDefeasible.evalArt1Jurisdiction cR inp,
+     rs.map fun r => Echr.Reasoning.JurisdictionAttributionDefeasible.evalArt1Jurisdiction r inp)
+  let evalComp (inp : Echr.Reasoning.JurisdictionAttributionDefeasible.CompetenceInput) :=
+    (Echr.Reasoning.JurisdictionAttributionDefeasible.evalFullCompetence cR inp,
+     rs.map fun r => Echr.Reasoning.JurisdictionAttributionDefeasible.evalFullCompetence r inp)
+  -- P100-031 Assanidze v. Georgia [GC] (territorial jurisdiction over autonomous region -> .sat)
+  let (c31, v31) := evalComp Echr.Reasoning.JurisdictionAttributionDefeasible.assanidzeScenario
+  let r31 := pilotRowJsonWithCanon "P100-031" "001-61875" "M1" "Art. 1 (territorial)" "reading_parametric_16" c31 v31
+  -- P100-032 Ilascu and Others v. Moldova and Russia [GC] (restricted metropolitan control positive duty -> .sat)
+  let (c32, v32) := evalComp Echr.Reasoning.JurisdictionAttributionDefeasible.ilascuMoldovaScenario
+  let r32 := pilotRowJsonWithCanon "P100-032" "001-61886" "M1" "Art. 1 (positive duty)" "reading_parametric_16" c32 v32
+  -- P100-033 Jaloud v. the Netherlands [GC] (checkpoint physical authority in Iraq -> .sat)
+  let (c33, v33) := evalA1 Echr.Reasoning.JurisdictionAttributionDefeasible.jaloudArt1Scenario
+  let r33 := pilotRowJsonWithCanon "P100-033" "001-148367" "M1" "Art. 1 (checkpoint)" "reading_parametric_16" c33 v33
+  -- P100-034 Hassan v. the United Kingdom [GC] (custody in Iraq military camp -> Art. 1 jurisdiction .sat)
+  let hassanInp : Echr.Reasoning.JurisdictionAttributionDefeasible.Art1Input := {
+    location := .extraterritorial
+    withinEspaceJuridique := false
+    physicalCustodyDetention := .yes
+  }
+  let (c34, v34) := evalA1 hassanInp
+  let r34 := pilotRowJsonWithCanon "P100-034" "001-146501" "M1" "Art. 1 (custody)" "reading_parametric_16" c34 v34
+  -- P100-035 Silih v. Slovenia [GC] (detachable procedural Art. 2 obligation after critical date -> .sat)
+  let r35 := pilotRowJsonWithCanon "P100-035" "001-92142" "M1" "Art. 35 § 3(a) (ratione temporis)" "reading_parametric_16"
+    (Echr.Reasoning.JurisdictionAttributionDefeasible.evalRationeTemporis cR ⟨1993, 5, 19⟩ Echr.Reasoning.JurisdictionAttributionDefeasible.silihTemporisScenario)
+    (rs.map fun r => Echr.Reasoning.JurisdictionAttributionDefeasible.evalRationeTemporis r ⟨1993, 5, 19⟩ Echr.Reasoning.JurisdictionAttributionDefeasible.silihTemporisScenario)
+  -- P100-036 Janowiec and Others v. Russia [GC] (pre-1950 Katyn massacre outside temporal jurisdiction -> .viol)
+  let r36 := pilotRowJsonWithCanon "P100-036" "001-127684" "M1" "Art. 35 § 3(a) (ratione temporis)" "reading_parametric_16"
+    (Echr.Reasoning.JurisdictionAttributionDefeasible.evalRationeTemporis cR ⟨1940, 4, 15⟩ Echr.Reasoning.JurisdictionAttributionDefeasible.janowiecTemporisScenario)
+    (rs.map fun r => Echr.Reasoning.JurisdictionAttributionDefeasible.evalRationeTemporis r ⟨1940, 4, 15⟩ Echr.Reasoning.JurisdictionAttributionDefeasible.janowiecTemporisScenario)
+  -- P100-037 Avotins v. Latvia [GC] (Brussels I mutual recognition under Bosphorus presumption -> .sat)
+  let avotinsInp : Echr.Reasoning.JurisdictionAttributionDefeasible.BosphorusInput := {
+    strictIoMembershipObligation := true
+    stateHadDiscretion := .no
+    ioSupervisoryMachineryFullyDeployed := .yes
+    ioEquivalentProtection := .yes
+    manifestDeficiency := .no
+  }
+  let r37 := pilotRowJsonWithCanon "P100-037" "001-163114" "M1" "Art. 1 (Bosphorus)" "reading_parametric_16"
+    (Echr.Reasoning.JurisdictionAttributionDefeasible.evalBosphorusScrutiny cR avotinsInp)
+    (rs.map fun r => Echr.Reasoning.JurisdictionAttributionDefeasible.evalBosphorusScrutiny r avotinsInp)
+  -- P100-038 M.N. and Others v. Belgium [GC] (embassy humanitarian visa applications outside Art. 1 jurisdiction -> .viol)
+  let (c38, v38) := evalA1 Echr.Reasoning.JurisdictionAttributionDefeasible.mnVBelgiumEmbassyScenario
+  let r38 := pilotRowJsonWithCanon "P100-038" "001-202468" "M1" "Art. 1 (diplomatic)" "reading_parametric_16" c38 v38
+  [r31, r32, r33, r34, r35, r36, r37, r38]
+
+private def pilot100M2Rows : List String :=
+  let rs := Echr.Reasoning.AdmissibilityDefeasible.allReadings
+  let cR := Echr.Reasoning.AdmissibilityDefeasible.canonicalReading
+  -- P100-039 Vuckovic and Others v. Serbia [GC] (failure to exhaust effective constitutional appeal -> .viol)
+  let vuckovicInp : Echr.Reasoning.AdmissibilityDefeasible.AdmissibilityCase := {
+    effectiveRemedyExists := .yes
+    structurallyIneffective := .no
+    exhaustedInSubstance := .no
+    compliedWithFormalRules := .no
+  }
+  let r39 := pilotRowJsonWithCanon "P100-039" "001-142199" "M2" "Art. 35 § 1 (exhaustion)" "reading_parametric_16"
+    (Echr.Reasoning.AdmissibilityDefeasible.evalExhaustion cR vuckovicInp)
+    (rs.map fun r => Echr.Reasoning.AdmissibilityDefeasible.evalExhaustion r vuckovicInp)
+  -- P100-040 Roman Zakharov v. Russia [GC] (secret surveillance legislation potential victim status -> .sat)
+  let zakharovInp : Echr.Reasoning.AdmissibilityDefeasible.AdmissibilityCase := {
+    victimCategory := .potentialVictim
+    potentialVictimDemonstrated := .yes
+    victimStatusSubstantiated := .yes
+  }
+  let r40 := pilotRowJsonWithCanon "P100-040" "001-159324" "M2" "Art. 34 (secret surveillance)" "reading_parametric_16"
+    (Echr.Reasoning.AdmissibilityDefeasible.evalArt34Standing cR zakharovInp)
+    (rs.map fun r => Echr.Reasoning.AdmissibilityDefeasible.evalArt34Standing r zakharovInp)
+  -- P100-041 Scordino v. Italy (No. 1) [GC] (EVALUATIVE: domestic breach acknowledged, redress adequacy left .unknown -> .undet)
+  let v41 := Echr.Reasoning.AdmissibilityDefeasible.evalScordinoVictimRetention .yes .unknown
+  let r41 := pilotRowJsonWithCanon "P100-041" "001-72925" "M2" "Art. 34 (victim redress)" "reading_independent_direct" v41 [v41]
+  -- P100-042 Mocanu and Others v. Romania [GC] (continuing duty to investigate with due diligence -> .sat)
+  let mocanuInp : Echr.Reasoning.AdmissibilityDefeasible.AdmissibilityCase := {
+    continuingSituation := .yes
+    dueDiligenceRequired := true
+    dueDiligenceExercised := .yes
+    applicationDate := ⟨2009, 2, 13⟩
+    examinationDate := ⟨2014, 9, 17⟩
+  }
+  let r42 := pilotRowJsonWithCanon "P100-042" "001-146540" "M2" "Art. 35 § 1 (continuing)" "reading_parametric_16"
+    (Echr.Reasoning.AdmissibilityDefeasible.evalTimeLimit cR mocanuInp)
+    (rs.map fun r => Echr.Reasoning.AdmissibilityDefeasible.evalTimeLimit r mocanuInp)
+  -- P100-044 Gherghina v. Romania [GC] (dec.) (available domestic judicial remedies not exhausted -> .viol)
+  let gherghinaInp : Echr.Reasoning.AdmissibilityDefeasible.AdmissibilityCase := {
+    effectiveRemedyExists := .yes
+    structurallyIneffective := .no
+    exhaustedInSubstance := .no
+    compliedWithFormalRules := .no
+  }
+  let r44 := pilotRowJsonWithCanon "P100-044" "001-157408" "M2" "Art. 35 § 1 (exhaustion)" "reading_parametric_16"
+    (Echr.Reasoning.AdmissibilityDefeasible.evalExhaustion cR gherghinaInp)
+    (rs.map fun r => Echr.Reasoning.AdmissibilityDefeasible.evalExhaustion r gherghinaInp)
+  -- P100-046 Harkins v. UK [GC] (dec.) (EVALUATIVE: prior examination yes, relevant new info left .unknown -> .undet)
+  let harkinsInp : Echr.Reasoning.AdmissibilityDefeasible.AdmissibilityCase := {
+    isAnonymousToCourt := .no
+    alreadyExaminedByCourt := .yes
+    matterSubstantiallySame := .yes
+    containsRelevantNewInfo := .unknown
+  }
+  let v46 := Echr.Reasoning.AdmissibilityDefeasible.evalArt35_2 harkinsInp
+  let r46 := pilotRowJsonWithCanon "P100-046" "001-175502" "M2" "Art. 35 § 2(b)" "reading_independent_direct" v46 [v46]
+  [r39, r40, r41, r42, r44, r46]
+
+private def pilot100M3Rows : List String :=
+  let rs := Echr.Reasoning.DerogationAbuseDefeasible.allDerogationAbuseReadings
+  let cR := Echr.Reasoning.DerogationAbuseDefeasible.r_strasbourgGC
+  -- P100-047 Lawless v. Ireland (No. 3) (Art. 15 valid emergency derogation with short notice delay -> splits across strict notice!)
+  let lawless3Inp : Echr.Reasoning.DerogationAbuseDefeasible.Art15Input := {
+    targetRight := .art5Liberty
+    publicEmergencyThreateningNation := .yes
+    isTimeOfWar := .no
+    deathsFromLawfulActsOfWarIHL := .no
+    involvesDeathPenalty := .no
+    strictlyRequiredByExigencies := .yes
+    unjustifiablyDiscriminatory := .no
+    consistentWithOtherIntlLaw := .yes
+    noticeToSecretaryGeneral := .shortExcusedDelay
+  }
+  let r47 := pilotRowJsonWithCanon "P100-047" "001-57518" "M3" "Art. 15" "reading_parametric_16"
+    (Echr.Reasoning.DerogationAbuseDefeasible.evalArt15Derogation cR lawless3Inp).verdict
+    (rs.map fun r => (Echr.Reasoning.DerogationAbuseDefeasible.evalArt15Derogation r lawless3Inp).verdict)
+  -- P100-048 Brannigan and McBride v. UK (Art. 15 derogation for extended detention -> .sat)
+  let branniganInp : Echr.Reasoning.DerogationAbuseDefeasible.Art15Input := {
+    targetRight := .art5Liberty
+    publicEmergencyThreateningNation := .yes
+    isTimeOfWar := .no
+    deathsFromLawfulActsOfWarIHL := .no
+    involvesDeathPenalty := .no
+    strictlyRequiredByExigencies := .yes
+    unjustifiablyDiscriminatory := .no
+    consistentWithOtherIntlLaw := .yes
+    noticeToSecretaryGeneral := .promptAndComplete
+  }
+  let r48 := pilotRowJsonWithCanon "P100-048" "001-57819" "M3" "Art. 15" "reading_parametric_16"
+    (Echr.Reasoning.DerogationAbuseDefeasible.evalArt15Derogation cR branniganInp).verdict
+    (rs.map fun r => (Echr.Reasoning.DerogationAbuseDefeasible.evalArt15Derogation r branniganInp).verdict)
+  -- P100-049 Piermont v. France (Art. 16 cannot justify restricting MEP's political expression -> splits on Piermont scope!)
+  let piermontInp : Echr.Reasoning.DerogationAbuseDefeasible.Art16Input := {
+    invokedRight := .art10Expression
+    applicantIsAlien := .yes
+    applicantIsEuCitizen := .yes
+    applicantIsMep := .yes
+    politicalActivityLinkedToEuElectionsOrTerritory := .yes
+    activityIsPolitical := .yes
+    directlyAffectsPoliticalProcess := .yes
+    art18PurposeProfile := .solelyPrescribedPurpose
+  }
+  let r49 := pilotRowJsonWithCanon "P100-049" "001-57925" "M3" "Art. 16" "reading_parametric_16"
+    (Echr.Reasoning.DerogationAbuseDefeasible.evalArt16AlienPoliticalRestriction cR piermontInp)
+    (rs.map fun r => Echr.Reasoning.DerogationAbuseDefeasible.evalArt16AlienPoliticalRestriction r piermontInp)
+  -- P100-050 Navalnyy v. Russia [GC] (Art. 18 + Art. 5/11 predominant ulterior political purpose -> .viol)
+  let navalnyyInp : Echr.Reasoning.DerogationAbuseDefeasible.Art18Input := {
+    underlyingRight := some .art5Liberty
+    restrictionImposed := .yes
+    underlyingRightBreachedAlone := .yes
+    purposeProfile := .pluralityUlteriorPredominant
+  }
+  let r50 := pilotRowJsonWithCanon "P100-050" "001-187605" "M3" "Art. 18 + Art. 5" "reading_parametric_16"
+    (Echr.Reasoning.DerogationAbuseDefeasible.evalArt18UlteriorPurpose cR navalnyyInp).verdict
+    (rs.map fun r => (Echr.Reasoning.DerogationAbuseDefeasible.evalArt18UlteriorPurpose r navalnyyInp).verdict)
+  -- P100-051 Garaudy v. France (dec.) (Art. 17 Holocaust denial aimed at destruction of rights -> .viol bar applies)
+  let garaudyInp : Echr.Reasoning.DerogationAbuseDefeasible.Art17Input := {
+    invokedRight := .art10Expression
+    conductLevel := .aimedAtDestructionOfRights
+    invokedRightUsedToCarryOutOrJustifyDestruction := .yes
+  }
+  let r51 := pilotRowJsonWithCanon "P100-051" "001-23829" "M3" "Art. 17" "reading_parametric_16"
+    (Echr.Reasoning.DerogationAbuseDefeasible.evalArt17AbuseOfRights cR garaudyInp)
+    (rs.map fun r => Echr.Reasoning.DerogationAbuseDefeasible.evalArt17AbuseOfRights r garaudyInp)
+  -- P100-052 Norwood v. UK (dec.) (Art. 17 vehement attack against religious group incompatible with Convention values -> .viol bar applies)
+  let norwoodInp : Echr.Reasoning.DerogationAbuseDefeasible.Art17Input := {
+    invokedRight := .art10Expression
+    conductLevel := .aimedAtDestructionOfRights
+    invokedRightUsedToCarryOutOrJustifyDestruction := .yes
+  }
+  let r52 := pilotRowJsonWithCanon "P100-052" "001-67632" "M3" "Art. 17" "reading_parametric_16"
+    (Echr.Reasoning.DerogationAbuseDefeasible.evalArt17AbuseOfRights cR norwoodInp)
+    (rs.map fun r => Echr.Reasoning.DerogationAbuseDefeasible.evalArt17AbuseOfRights r norwoodInp)
+  [r47, r48, r49, r50, r51, r52]
+
+private def pilot100M4Rows : List String :=
+  let rs := Echr.Reasoning.RemediesExecutionDefeasible.allReadings
+  let cR := Echr.Reasoning.RemediesExecutionDefeasible.r_orthodox
+  -- P100-053 Paladi v. Moldova [GC] (Rule 39 interim measure non-compliance violates Art. 34 -> .viol)
+  let r53 := pilotRowJsonWithCanon "P100-053" "001-91702" "M4" "Art. 34 · Rule 39" "reading_parametric_16"
+    (Echr.Reasoning.RemediesExecutionDefeasible.evalRule39Compliance cR Echr.Reasoning.RemediesExecutionDefeasible.paladiCase)
+    (rs.map fun r => Echr.Reasoning.RemediesExecutionDefeasible.evalRule39Compliance r Echr.Reasoning.RemediesExecutionDefeasible.paladiCase)
+  -- P100-054 Tahsin Acar v. Turkey [GC] (defective unilateral declaration rejected -> .viol strike-out refused)
+  let r54 := pilotRowJsonWithCanon "P100-054" "001-61076" "M4" "Art. 37 § 1(c) · Rule 62A" "reading_parametric_16"
+    (Echr.Reasoning.RemediesExecutionDefeasible.evalArt37StrikeOut cR Echr.Reasoning.RemediesExecutionDefeasible.tahsinAcarCase)
+    (rs.map fun r => Echr.Reasoning.RemediesExecutionDefeasible.evalArt37StrikeOut r Echr.Reasoning.RemediesExecutionDefeasible.tahsinAcarCase)
+  -- P100-055 Yuriy Nikolayevich Ivanov v. Ukraine (Rule 61 pilot judgment on structural non-enforcement -> .sat pilot conditions met)
+  let ivanovInp : Echr.Reasoning.RemediesExecutionDefeasible.Rule61PilotJudgmentInput := {
+    structuralOrSystemicProblem := .yes
+    partiesViewsSought := .yes
+    operativeMeasuresIdentified := .yes
+    cloneApplicationsAdjourned := true
+    stateCompliedWithPilot := .no
+  }
+  let v55 := Echr.Reasoning.RemediesExecutionDefeasible.evalRule61PilotJudgment ivanovInp
+  let r55 := pilotRowJsonWithCanon "P100-055" "001-95032" "M4" "Art. 46 · Rule 61" "reading_independent_direct" v55 [v55]
+  -- P100-057 Torreggiani and Others v. Italy (Rule 61 pilot judgment on systemic prison overcrowding -> .sat pilot conditions met)
+  let torreggianiInp : Echr.Reasoning.RemediesExecutionDefeasible.Rule61PilotJudgmentInput := {
+    structuralOrSystemicProblem := .yes
+    partiesViewsSought := .yes
+    operativeMeasuresIdentified := .yes
+    cloneApplicationsAdjourned := true
+    stateCompliedWithPilot := .yes
+  }
+  let v57 := Echr.Reasoning.RemediesExecutionDefeasible.evalRule61PilotJudgment torreggianiInp
+  let r57 := pilotRowJsonWithCanon "P100-057" "001-115937" "M4" "Art. 46 · Rule 61" "reading_independent_direct" v57 [v57]
+  [r53, r54, r55, r57]
+
+private def pilot100M5Rows : List String :=
+  let rs := Echr.Reasoning.Articles2to4Defeasible.allReadings
+  let cR := Echr.Reasoning.Articles2to4Defeasible.canonicalStrasbourgReading
+  -- P100-059 Osman v. UK [GC] (authorities did not know or ought to have known of real immediate risk -> .sat no Art. 2 breach)
+  let v59 := Echr.Reasoning.Articles2to4Defeasible.evalArt2OsmanPreventiveDuty {
+    realAndImmediateRiskToLife := .yes
+    authoritiesKnewOrOughtToHaveKnown := .no
+    reasonableMeasuresTaken := .yes
+    imposesDisproportionateBurden := .no
+  }
+  let r59 := pilotRowJsonWithCanon "P100-059" "001-58257" "M5" "Art. 2 (Osman)" "reading_independent_direct" v59 [v59]
+  -- P100-060 Makaratzis v. Greece [GC] (chaotic police shooting operation lacked proper planning/control -> .viol)
+  let makaratzisInp : Echr.Reasoning.Articles2to4Defeasible.Art2UseOfForceInput := {
+    potentiallyLethalStateForce := .yes
+    purpose := .lawfulArrestOrPreventEscape_2_2_b
+    purposeFactuallyEstablished := .yes
+    actionLawfullyTaken := .no
+    absolutelyNecessary := .no
+    operationProperlyPlannedAndControlled := .no
+  }
+  let r60 := pilotRowJsonWithCanon "P100-060" "001-67820" "M5" "Art. 2 § 2" "reading_parametric_16"
+    (Echr.Reasoning.Articles2to4Defeasible.evalArt2UseOfForce cR makaratzisInp)
+    (rs.map fun r => Echr.Reasoning.Articles2to4Defeasible.evalArt2UseOfForce r makaratzisInp)
+  -- P100-061 Selmouni v. France [GC] (severe police custody beatings classified as torture -> .viol across all 16 readings)
+  let selmouniInp : Echr.Reasoning.Articles2to4Defeasible.Art3SubstantiveInput := {
+    treatmentClass := .torture
+    stateAttribution := .yes
+    inStateCustodyOrPoliceControl := .yes
+    unnecessaryPhysicalForceByStateAgent := .yes
+  }
+  let r61 := pilotRowJsonWithCanon "P100-061" "001-58287" "M5" "Art. 3 (torture)" "reading_parametric_16"
+    (Echr.Reasoning.Articles2to4Defeasible.evalArt3Substantive cR selmouniInp)
+    (rs.map fun r => Echr.Reasoning.Articles2to4Defeasible.evalArt3Substantive r selmouniInp)
+  -- P100-062 Gafgen v. Germany [GC] (threat of torture to locate kidnapped child; ticking-bomb pleaded -> absolute Art. 3 .viol)
+  let gafgenInp : Echr.Reasoning.Articles2to4Defeasible.Art3SubstantiveInput := {
+    treatmentClass := .inhumanTreatmentOrPunishment
+    stateAttribution := .yes
+    inStateCustodyOrPoliceControl := .yes
+    counterTerrorismOrTickingBombPleaded := true
+    proportionalityBalancingPleaded := true
+  }
+  let r62 := pilotRowJsonWithCanon "P100-062" "001-99015" "M5" "Art. 3 (absolute)" "reading_parametric_16"
+    (Echr.Reasoning.Articles2to4Defeasible.evalArt3Substantive cR gafgenInp)
+    (rs.map fun r => Echr.Reasoning.Articles2to4Defeasible.evalArt3Substantive r gafgenInp)
+  -- P100-063 Saadi v. Italy [GC] (expulsion to real Art. 3 risk despite terrorism/national security -> absolute .viol)
+  let v63 := Echr.Reasoning.Articles2to4Defeasible.evalArt3NonRefoulement {
+    removalOrExtraditionContemplated := .yes
+    removalStatus := .proposedPendingExecution
+    substantialGroundsRealRiskArt3 := .yes
+    nationalSecurityThreat := true
+    terrorismConvictionOrSuspicion := true
+  }
+  let r63 := pilotRowJsonWithCanon "P100-063" "001-85276" "M5" "Art. 3 (non-refoulement)" "reading_independent_direct" v63 [v63]
+  -- P100-064 Chahal v. UK [GC] (deportation to real Art. 3 risk despite national security -> absolute .viol)
+  let v64 := Echr.Reasoning.Articles2to4Defeasible.evalArt3NonRefoulement {
+    removalOrExtraditionContemplated := .yes
+    removalStatus := .proposedPendingExecution
+    substantialGroundsRealRiskArt3 := .yes
+    nationalSecurityThreat := true
+    applicantDangerousness := true
+  }
+  let r64 := pilotRowJsonWithCanon "P100-064" "001-58004" "M5" "Art. 3 (non-refoulement)" "reading_independent_direct" v64 [v64]
+  -- P100-065 Ireland v. UK [Plenary] (EVALUATIVE: intensity classification left .evaluativeUnresolved -> .undet)
+  let irelandInp : Echr.Reasoning.Articles2to4Defeasible.Art3SubstantiveInput := {
+    treatmentClass := .evaluativeUnresolved
+    stateAttribution := .yes
+    inStateCustodyOrPoliceControl := .no
+    unnecessaryPhysicalForceByStateAgent := .no
+    publicEmergencyArt15Pleaded := true
+  }
+  let r65 := pilotRowJsonWithCanon "P100-065" "001-57506" "M5" "Art. 3 (threshold)" "reading_parametric_16"
+    (Echr.Reasoning.Articles2to4Defeasible.evalArt3Substantive cR irelandInp)
+    (rs.map fun r => Echr.Reasoning.Articles2to4Defeasible.evalArt3Substantive r irelandInp)
+  -- P100-066 Rantsev v. Cyprus and Russia (trafficking operational protection & legislative framework failure -> .viol)
+  let rantsevInp : Echr.Reasoning.Articles2to4Defeasible.Art4CaseInput := {
+    substantive := {
+      conduct := .humanTrafficking
+      conductFactuallyEstablished := .yes
+      directStatePerpetrationOrComplicity := .no
+      privateActorConduct := .yes
+    }
+    traffickingPositive := {
+      adequateLegislativeCriminalisation := .no
+      realAndImmediateRiskToIndividual := .yes
+      authoritiesKnewOrOughtToHaveKnown := .yes
+      operationalProtectionMeasuresTaken := .no
+      credibleSuspicionOrArguableClaim := .yes
+      effectiveOfficialInvestigation := .no
+    }
+  }
+  let r66 := pilotRowJsonWithCanon "P100-066" "001-96549" "M5" "Art. 4 (trafficking)" "reading_parametric_16"
+    (Echr.Reasoning.Articles2to4Defeasible.evalArt4 cR rantsevInp)
+    (rs.map fun r => Echr.Reasoning.Articles2to4Defeasible.evalArt4 r rantsevInp)
+  -- P100-067 Siliadin v. France (domestic servitude without adequate criminal-law protection -> .viol)
+  let siliadinInp : Echr.Reasoning.Articles2to4Defeasible.Art4CaseInput := {
+    substantive := {
+      conduct := .servitude_4_1
+      conductFactuallyEstablished := .yes
+      directStatePerpetrationOrComplicity := .no
+      privateActorConduct := .yes
+    }
+    traffickingPositive := {
+      adequateLegislativeCriminalisation := .no
+      realAndImmediateRiskToIndividual := .no
+      authoritiesKnewOrOughtToHaveKnown := .no
+      operationalProtectionMeasuresTaken := .yes
+      credibleSuspicionOrArguableClaim := .yes
+      effectiveOfficialInvestigation := .yes
+    }
+  }
+  let r67 := pilotRowJsonWithCanon "P100-067" "001-69891" "M5" "Art. 4 (servitude)" "reading_parametric_16"
+    (Echr.Reasoning.Articles2to4Defeasible.evalArt4 cR siliadinInp)
+    (rs.map fun r => Echr.Reasoning.Articles2to4Defeasible.evalArt4 r siliadinInp)
+  [r59, r60, r61, r62, r63, r64, r65, r66, r67]
+
+private def pilot100M6Rows : List String :=
+  let rs := Echr.Reasoning.Article5Defeasible.allReadings
+  let cR := Echr.Reasoning.Article5Defeasible.defaultReading
+  -- P100-069 Saadi v. UK [GC] (Art. 5 § 1(f) short asylum detention without strict necessity -> splits 8 vs 8, canonical .sat)
+  let r69 := pilotRowJsonWithCanon "P100-069" "001-84709" "M6" "Art. 5 § 1(f)" "reading_parametric_16"
+    (Echr.Reasoning.Article5Defeasible.evalArt5_1 cR Echr.Reasoning.Article5Defeasible.saadiVUkCase)
+    (rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_1 r Echr.Reasoning.Article5Defeasible.saadiVUkCase)
+  -- P100-070 McKay v. UK [GC] (prompt production before magistrate with power to release -> .sat)
+  let r70 := pilotRowJsonWithCanon "P100-070" "001-77177" "M6" "Art. 5 § 3" "reading_parametric_16"
+    (Echr.Reasoning.Article5Defeasible.evalArt5_3 cR Echr.Reasoning.Article5Defeasible.mckayCase)
+    (rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_3 r Echr.Reasoning.Article5Defeasible.mckayCase)
+  -- P100-071 Amuur v. France (airport transit-zone holding without foreseeable domestic legal framework -> .viol)
+  let amuurCase : Echr.Reasoning.Article5Defeasible.Article5Case := {
+    measure := .clearDeprivation
+    validConsent := .no
+    ground := .groundF_immigrationExtradition (.preventUnauthorisedEntry .yes)
+    lawfulness := { Echr.Reasoning.Article5Defeasible.fullyLawfulArt5_1 with
+      procedurePrescribedByLaw := .no
+      qualityOfLawForeseeable := .no }
+    art5_2 := Echr.Reasoning.Article5Defeasible.compliantArt5_2
+    art5_3 := Echr.Reasoning.Article5Defeasible.mckayCase.art5_3
+    art5_4 := Echr.Reasoning.Article5Defeasible.compliantArt5_4
+    art5_5 := Echr.Reasoning.Article5Defeasible.compliantArt5_5
+  }
+  let r71 := pilotRowJsonWithCanon "P100-071" "001-57988" "M6" "Art. 5 § 1(f)" "reading_parametric_16"
+    (Echr.Reasoning.Article5Defeasible.evalArt5_1 cR amuurCase)
+    (rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_1 r amuurCase)
+  -- P100-072 Winterwerp v. the Netherlands (Art. 5 § 1(e) unsound mind satisfied -> .sat on § 1)
+  let r72 := pilotRowJsonWithCanon "P100-072" "001-57597" "M6" "Art. 5 § 1(e)" "reading_parametric_16"
+    (Echr.Reasoning.Article5Defeasible.evalArt5_1 cR Echr.Reasoning.Article5Defeasible.winterwerpCase)
+    (rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_1 r Echr.Reasoning.Article5Defeasible.winterwerpCase)
+  -- P100-073 De Wilde, Ooms and Versyp v. Belgium [Plenary] (vagrancy detention lacking judicial Art. 5 § 4 review -> .viol)
+  let deWildeCase : Echr.Reasoning.Article5Defeasible.Article5Case := {
+    measure := .clearDeprivation
+    validConsent := .no
+    ground := .groundE_socialMedical (.vagrant .yes)
+    lawfulness := Echr.Reasoning.Article5Defeasible.fullyLawfulArt5_1
+    art5_2 := Echr.Reasoning.Article5Defeasible.compliantArt5_2
+    art5_3 := Echr.Reasoning.Article5Defeasible.mckayCase.art5_3
+    art5_4 := {
+      accessibleJudicialCourt := .no
+      reviewCoversLawfulnessSubstantively := .no
+      adversarialAndEqualityOfArms := .no
+      powerToOrderBindingRelease := .no
+      decidedSpeedily := .no
+    }
+    art5_5 := Echr.Reasoning.Article5Defeasible.compliantArt5_5
+  }
+  let r73 := pilotRowJsonWithCanon "P100-073" "001-57606" "M6" "Art. 5 § 4" "reading_parametric_16"
+    (Echr.Reasoning.Article5Defeasible.evalArt5_4 cR deWildeCase)
+    (rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_4 r deWildeCase)
+  -- P100-074 Labita v. Italy [GC] (12-hour post-acquittal release delay without lawful ground -> Art. 5 § 1 .viol)
+  let labitaCase : Echr.Reasoning.Article5Defeasible.Article5Case := {
+    measure := .clearDeprivation
+    validConsent := .no
+    ground := .outsideClosedList "post_acquittal_administrative_delay"
+    lawfulness := { Echr.Reasoning.Article5Defeasible.fullyLawfulArt5_1 with procedurePrescribedByLaw := .no }
+    art5_2 := Echr.Reasoning.Article5Defeasible.compliantArt5_2
+    art5_3 := Echr.Reasoning.Article5Defeasible.mckayCase.art5_3
+    art5_4 := Echr.Reasoning.Article5Defeasible.compliantArt5_4
+    art5_5 := Echr.Reasoning.Article5Defeasible.compliantArt5_5
+  }
+  let r74 := pilotRowJsonWithCanon "P100-074" "001-58559" "M6" "Art. 5 § 1" "reading_parametric_16"
+    (Echr.Reasoning.Article5Defeasible.evalArt5_1 cR labitaCase)
+    (rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_1 r labitaCase)
+  -- P100-075 Denis and Irvine v. Belgium [GC] (2021: Art. 5 § 1(e) persistent mental disorder -> .sat)
+  let r75 := pilotRowJsonWithCanon "P100-075" "001-210363" "M6" "Art. 5 § 1(e)" "reading_parametric_16"
+    (Echr.Reasoning.Article5Defeasible.evalArt5_1 cR Echr.Reasoning.Article5Defeasible.winterwerpCase)
+    (rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_1 r Echr.Reasoning.Article5Defeasible.winterwerpCase)
+  -- P100-076 Khlaifia and Others v. Italy [GC] (Lampedusa detention lacking statutory legal basis -> Art. 5 § 1 .viol)
+  let khlaifiaCase : Echr.Reasoning.Article5Defeasible.Article5Case := {
+    measure := .clearDeprivation
+    validConsent := .no
+    ground := .groundF_immigrationExtradition (.preventUnauthorisedEntry .yes)
+    lawfulness := { Echr.Reasoning.Article5Defeasible.fullyLawfulArt5_1 with
+      procedurePrescribedByLaw := .no
+      qualityOfLawForeseeable := .no }
+    art5_2 := Echr.Reasoning.Article5Defeasible.compliantArt5_2
+    art5_3 := Echr.Reasoning.Article5Defeasible.mckayCase.art5_3
+    art5_4 := Echr.Reasoning.Article5Defeasible.compliantArt5_4
+    art5_5 := Echr.Reasoning.Article5Defeasible.compliantArt5_5
+  }
+  let r76 := pilotRowJsonWithCanon "P100-076" "001-170054" "M6" "Art. 5 § 1(f)" "reading_parametric_16"
+    (Echr.Reasoning.Article5Defeasible.evalArt5_1 cR khlaifiaCase)
+    (rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_1 r khlaifiaCase)
+  [r69, r70, r71, r72, r73, r74, r75, r76]
+
+private def uncertaintyToVerdict : UncertaintyItem → Verdict
+  | .missingFact c => Verdict.mkMissing c
+  | .openTexture k => Verdict.mkOpenTexture k
+
+private def ruleAppToVerdict : RuleApplicability → Verdict
+  | .applicable => Verdict.mkSat
+  | .inapplicablePrereq c => Verdict.mkViol c
+  | .defeatedByException c => Verdict.mkViol c
+  | .undetermined h t => t.foldl (fun acc u => acc.and (uncertaintyToVerdict u)) (uncertaintyToVerdict h)
+
+private def pilot100M7Rows : List String :=
+  let rs := Echr.Reasoning.Articles6and7Defeasible.allReadings
+  let cR := Echr.Reasoning.Articles6and7Defeasible.r_canonical
+  -- P100-077 Engel and Others v. the Netherlands [Plenary] (autonomous criminal charge via severe military committal -> .sat criminal limb engaged)
+  let engelInp : Echr.Reasoning.Articles6and7Defeasible.Art6CriminalLimbInput := {
+    domesticClassificationCriminal := .no
+    ruleOfGeneralApplication := .no
+    punitiveAndDeterrentPurpose := .yes
+    potentialPenaltySevere := .yes
+  }
+  let r77 := pilotRowJsonWithCanon "P100-077" "001-57479" "M7" "Art. 6 § 1 (Engel)" "reading_parametric_16"
+    (ruleAppToVerdict (Echr.Reasoning.Articles6and7Defeasible.evalArt6CriminalLimb cR engelInp))
+    (rs.map fun r => ruleAppToVerdict (Echr.Reasoning.Articles6and7Defeasible.evalArt6CriminalLimb r engelInp))
+  -- P100-078 Jussila v. Finland [GC] (tax surcharge of punitive & deterrent nature -> Art. 6 criminal limb engaged .sat)
+  let jussilaInp : Echr.Reasoning.Articles6and7Defeasible.Art6CriminalLimbInput := {
+    domesticClassificationCriminal := .no
+    ruleOfGeneralApplication := .yes
+    punitiveAndDeterrentPurpose := .yes
+    potentialPenaltySevere := .no
+  }
+  let r78 := pilotRowJsonWithCanon "P100-078" "001-78135" "M7" "Art. 6 § 1 (Jussila)" "reading_parametric_16"
+    (ruleAppToVerdict (Echr.Reasoning.Articles6and7Defeasible.evalArt6CriminalLimb cR jussilaInp))
+    (rs.map fun r => ruleAppToVerdict (Echr.Reasoning.Articles6and7Defeasible.evalArt6CriminalLimb r jussilaInp))
+  -- P100-079 Vilho Eskelinen and Others v. Finland [GC] (civil servants have domestic court access -> Art. 6 civil limb applies .sat)
+  let eskelinenInp : Echr.Reasoning.Articles6and7Defeasible.Art6CivilLimbInput := {
+    arguableRightInDomesticLaw := .yes
+    genuineAndSeriousDispute := .yes
+    outcomeDirectlyDecisive := .yes
+    rightHasAutonomousCivilCharacter := .yes
+    isCivilServantDispute := true
+    domesticLawExcludesCourtAccess := .no
+    exclusionObjectivelyJustifiedInStateInterest := .no
+  }
+  let v79 := ruleAppToVerdict (Echr.Reasoning.Articles6and7Defeasible.evalArt6CivilLimb eskelinenInp)
+  let r79 := pilotRowJsonWithCanon "P100-079" "001-80249" "M7" "Art. 6 § 1 (Eskelinen)" "reading_independent_direct" v79 [v79]
+  -- P100-080 Allen v. UK [GC] (linked post-acquittal compensation refusal did not impute guilt -> .sat no Art. 6 § 2 breach)
+  let v80 := Echr.Reasoning.Articles6and7Defeasible.evalArt6PresumptionOfInnocence {
+    burdenOfProofAndReasonablePresumptions := .yes
+    noPrematureOfficialDeclarationOfGuilt := .yes
+    linkedPostAcquittalOrDiscontinuanceImputation := .no
+  }
+  let r80 := pilotRowJsonWithCanon "P100-080" "001-122859" "M7" "Art. 6 § 2 (Allen)" "reading_independent_direct" v80 [v80]
+  -- P100-081 Beuze v. Belgium [GC] (blanket statutory ban on lawyer at police questioning without compelling reasons -> .viol)
+  let beuzeInp : Echr.Reasoning.Articles6and7Defeasible.OverallFairnessInput := {
+    privilegeAgainstSelfIncrimination := .yes
+    lawyerAccessRestricted := .yes
+    compellingReasonsForRestriction := .no
+    irretrievablePrejudiceCaused := .yes
+    strictScrutinyStateDemonstratedOverallFairness := .no
+    overallFairnessAssessed := .yes
+  }
+  let r81 := pilotRowJsonWithCanon "P100-081" "001-187802" "M7" "Art. 6 §§ 1, 3(c)" "reading_parametric_16"
+    (Echr.Reasoning.Articles6and7Defeasible.evalArt6OverallFairnessAndLawyer cR beuzeInp)
+    (rs.map fun r => Echr.Reasoning.Articles6and7Defeasible.evalArt6OverallFairnessAndLawyer r beuzeInp)
+  -- P100-082 Kononov v. Latvia [GC] (1944 war crimes defined & foreseeable under customary intl law -> .sat no Art. 7 breach)
+  let kononovInp : Echr.Reasoning.Articles6and7Defeasible.Art7Input := {
+    criminalConvictionOrPenaltyImposed := .yes
+    offenceDefinedByNationalOrIntlLawAtCommission := .yes
+    offenceAccessibleAndForeseeableAtCommission := .yes
+    retroactiveExtensionByAnalogy := .no
+    penaltyApplicableAtCommission := 10
+    penaltyImposed := 6
+    art7_2Category := .warCrimeUnderCustomaryIntlLaw
+    art7_2ForeseeableAtCommission := .yes
+  }
+  let r82 := pilotRowJsonWithCanon "P100-082" "001-98669" "M7" "Art. 7 § 1" "reading_parametric_16"
+    (Echr.Reasoning.Articles6and7Defeasible.evalArt7 cR kononovInp)
+    (rs.map fun r => Echr.Reasoning.Articles6and7Defeasible.evalArt7 r kononovInp)
+  -- P100-083 Del Rio Prada v. Spain [GC] (retroactive Parot doctrine redefining remission of penalty -> .viol Art. 7)
+  let delRioInp : Echr.Reasoning.Articles6and7Defeasible.Art7Input := {
+    criminalConvictionOrPenaltyImposed := .yes
+    offenceDefinedByNationalOrIntlLawAtCommission := .yes
+    offenceAccessibleAndForeseeableAtCommission := .yes
+    penaltyApplicableAtCommission := 30
+    penaltyImposed := 30
+    retroactivePenaltyRedefinitionDetrimental := .yes
+  }
+  let r83 := pilotRowJsonWithCanon "P100-083" "001-127697" "M7" "Art. 7 § 1" "reading_parametric_16"
+    (Echr.Reasoning.Articles6and7Defeasible.evalArt7 cR delRioInp)
+    (rs.map fun r => Echr.Reasoning.Articles6and7Defeasible.evalArt7 r delRioInp)
+  -- P100-084 Schatschaschwili v. Germany [GC] (decisive untested absent witnesses without sufficient counterbalancing -> .viol)
+  let v84 := Echr.Reasoning.Articles6and7Defeasible.evalArt6WitnessExamination {
+    absentOrUntestedWitnessUsed := .yes
+    goodReasonForWitnessAbsence := .yes
+    evidenceSoleDecisiveOrSignificant := .yes
+    sufficientCounterbalancingFactors := .no
+    defenceWitnessEqualityRespected := .yes
+  }
+  let r84 := pilotRowJsonWithCanon "P100-084" "001-159566" "M7" "Art. 6 §§ 1, 3(d)" "reading_independent_direct" v84 [v84]
+  [r77, r78, r79, r80, r81, r82, r83, r84]
+
+private def pilot100M8Rows : List String :=
+  let rs := Echr.Reasoning.Articles8to11Defeasible.allReadings
+  let cR := Echr.Reasoning.Articles8to11Defeasible.r_orthodox
+  -- P100-085 Handyside v. UK [Plenary] (EVALUATIVE: morals margin proportionality left .unknown -> .undet)
+  let handysideInp : Echr.Reasoning.Articles8to11Defeasible.Art10Input := {
+    speechCategory := .artisticOrAcademic
+    interference := .yes
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .protectionOfHealthOrMorals
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .unknown
+    proportionateMeasure := .unknown
+  }
+  let r85 := pilotRowJsonWithCanon "P100-085" "001-57499" "M8" "Art. 10 (morals)" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt10 cR handysideInp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt10 r handysideInp)
+  -- P100-086 Sunday Times v. UK (No. 1) [Plenary] (EVALUATIVE: pressing social need left .unknown -> .undet)
+  let sundayTimesInp : Echr.Reasoning.Articles8to11Defeasible.Art10Input := {
+    speechCategory := .politicalOrPublicInterestPress
+    interference := .yes
+    priorRestraintOrChillingCriminalSanction := true
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .maintainingAuthorityImpartialityOfJudiciary
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .unknown
+    proportionateMeasure := .unknown
+    publicWatchdogCompellingReasonsShown := .unknown
+  }
+  let r86 := pilotRowJsonWithCanon "P100-086" "001-57584" "M8" "Art. 10 (press)" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt10 cR sundayTimesInp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt10 r sundayTimesInp)
+  -- P100-087 Goodwin v. UK [GC] (journalistic source disclosure order without compelling public-interest reasons -> .viol)
+  let goodwinInp : Echr.Reasoning.Articles8to11Defeasible.Art10Input := {
+    speechCategory := .politicalOrPublicInterestPress
+    interference := .yes
+    priorRestraintOrChillingCriminalSanction := true
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .protectionOfReputationOrRightsOfOthers
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .no
+    proportionateMeasure := .no
+    publicWatchdogCompellingReasonsShown := .no
+  }
+  let r87 := pilotRowJsonWithCanon "P100-087" "001-57974" "M8" "Art. 10 (sources)" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt10 cR goodwinInp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt10 r goodwinInp)
+  -- P100-088 Magyar Helsinki Bizottsag v. Hungary [GC] (EVALUATIVE: 4 access criteria met, necessity left .unknown -> .undet)
+  let helsinkiInp : Echr.Reasoning.Articles8to11Defeasible.Art10Input := {
+    speechCategory := .publicInterestAccessToInformation {
+      purposeOfRequestContributesToPublicDebate := .yes
+      natureOfInfoMeetsPublicInterestTest := .yes
+      roleOfApplicantSocialWatchdog := .yes
+      informationReadyAndAvailable := .yes
+    }
+    interference := .yes
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .protectionOfReputationOrRightsOfOthers
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .unknown
+    proportionateMeasure := .unknown
+  }
+  let r88 := pilotRowJsonWithCanon "P100-088" "001-167828" "M8" "Art. 10 (access)" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt10 cR helsinkiInp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt10 r helsinkiInp)
+  -- P100-089 Kudrevicius and Others v. Lithuania [GC] (major highway blockade causing serious disruption, proportionate sanction -> .sat)
+  let kudreviciusInp : Echr.Reasoning.Articles8to11Defeasible.Art11Input := {
+    activityKind := .peacefulAssembly
+    applicantPeacefulIntentAndConduct := .yes
+    applicantIncitementToViolence := .no
+    sporadicViolenceByOthers := .no
+    interference := .yes
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .preventionOfDisorderOrCrime
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .yes
+    proportionateMeasure := .yes
+    punitiveDispersalForMinorDisruption := false
+  }
+  let r89 := pilotRowJsonWithCanon "P100-089" "001-158200" "M8" "Art. 11" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt11 cR kudreviciusInp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt11 r kudreviciusInp)
+  -- P100-090 Eweida and Others v. UK (EVALUATIVE: workplace cross restriction, proportionality left .unknown -> .undet)
+  let eweidaInp : Echr.Reasoning.Articles8to11Defeasible.Art9Input := {
+    dimension := .forumExternum .observance
+    cogencySeriousnessCohesion := .yes
+    interferenceOrCoercion := .yes
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .protectionOfRightsAndFreedomsOfOthers
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .unknown
+    proportionateMeasure := .unknown
+    concreteThirdPartyHarmShown := .no
+  }
+  let r90 := pilotRowJsonWithCanon "P100-090" "001-115881" "M8" "Art. 9" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt9 cR eweidaInp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt9 r eweidaInp)
+  -- P100-091 S. and Marper v. UK [GC] (blanket indefinite retention of unconvicted DNA/fingerprints -> .viol Art. 8)
+  let marperInp : Echr.Reasoning.Articles8to11Defeasible.Art8Input := {
+    limb := .privateLife
+    obligationKind := .negativeInterference
+    withinProtectedScope := .yes
+    interferenceOrStateFailure := .yes
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .preventionOfDisorderOrCrime
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .no
+    proportionateOrFairBalance := .no
+  }
+  let r91 := pilotRowJsonWithCanon "P100-091" "001-90051" "M8" "Art. 8 (biometrics)" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt8 cR marperInp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt8 r marperInp)
+  -- P100-092 Von Hannover v. Germany (No. 2) [GC] (EVALUATIVE: domestic balancing applied, margin left .unknown -> .undet)
+  let vh2Inp : Echr.Reasoning.Articles8to11Defeasible.HorizontalConflictInput := {
+    actorAndCaseLabel := "VonHannover2_GC"
+    art8PrivacyClaimEngaged := .yes
+    art10ExpressionClaimEngaged := .yes
+    domesticCourtsAppliedVonHannoverBalancing := .yes
+    domesticBalanceFavoured := .favouredArt10Expression
+    domesticBalanceWithinStrasbourgMargin := .unknown
+    criteria := {
+      contributionToPublicInterestDebate := .yes
+      notorietyAndSubjectMatter := .yes
+      priorConductOfPersonConcerned := .yes
+      methodOfObtainingInformationAndVeracity := .yes
+      contentFormAndConsequencesOfPublication := .yes
+      severityOfSanctionImposed := .yes
+    }
+  }
+  let r92 := pilotRowJsonWithCanon "P100-092" "001-109029" "M8" "Art. 8 / Art. 10" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt8Art10HorizontalConflict cR vh2Inp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt8Art10HorizontalConflict r vh2Inp)
+  -- P100-093 Cumpana and Mazare v. Romania [GC] (prison sentence + professional ban for journalists -> chilling sanction .viol)
+  let cumpanaInp : Echr.Reasoning.Articles8to11Defeasible.Art10Input := {
+    speechCategory := .politicalOrPublicInterestPress
+    interference := .yes
+    priorRestraintOrChillingCriminalSanction := true
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .protectionOfReputationOrRightsOfOthers
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .yes
+    proportionateMeasure := .no
+    publicWatchdogCompellingReasonsShown := .no
+  }
+  let r93 := pilotRowJsonWithCanon "P100-093" "001-67816" "M8" "Art. 10 (sanction)" "reading_parametric_16"
+    (Echr.Reasoning.Articles8to11Defeasible.evalArt10 cR cumpanaInp)
+    (rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt10 r cumpanaInp)
+  [r85, r86, r87, r88, r89, r90, r91, r92, r93]
+
+private def pilot100M9Rows : List String :=
+  let rs := Echr.Reasoning.Articles13_14_ProtocolsDefeasible.allReadings
+  let cR := Echr.Reasoning.Articles13_14_ProtocolsDefeasible.canonicalReading
+  -- P100-095 Sporrong and Lonnroth v. Sweden [Plenary] (EVALUATIVE: fair balance left .unknown -> .undet)
+  let sporrongInp : Echr.Reasoning.Articles13_14_ProtocolsDefeasible.P1Art1Input := {
+    protocolBinding := .boundAtRelevantDate
+    possessionExists := .yes
+    interference := .yes
+    rule := .firstRulePeacefulEnjoyment
+    providedForByLaw := .yes
+    lawAccessibleAndForeseeable := .yes
+    inPublicOrGeneralInterest := .yes
+    fairBalanceAchieved := .unknown
+  }
+  let r95 := pilotRowJsonWithCanon "P100-095" "001-57580" "M9" "P1 Art. 1" "reading_parametric_16"
+    (Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalP1Art1 cR sporrongInp)
+    (rs.map fun r => Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalP1Art1 r sporrongInp)
+  -- P100-096 James and Others v. UK [Plenary] (EVALUATIVE: fair balance left .unknown -> .undet)
+  let jamesInp : Echr.Reasoning.Articles13_14_ProtocolsDefeasible.P1Art1Input := {
+    protocolBinding := .boundAtRelevantDate
+    possessionExists := .yes
+    interference := .yes
+    rule := .secondRuleDeprivation
+    providedForByLaw := .yes
+    lawAccessibleAndForeseeable := .yes
+    inPublicOrGeneralInterest := .yes
+    ownerIsForeignNational := .no
+    compensationReasonablyRelated := .yes
+    fairBalanceAchieved := .unknown
+  }
+  let r96 := pilotRowJsonWithCanon "P100-096" "001-57507" "M9" "P1 Art. 1" "reading_parametric_16"
+    (Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalP1Art1 cR jamesInp)
+    (rs.map fun r => Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalP1Art1 r jamesInp)
+  -- P100-097 Sejdic and Finci v. Bosnia and Herzegovina [GC] (exclusive ethnic/racial bar on candidacy -> .viol P12 Art. 1)
+  let sejdicInp : Echr.Reasoning.Articles13_14_ProtocolsDefeasible.Protocol12Art1Input := {
+    protocolBinding := .boundAtRelevantDate
+    rightSetForthByDomesticLawOrPublicAuthority := .yes
+    withinConventionAmbit := .yes
+    facts := {
+      ground := .race
+      form := .directAnalogous
+      analogousSituationsTreatedDifferently := .yes
+      exclusiveOrDecisiveEthnicRacialBasis := .yes
+      legitimateAim := .yes
+      reasonableRelationshipOfProportionality := .no
+      veryWeightyReasons := .no
+    }
+  }
+  let r97 := pilotRowJsonWithCanon "P100-097" "001-96491" "M9" "P12 Art. 1 · Art. 14" "reading_parametric_16"
+    (Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalProtocol12Art1 cR sejdicInp)
+    (rs.map fun r => Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalProtocol12Art1 r sejdicInp)
+  -- P100-098 Garib v. the Netherlands [GC] (P4 Art. 2 § 4 public interest in particular area -> .sat)
+  let garibInp : Echr.Reasoning.Articles13_14_ProtocolsDefeasible.P4Art2Input := {
+    protocolBinding := .boundAtRelevantDate
+    right := .movementAndResidenceP4Art2_1
+    lawfullyWithinTerritory := .yes
+    interference := .yes
+    domesticLegalBasis := .yes
+    lawAccessibleAndForeseeable := .yes
+    invokedAim := .publicInterestInParticularArea
+    restrictedToParticularArea := true
+    aimFactuallyGenuine := .yes
+    pressingSocialNeed := .no
+    proportionateMeasure := .yes
+  }
+  let v98 := Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalP4Art2 garibInp
+  let r98 := pilotRowJsonWithCanon "P100-098" "001-177406" "M9" "P4 Art. 2 § 4" "reading_independent_direct" v98 [v98]
+  -- P100-099 De Souza Ribeiro v. France [GC] (rapid removal before judicial review renders Art. 13 ineffective -> .viol)
+  let v99 := Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalArt13 {
+    arguableConventionClaim := .yes
+    substantiveViolationEstablished := .no
+    remedyEffectiveInLaw := .yes
+    remedyEffectiveInPractice := .no
+    capableOfProvidingRedress := .no
+  }
+  let r99 := pilotRowJsonWithCanon "P100-099" "001-115498" "M9" "Art. 13" "reading_independent_direct" v99 [v99]
+  -- P100-100 Hirst v. UK (No. 2) [GC] (blanket automatic prisoner disenfranchisement -> .viol P1 Art. 3)
+  let hirstInp : Echr.Reasoning.Articles13_14_ProtocolsDefeasible.P1Art3Input := {
+    protocolBinding := .boundAtRelevantDate
+    concernsLegislature := .yes
+    restrictionOnVotingOrCandidacy := .yes
+    blanketAutomaticDisenfranchisement := .yes
+    lawfulAndNonArbitrary := .yes
+    legitimateAim := .yes
+    proportionate := .no
+  }
+  let v100 := Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalP1Art3 hirstInp
+  let r100 := pilotRowJsonWithCanon "P100-100" "001-70442" "M9" "P1 Art. 3" "reading_independent_direct" v100 [v100]
+  [r95, r96, r97, r98, r99, r100]
+
+def buildPilot100Json : String :=
+  let rows :=
+    buildPilot30Rows ++
+    pilot100M1Rows ++ pilot100M2Rows ++ pilot100M3Rows ++
+    pilot100M4Rows ++ pilot100M5Rows ++ pilot100M6Rows ++
+    pilot100M7Rows ++ pilot100M8Rows ++ pilot100M9Rows
+  "{\n" ++
+  "  \"source\": \"lake exe echr pilot100\",\n" ++
   "  \"inScopeEvaluatedCases\": " ++ toString rows.length ++ ",\n" ++
   "  \"results\": [\n" ++
   String.intercalate ",\n" rows ++ "\n" ++
@@ -1132,6 +1924,8 @@ def main (args : List String) : IO Unit := do
     IO.println Echr.Export.buildGoldenJson
   | ["pilot30"] =>
     IO.println Echr.Export.buildPilot30Json
+  | ["pilot100"] =>
+    IO.println Echr.Export.buildPilot100Json
   | _ =>
     let chain50 := computeGrounded (makeChainNodes 50) (makeChainEdges 50)
     let cycle20 := computeGrounded (makeChainNodes 20) (makeCycleEdges 20)

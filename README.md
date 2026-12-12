@@ -25,7 +25,7 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
 | Lean–TypeScript golden parity (Level 2) | `85 / 85` assertions (20 deadlines + 65 aims) | `node tools/verify_golden.mjs` |
 | HUDOC-verified scenario suite | `24 / 24` unique official HUDOC IDs (`M1`–`M9`) | `node tools/verify_external_cases.mjs` |
-| Independent 30-case HUDOC pilot | `30 / 30` disjoint HUDOC landmarks (`27` Lean × 16 + `3` scope boundaries) | `node tools/verify_independent_pilot_30.mjs --check-lean` |
+| Independent 100-case pan-European HUDOC benchmark | `100 / 100` disjoint landmarks across `32` CoE States (`70` invariant · `11` split · `10` evaluative `.undet` · `9` scope boundaries; `124` disjoint HUDOC IDs) | `node tools/verify_independent_pilot_100.mjs --check-lean` |
 | Cataloged Convention & Protocol articles | `57` (`21` textual cross-refs, `2` doctrinal links) | `cd lean && lake exe echr` |
 
 > **Epistemological separation:** Formal Lean 4 proofs (`lean/`, `results/axiom_audit.json`, `results/blueprint.json`, `results/atlas_16.json`) are strictly separated from the companion empirical case-law datasets (`results/hudoc_empirical_map.json` covering 23,562 ECtHR judgments from 1960–2021 + post-2021 live HUDOC counts, and `results/aym_echr_bridge.json` containing anonymized aggregate Turkish Constitutional Court citation statistics). Case frequency is never treated as a criterion of legal validity.
