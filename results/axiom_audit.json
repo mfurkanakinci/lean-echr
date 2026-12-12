@@ -1,20 +1,20 @@
 {
   "auditedDate": "2026-12-12",
   "leanToolchain": "leanprover/lean4:v4.36.0",
-  "totalModules": 13,
-  "totalPublicTheorems": 742,
-  "universalTheorems": 551,
-  "concreteCaseTheorems": 191,
+  "totalModules": 16,
+  "totalPublicTheorems": 787,
+  "universalTheorems": 594,
+  "concreteCaseTheorems": 193,
   "zeroAxiomTheorems": 52,
   "layerCounts": {
-    "core_kernel": 74,
+    "core_kernel": 104,
     "corpus_and_structure": 6,
-    "reasoning": 662
+    "reasoning": 677
   },
   "axiomHistogram": {
-    "Classical.choice": 159,
-    "Quot.sound": 190,
-    "propext": 690
+    "Classical.choice": 160,
+    "Quot.sound": 191,
+    "propext": 735
   },
   "allowedAxioms": [
     "Classical.choice",
@@ -44,6 +44,13 @@
       "module": "Echr.Core.Defeasible",
       "layer": "core_kernel",
       "theoremCount": 20,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Core.Partial",
+      "layer": "core_kernel",
+      "theoremCount": 30,
       "zeroSorry": true,
       "cleanAxioms": true
     },
@@ -92,7 +99,14 @@
     {
       "module": "Echr.Reasoning.Articles8to11Defeasible",
       "layer": "reasoning",
-      "theoremCount": 80,
+      "theoremCount": 81,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.Composite",
+      "layer": "reasoning",
+      "theoremCount": 14,
       "zeroSorry": true,
       "cleanAxioms": true
     },
@@ -114,6 +128,13 @@
       "module": "Echr.Reasoning.RemediesExecutionDefeasible",
       "layer": "reasoning",
       "theoremCount": 72,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Verify",
+      "layer": "core_kernel",
+      "theoremCount": 0,
       "zeroSorry": true,
       "cleanAxioms": true
     }

@@ -1,7 +1,7 @@
 {
   "verifiedDate": "2026-12-12",
-  "totalControls": 26,
-  "rejectedByKernel": 26,
+  "totalControls": 27,
+  "rejectedByKernel": 27,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -237,6 +237,15 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC26_Art10ObjectiveOnlyCannotBeForcedSat.lean:30:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC27",
+      "file": "lean/NegativeControls/NC27_Art15DerogationCannotCureProsecutor.lean",
+      "provision": "ECHR Art. 15 x Art. 5 § 3",
+      "falseClaim": "Emergency derogation under Art. 15 cannot make bringing a detainee before a prosecutor who may later prosecute compliant (`.sat`) under Art. 5 § 3.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC27_Art15DerogationCannotCureProsecutor.lean:79:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

@@ -56,16 +56,20 @@ jobs:
       - name: Build Lean 4 modules (0 errors, 0 warnings, 0 sorry)
         working-directory: lean
         run: |
-          lake build
+          lake build -- -DwarningAsError=true
           lake exe echr
 
-      - name: Verify full #print axioms audit (all 742 public theorems)
+      - name: Verify full #print axioms audit (all 787 public theorems)
         run: |
           python3 tools/audit_axioms.py --check
 
-      - name: Run Lean 4 kernel negative controls (26/26 must reject false legal claims)
+      - name: Run Lean 4 kernel negative controls (27/27 must reject false legal claims)
         run: |
           python3 tools/run_negative_controls.py --check
+
+      - name: Run v0.2.0 neuro-symbolic verifier regression & fault-injection suite (Layer 1 + Layer 2 + 83,078-record HUDOC)
+        run: |
+          python3 tools/test_v02_verifier.py
 
       - name: Verify bidirectional ECHR treaty & Rules of Court checks (45/45)
         run: |

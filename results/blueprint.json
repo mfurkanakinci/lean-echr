@@ -2,14 +2,14 @@
   "generatedDate": "2026-12-12",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
-    "totalNodes": 10,
-    "totalModules": 13,
+    "totalNodes": 11,
+    "totalModules": 16,
     "reasoningModules": 9,
-    "totalPublicTheorems": 742,
-    "universalTheorems": 551,
-    "concreteCaseTheorems": 191,
+    "totalPublicTheorems": 787,
+    "universalTheorems": 594,
+    "concreteCaseTheorems": 193,
     "zeroAxiomTheorems": 52,
-    "totalNegativeControls": 26,
+    "totalNegativeControls": 27,
     "totalTreatyAnchors": 45,
     "allClean": true
   },
@@ -36,6 +36,7 @@
       "leanModules": [
         "Echr.Core.Date",
         "Echr.Core.Verdict",
+        "Echr.Core.Partial",
         "Echr.Core.Defeasible",
         "Echr.Core.Corpus"
       ],
@@ -45,7 +46,7 @@
         "ECHR-A45"
       ],
       "dependsOn": [],
-      "theoremCount": 80,
+      "theoremCount": 110,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -71,6 +72,16 @@
         {
           "module": "Echr.Core.Verdict",
           "theorem": "b9_checked_constructors_reject_blank_strings",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Partial",
+          "theorem": "Verdict.and_status_monotone",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Partial",
+          "theorem": "audit_monotone_viol_cannot_be_rescued_by_refinement",
           "verified": true
         },
         {
@@ -654,7 +665,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 80,
+      "theoremCount": 81,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -759,6 +770,97 @@
         {
           "module": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
           "theorem": "a_and_b_v_norway_gc_reading_divergence",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "bp-verifier",
+      "code": "V2",
+      "level": "L3-Composite",
+      "category": "composite_verifier",
+      "titleEn": "Cross-Module Composite Reasoning & Executable JSON Verifier (Vertical A + B)",
+      "titleTr": "Moduller Arasi Bilesim Teoremleri ve Calistirilabilir JSON Dogrulayici (Dikey A + B)",
+      "summaryEn": "True cross-module dossiers and universal non-override/monotonicity theorems spanning M3 x M6 x M2 x M4 (detention, Art. 15 derogation, Scordino victim status, Art. 5 § 5, Jeronovics) and M5 x M4 x M9 x M2 + M8 (refoulement, Rule 39 vs Art. 13 suspensive remedy, M2 x M9 remedy consistency, Art. 10/Art. 17 lock), paired with a zero-default Lean JSON verifier CLI (`lake exe echr verify`).",
+      "summaryTr": "M3 x M6 x M2 x M4 (tutukluluk, m. 15 derogasyonu, Scordino magdur sifati, m. 5 § 5, Jeronovics) ve M5 x M4 x M9 x M2 + M8 (geri gonderme, Ictuzuk m. 39 ve m. 13 durdurucu etki, m. 10/17 kilidi) uzerinde evrensel moduller arasi teoremler ile sifir varsayilanli derlenmis JSON dogrulayici (`lake exe echr verify`).",
+      "provisions": [
+        "Art. 3",
+        "Art. 5 §§ 1,3,5",
+        "Art. 9 § 2",
+        "Art. 10 § 2",
+        "Art. 13",
+        "Art. 15",
+        "Art. 17",
+        "Art. 34",
+        "Art. 35 § 1",
+        "Rule 39"
+      ],
+      "landmarkCases": [
+        "Medvedyev and Others v. France [GC]",
+        "Scordino v. Italy (no. 1) [GC]",
+        "Jeronovics v. Latvia [GC]",
+        "M.S.S. v. Belgium and Greece [GC]",
+        "Nolan and K. v. Russia"
+      ],
+      "leanModules": [
+        "Echr.Reasoning.Composite",
+        "Echr.Verify"
+      ],
+      "negativeControls": [
+        "NC27"
+      ],
+      "treatyAnchors": [],
+      "dependsOn": [
+        "bp-core",
+        "bp-m2",
+        "bp-m3",
+        "bp-m4",
+        "bp-m5",
+        "bp-m6",
+        "bp-m8",
+        "bp-m9"
+      ],
+      "theoremCount": 14,
+      "axiomClean": true,
+      "keyTheorems": [
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "m3_m6_derogation_cannot_cure_art5_1_no_domestic_law",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "m3_m6_derogation_cannot_substitute_prosecutor_for_judge",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "m3_m6_derogation_rejected_by_m3_never_sat",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "art5_5_remedy_availability_does_not_strip_victim_status",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "rule39_compliance_never_cures_missing_suspensive_art13_remedy",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "cross_module_remedy_contradiction_always_contradicted",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "art10_omitted_legal_basis_yields_premature_conclusion",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "art10_art17_smuggling_yields_requires_judicial_assessment",
           "verified": true
         }
       ]

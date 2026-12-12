@@ -1,0 +1,2664 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedDate": "2026-12-12",
+  "sourceNote": "Council of Europe Treaty Office Simplified Table of Signatures and Ratifications (snapshot 2025-11-25 via Wikipedia ECHR table) + verified ECHR/Protocol entry-into-force dates + Russia cessation 2022-09-16. Unverified state-specific protocol dates are explicitly null (datePrecision='status_only') so temporal verification fails closed rather than guessing.",
+  "officialSourceUrl": "https://www.coe.int/en/web/conventions/by-subject-matters?module=signatures-by-treaties&numSTE=009%2C046%2C114%2C117%2C177%2C187%2C214",
+  "activeMemberCount": 46,
+  "formerPartyCount": 1,
+  "activeRatificationCounts": {
+    "P1": 44,
+    "P4": 42,
+    "P6": 46,
+    "P7": 43,
+    "P12": 20,
+    "P13": 45,
+    "P16": 26
+  },
+  "treaties": {
+    "ECHR": {
+      "ets": "ETS 005",
+      "title": "Convention for the Protection of Human Rights and Fundamental Freedoms",
+      "openedForSignature": "1950-11-04",
+      "generalEntryIntoForce": "1953-09-03",
+      "optional": false
+    },
+    "P1": {
+      "ets": "ETS 009",
+      "title": "Protocol to the Convention (Property, Education, Free Elections)",
+      "openedForSignature": "1952-03-20",
+      "generalEntryIntoForce": "1954-05-18",
+      "optional": true
+    },
+    "P4": {
+      "ets": "ETS 046",
+      "title": "Protocol No. 4 (Debt Imprisonment, Movement, Expulsion)",
+      "openedForSignature": "1963-09-16",
+      "generalEntryIntoForce": "1968-05-02",
+      "optional": true
+    },
+    "P6": {
+      "ets": "ETS 114",
+      "title": "Protocol No. 6 (Abolition of the Death Penalty in Peacetime)",
+      "openedForSignature": "1983-04-28",
+      "generalEntryIntoForce": "1985-03-01",
+      "optional": true
+    },
+    "P7": {
+      "ets": "ETS 117",
+      "title": "Protocol No. 7 (Expulsion Safeguards, Criminal Appeal, Ne Bis in Idem)",
+      "openedForSignature": "1984-11-22",
+      "generalEntryIntoForce": "1988-11-01",
+      "optional": true
+    },
+    "P12": {
+      "ets": "ETS 177",
+      "title": "Protocol No. 12 (General Prohibition of Discrimination)",
+      "openedForSignature": "2000-11-04",
+      "generalEntryIntoForce": "2005-04-01",
+      "optional": true
+    },
+    "P13": {
+      "ets": "ETS 187",
+      "title": "Protocol No. 13 (Abolition of the Death Penalty in All Circumstances)",
+      "openedForSignature": "2002-05-03",
+      "generalEntryIntoForce": "2003-07-01",
+      "optional": true
+    },
+    "P16": {
+      "ets": "CETS 214",
+      "title": "Protocol No. 16 (Advisory Opinions by Highest Courts)",
+      "openedForSignature": "2013-10-02",
+      "generalEntryIntoForce": "2018-08-01",
+      "optional": true
+    }
+  },
+  "states": {
+    "ALB": {
+      "iso3": "ALB",
+      "name": "Albania",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1996-10-02",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1996-10-02",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "1996-10-02",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": "2005-04-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "AND": {
+      "iso3": "AND",
+      "name": "Andorra",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1996-01-22",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "2008-05-06",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": "2008-06-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "ARM": {
+      "iso3": "ARM",
+      "name": "Armenia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "2002-04-26",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "2002-04-26",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "2002-04-26",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": "2005-04-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "AUT": {
+      "iso3": "AUT",
+      "name": "Austria",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1958-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "AZE": {
+      "iso3": "AZE",
+      "name": "Azerbaijan",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "2002-04-15",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "BEL": {
+      "iso3": "BEL",
+      "name": "Belgium",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1955-06-14",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "BGR": {
+      "iso3": "BGR",
+      "name": "Bulgaria",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1992-09-07",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "BIH": {
+      "iso3": "BIH",
+      "name": "Bosnia and Herzegovina",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "2002-07-12",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "CHE": {
+      "iso3": "CHE",
+      "name": "Switzerland",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1974-11-28",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P4": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "1987-11-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "1988-11-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2003-07-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "CYP": {
+      "iso3": "CYP",
+      "name": "Cyprus",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1962-10-06",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "CZE": {
+      "iso3": "CZE",
+      "name": "Czech Republic",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1992-03-18",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "DEU": {
+      "iso3": "DEU",
+      "name": "Germany",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1953-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1957-02-13",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "1968-06-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "1989-08-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2005-02-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "DNK": {
+      "iso3": "DNK",
+      "name": "Denmark",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1953-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "ESP": {
+      "iso3": "ESP",
+      "name": "Spain",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1979-10-04",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1990-11-27",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "2009-09-16",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "1985-03-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "2009-12-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": "2008-06-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2010-04-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "EST": {
+      "iso3": "EST",
+      "name": "Estonia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1996-04-16",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "FIN": {
+      "iso3": "FIN",
+      "name": "Finland",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1990-05-10",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "FRA": {
+      "iso3": "FRA",
+      "name": "France",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1974-05-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1974-05-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "1974-05-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "1986-03-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "1988-11-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2008-02-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": "2018-08-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        }
+      }
+    },
+    "GBR": {
+      "iso3": "GBR",
+      "name": "United Kingdom",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1953-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1954-05-18",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "1999-06-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2004-02-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "GEO": {
+      "iso3": "GEO",
+      "name": "Georgia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1999-05-20",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "GRC": {
+      "iso3": "GRC",
+      "name": "Greece",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1974-11-28",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1974-11-28",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "1998-10-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "1988-11-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2005-06-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": "2019-08-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        }
+      }
+    },
+    "HRV": {
+      "iso3": "HRV",
+      "name": "Croatia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1997-11-05",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "HUN": {
+      "iso3": "HUN",
+      "name": "Hungary",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1992-11-05",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "IRL": {
+      "iso3": "IRL",
+      "name": "Ireland",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1953-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "ISL": {
+      "iso3": "ISL",
+      "name": "Iceland",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1953-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "ITA": {
+      "iso3": "ITA",
+      "name": "Italy",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1955-10-26",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1955-10-26",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "1982-05-27",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "1989-01-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "1992-02-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2009-07-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "LIE": {
+      "iso3": "LIE",
+      "name": "Liechtenstein",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1982-09-08",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "LTU": {
+      "iso3": "LTU",
+      "name": "Lithuania",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1995-06-20",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "LUX": {
+      "iso3": "LUX",
+      "name": "Luxembourg",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1953-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "LVA": {
+      "iso3": "LVA",
+      "name": "Latvia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1997-06-27",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "MCO": {
+      "iso3": "MCO",
+      "name": "Monaco",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "2005-11-30",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "MDA": {
+      "iso3": "MDA",
+      "name": "Moldova",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1997-09-12",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "MKD": {
+      "iso3": "MKD",
+      "name": "North Macedonia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1997-04-10",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "MLT": {
+      "iso3": "MLT",
+      "name": "Malta",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1967-01-23",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "MNE": {
+      "iso3": "MNE",
+      "name": "Montenegro",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "2004-03-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "NLD": {
+      "iso3": "NLD",
+      "name": "Netherlands",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1954-08-31",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "NOR": {
+      "iso3": "NOR",
+      "name": "Norway",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1953-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1954-05-18",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "1968-05-02",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "1988-11-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "1989-01-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2005-12-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "POL": {
+      "iso3": "POL",
+      "name": "Poland",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1993-01-19",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1994-10-10",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "1994-10-10",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "2000-11-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "2003-03-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2014-09-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "PRT": {
+      "iso3": "PRT",
+      "name": "Portugal",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1978-11-09",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "ROU": {
+      "iso3": "ROU",
+      "name": "Romania",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1994-06-20",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "RUS": {
+      "iso3": "RUS",
+      "name": "Russian Federation",
+      "membership": "former_party",
+      "cessationDate": "2022-09-16",
+      "cessationBasis": "Committee of Ministers Resolution CM/Res(2022)2 (16 March 2022) & ECtHR Plenary Resolution (22 March 2022); Art. 58 § 3 six-month period expired 16 September 2022.",
+      "instruments": {
+        "ECHR": {
+          "status": "ceased",
+          "entryIntoForce": "1998-05-05",
+          "cessationDate": "2022-09-16",
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ceased",
+          "entryIntoForce": "1998-05-05",
+          "cessationDate": "2022-09-16",
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ceased",
+          "entryIntoForce": "1998-05-05",
+          "cessationDate": "2022-09-16",
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P7": {
+          "status": "ceased",
+          "entryIntoForce": "1998-08-01",
+          "cessationDate": "2022-09-16",
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "SMR": {
+      "iso3": "SMR",
+      "name": "San Marino",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1989-03-22",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "SRB": {
+      "iso3": "SRB",
+      "name": "Serbia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "2004-03-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "SVK": {
+      "iso3": "SVK",
+      "name": "Slovakia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1992-03-18",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "SVN": {
+      "iso3": "SVN",
+      "name": "Slovenia",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1994-06-28",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "SWE": {
+      "iso3": "SWE",
+      "name": "Sweden",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1953-09-03",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P12": {
+          "status": "not_signed",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "status_only"
+        }
+      }
+    },
+    "TUR": {
+      "iso3": "TUR",
+      "name": "Turkey",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1954-05-18",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1954-05-18",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "2003-12-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "2016-08-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2006-06-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "signed_only",
+          "entryIntoForce": null,
+          "cessationDate": null,
+          "datePrecision": "exact_non_party"
+        }
+      }
+    },
+    "UKR": {
+      "iso3": "UKR",
+      "name": "Ukraine",
+      "membership": "member",
+      "instruments": {
+        "ECHR": {
+          "status": "ratified",
+          "entryIntoForce": "1997-09-11",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P1": {
+          "status": "ratified",
+          "entryIntoForce": "1997-09-11",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P4": {
+          "status": "ratified",
+          "entryIntoForce": "1997-09-11",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P6": {
+          "status": "ratified",
+          "entryIntoForce": "2000-05-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P7": {
+          "status": "ratified",
+          "entryIntoForce": "1997-12-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P12": {
+          "status": "ratified",
+          "entryIntoForce": "2006-07-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P13": {
+          "status": "ratified",
+          "entryIntoForce": "2003-07-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        },
+        "P16": {
+          "status": "ratified",
+          "entryIntoForce": "2018-08-01",
+          "cessationDate": null,
+          "datePrecision": "exact_day"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "https://hudoc.echr.coe.int/app/query/results",
+  "fetchedDate": "2026-12-12",
+  "selectionPolicy": "complete_exhaustive_no_cherry_picking",
+  "totalRecords": 83078,
+  "breakdownAdded": {
+    "englishJudgments_HEJUD": 29475,
+    "frenchOnlyJudgments_HFJUD": 32,
+    "englishDecisions_HEDEC": 33762,
+    "frenchOnlyDecisions_HFDEC": 19739,
+    "advisoryOpinionCollectionRecords": 70,
+    "advisoryOpinionCollectionBreakdown": {
+      "opinionTexts_ENG_FRE": 24,
+      "requestDecisions_ENG_FRE": 14,
+      "legalSummaries_ENG_FRE": 32
+    }
+  },
+  "countsByKind": {
+    "J": 29507,
+    "D": 53501,
+    "A": 70
+  },
+  "countsByFormation": {
+    "CM": 7750,
+    "CH": 21229,
+    "OT": 42341,
+    "GC": 564,
+    "AO": 70,
+    "PL": 11124
+  },
+  "dateRange": {
+    "min": "1955-09-23",
+    "max": "2026-12-10"
+  },
+  "files": {
+    "catalogGzip": "data/hudoc_complete_catalog.json.gz",
+    "gzipBytes": 2254981,
+    "rawBytes": 14940808,
+    "gzipSha256": "c99de483111cabf613d906f8356be2ce772ad559a284f3e41c1e805ca3f0ecbc",
+    "rawSha256": "fc2421631740ec4fc1256f1e8f575cfdb56384bac5dc927a87f21fb7ff17db1c"
+  },
+  "limitations": [
+    "Metadata catalog only: contains official HUDOC itemid, docname, appno, kpdate, respondent, kind (J/D/A), formation (GC/CH/CM/PL/AO), language, importance, article-level violation/nonviolation lists, and disposition tag.",
+    "Does not contain full paragraph text or finality dates; therefore verifies citation existence and coarse metadata consistency (matched / mismatch / out_of_coverage), not paragraph-level doctrinal claims.",
+    "Multi-application joined cases may list multiple semicolon-separated appnos or trailing '+' as stored in HUDOC."
+  ]
+}

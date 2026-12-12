@@ -2097,20 +2097,52 @@ def buildTablesJson : String :=
 
 end Echr.Export
 
-def main (args : List String) : IO Unit := do
+def main (args : List String) : IO UInt32 := do
   match args with
+  | ["verify", "--input", path] =>
+    try
+      let raw ← IO.FS.readFile path
+      match Echr.Verify.runVerifyJson raw with
+      | .ok (code, outJson) =>
+        IO.println outJson
+        return code
+      | .error msg =>
+        IO.eprintln s!"echr verify error: {msg}"
+        return 1
+    catch e =>
+      IO.eprintln s!"echr verify IO error: {e}"
+      return 1
+  | ["verify", "--stdin"] =>
+    let stdin ← IO.getStdin
+    let raw ← stdin.readToEnd
+    match Echr.Verify.runVerifyJson raw with
+    | .ok (code, outJson) =>
+      IO.println outJson
+      return code
+    | .error msg =>
+      IO.eprintln s!"echr verify error: {msg}"
+      return 1
+  | "verify" :: _ =>
+    IO.eprintln "Usage: echr verify (--input <path.json> | --stdin)"
+    return 1
   | ["atlas"] =>
     IO.println Echr.Export.buildAtlasJson
+    return 0
   | ["golden"] =>
     IO.println Echr.Export.buildGoldenJson
+    return 0
   | ["pilot30"] =>
     IO.println Echr.Export.buildPilot30Json
+    return 0
   | ["pilot100"] =>
     IO.println Echr.Export.buildPilot100Json
+    return 0
   | ["tables"] =>
     IO.println Echr.Export.buildTablesJson
+    return 0
   | _ =>
     let chain50 := computeGrounded (makeChainNodes 50) (makeChainEdges 50)
     let cycle20 := computeGrounded (makeChainNodes 20) (makeCycleEdges 20)
-    IO.println s!"lean-echr loaded: {coreArticles.length} indexed articles, {explicitTextualCrossRefs.length} explicit textual cross-references, {doctrinalLinkCrossRefs.length} doctrinal links, 9 Level-3 reasoning modules (M1-M9)."
+    IO.println s!"lean-echr loaded: {coreArticles.length} indexed articles, {explicitTextualCrossRefs.length} explicit textual cross-references, {doctrinalLinkCrossRefs.length} doctrinal links, 9 Level-3 reasoning modules (M1-M9) + Composite + Verify."
     IO.println s!"dung-50-chain(N48={repr (chain50 "N48")}, N49={repr (chain50 "N49")}), dung-20-cycle(N0={repr (cycle20 "N0")})"
+    return 0

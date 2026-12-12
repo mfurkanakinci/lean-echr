@@ -1,0 +1,187 @@
+{
+  "description": "Synthetic demonstration dossier exercising Vertical A (M3 x M6 x M2 x M4), Vertical B (M5 x M4 x M9 x M2 + M8), Treaty Registry (46 CoE States + Russia), and 83,078-record HUDOC Citation Verification.",
+  "claims": [
+    {
+      "claimId": "c1_art35_p15_four_months",
+      "kind": "art35_timelimit",
+      "assertedConclusion": "compliant",
+      "finalDecisionTakenDate": "2024-01-10",
+      "timeLimitStartDate": "2024-01-10",
+      "applicationDate": "2024-07-08",
+      "continuingSituation": "no",
+      "rule47Complete": "yes"
+    },
+    {
+      "claimId": "c2_m3_m6_derogation_prosecutor",
+      "kind": "art5_detention_derogation",
+      "assertedConclusion": "compliant",
+      "procedurePrescribedByLaw": "yes",
+      "qualityOfLawForeseeable": "yes",
+      "goodFaithNoDeception": "yes",
+      "closelyConnectedToGround": "yes",
+      "appropriatePlaceAndConditions": "yes",
+      "reasonableSuspicion": "yes",
+      "officer": "prosecutor",
+      "hoursBeforeOfficer": 120,
+      "unjustifiedAvoidableDelay": "no",
+      "whollyExceptionalMaterialImpossibility": "no",
+      "automaticReviewWithoutDetaineeApplication": "yes",
+      "officerHeardDetaineeInPerson": "yes",
+      "reviewedLawfulnessAndMerits": "yes",
+      "officerHasPowerToOrderRelease": "yes",
+      "independentOfExecutiveAndParties": "no",
+      "derogationInvoked": true,
+      "derogatesArt5_1": false,
+      "derogatesArt5_3": true,
+      "safeguardsAgainstAbuse": "yes",
+      "targetRight": "art5",
+      "involvesDeathPenalty": "no",
+      "publicEmergency": "yes",
+      "strictlyRequired": "yes",
+      "unjustifiablyDiscriminatory": "no",
+      "consistentWithOtherIntlLaw": "yes",
+      "noticeStatus": "prompt"
+    },
+    {
+      "claimId": "c3_art15_art3_non_derogable",
+      "kind": "art15_derogation",
+      "assertedConclusion": "compliant",
+      "targetRight": "art3",
+      "publicEmergency": "yes",
+      "strictlyRequired": "yes",
+      "unjustifiablyDiscriminatory": "no",
+      "consistentWithOtherIntlLaw": "yes",
+      "noticeStatus": "prompt"
+    },
+    {
+      "claimId": "c4_art9_national_security_nolan",
+      "kind": "art9_objective",
+      "assertedConclusion": "compliant",
+      "dimension": "forum_externum",
+      "cogencySeriousnessCohesion": "yes",
+      "interference": "yes",
+      "domesticLegalBasis": "yes",
+      "lawAccessibleAndForeseeable": "yes",
+      "invokedAim": "national_security",
+      "aimFactuallyGenuine": "yes",
+      "pressingSocialNeed": "yes",
+      "proportionateMeasure": "yes"
+    },
+    {
+      "claimId": "c5_art10_skipped_legality_premature",
+      "kind": "art10_objective",
+      "assertedConclusion": "compliant",
+      "interference": "yes",
+      "art17DestructionOfRightsAimed": "no",
+      "invokedAim": "national_security",
+      "aimFactuallyGenuine": "yes",
+      "pressingSocialNeed": "yes",
+      "proportionateMeasure": "yes",
+      "ulteriorPurposeArt18": "no"
+    },
+    {
+      "claimId": "c6_art10_layer3_discretion_boundary",
+      "kind": "art10_objective",
+      "assertedConclusion": "compliant",
+      "interference": "yes",
+      "art17DestructionOfRightsAimed": "no",
+      "domesticLegalBasis": "yes",
+      "lawAccessibleAndForeseeable": "yes",
+      "invokedAim": "national_security",
+      "aimFactuallyGenuine": "yes",
+      "pressingSocialNeed": "yes",
+      "proportionateMeasure": "yes",
+      "ulteriorPurposeArt18": "no"
+    },
+    {
+      "claimId": "c7_rule39_does_not_cure_art13",
+      "kind": "expulsion_rule39_art13",
+      "assertedConclusion": "compliant",
+      "removalStatus": "proposed",
+      "removalContemplated": "yes",
+      "realRiskArt3": "no",
+      "rule39Indicated": "yes",
+      "rule39TimelyNotified": "yes",
+      "rule39FullTimelyCompliance": "yes",
+      "arguableArt3Claim": "yes",
+      "remedyEffectiveInLaw": "yes",
+      "remedyEffectiveInPractice": "yes",
+      "capableOfProvidingRedress": "yes",
+      "automaticSuspensiveEffect": "no",
+      "exhaustionClaimedIneffective": "no"
+    },
+    {
+      "claimId": "c8_m2_m9_remedy_self_contradiction",
+      "kind": "expulsion_rule39_art13",
+      "assertedConclusion": "compliant",
+      "removalStatus": "proposed",
+      "removalContemplated": "yes",
+      "realRiskArt3": "no",
+      "rule39Indicated": "no",
+      "arguableArt3Claim": "yes",
+      "remedyEffectiveInLaw": "yes",
+      "remedyEffectiveInPractice": "yes",
+      "capableOfProvidingRedress": "yes",
+      "automaticSuspensiveEffect": "yes",
+      "exhaustionClaimedIneffective": "yes"
+    },
+    {
+      "claimId": "c9_scordino_ack_without_redress",
+      "kind": "victim_redress_triangle",
+      "assertedConclusion": "inadmissible",
+      "domesticBreachAcknowledged": "yes",
+      "adequateRedressAfforded": "no",
+      "enforceableCompensationRemedyExists": "yes",
+      "priorStrikeOutByUnilateralDecl": "yes",
+      "domesticReopeningRefused": "yes",
+      "ongoingProceduralObligation": "yes"
+    },
+    {
+      "claimId": "c10_protocol4_unratified_gbr",
+      "kind": "protocol_binding",
+      "assertedConclusion": "violation",
+      "stateCode": "GBR",
+      "protocol": "P4",
+      "eventDate": "2024-05-01"
+    },
+    {
+      "claimId": "c11_russia_post_cessation_2023",
+      "kind": "protocol_binding",
+      "assertedConclusion": "violation",
+      "stateCode": "RUS",
+      "protocol": "ECHR",
+      "eventDate": "2023-03-10"
+    }
+  ],
+  "citations": [
+    {
+      "citationId": "cit1_salduz_chamber_superseded",
+      "appno": "36391/02",
+      "caseName": "Salduz v. Turkey",
+      "claimedFormation": "CH",
+      "claimedYear": "2008"
+    },
+    {
+      "citationId": "cit2_bankovic_inadmissibility_decision",
+      "appno": "52207/99",
+      "caseName": "Bankovic and Others v. Belgium and Others",
+      "claimedKind": "D",
+      "claimedFormation": "GC",
+      "claimedYear": "2001"
+    },
+    {
+      "citationId": "cit3_nolan_art9_violation",
+      "itemid": "001-91302",
+      "claimedRespondent": "RUS",
+      "claimedYear": "2009",
+      "claimedViolationArticle": "9"
+    },
+    {
+      "citationId": "cit4_q_v_croatia_2026",
+      "appno": "38496/21",
+      "claimedRespondent": "HRV",
+      "claimedYear": "2026",
+      "claimedViolationArticle": "3"
+    }
+  ]
+}

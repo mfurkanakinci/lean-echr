@@ -2288,18 +2288,27 @@ def stripEvaluativeArt9 (inp : Art9Input) : Art9Input :=
     concreteSafetyOrHealthRisk := .unknown }
 
 /-- Strip all evaluative judicial-balancing fields from `Art10Input`, including
-    evaluative *Delfi* intermediary-liability factors (`intermediaryPreventiveMeasuresInsufficient`,
-    `sanctionModerateNotChilling`) when `speechCategory` is `.intermediaryPlatformLiability`. -/
+    evaluative *Delfi* intermediary-liability factors (`contextManifestlyUnlawfulHateOrViolence`,
+    `intermediaryPreventiveMeasuresInsufficient`, `sanctionModerateNotChilling`) when
+    `speechCategory` is `.intermediaryPlatformLiability`, and preventing callers from
+    smuggling an evaluative Art. 17 guillotine (`art17DestructionOfRightsAimed = .yes`)
+    to bypass Art. 10 § 2 legality and closed-aim gates. -/
 def stripEvaluativeArt10 (inp : Art10Input) : Art10Input :=
   let cleanedCat :=
     match inp.speechCategory with
     | .intermediaryPlatformLiability c =>
       .intermediaryPlatformLiability
         { c with
+          contextManifestlyUnlawfulHateOrViolence := .unknown
           intermediaryPreventiveMeasuresInsufficient := .unknown
           sanctionModerateNotChilling := .unknown }
     | other => other
+  let cleanedArt17 :=
+    match inp.art17DestructionOfRightsAimed with
+    | .yes => .unknown
+    | other => other
   { inp with
+    art17DestructionOfRightsAimed := cleanedArt17
     speechCategory := cleanedCat
     pressingSocialNeed := .unknown
     proportionateMeasure := .unknown
@@ -2416,5 +2425,16 @@ theorem evalArt10ObjectiveOnly_ignores_delfi_sanction_and_measures
     evalArt10ObjectiveOnly r { inp with speechCategory := .intermediaryPlatformLiability c1 } =
     evalArt10ObjectiveOnly r { inp with speechCategory := .intermediaryPlatformLiability c2 } := by
   rfl
+
+/-- **Universal Anti-Smuggling Theorem (Art. 17 Guillotine Lock)**:
+    Even when a caller asserts `art17DestructionOfRightsAimed = .yes` on an Art. 10
+    interference, `evalArt10ObjectiveOnly` refuses to bypass Art. 10 § 2 into `.sat`
+    and instead returns `.undet` (`Art.17:perincek_abuse_threshold`) across all 16 readings. -/
+theorem evalArt10ObjectiveOnly_blocks_art17_smuggling
+    (r : Articles8to11Reading) (inp : Art10Input)
+    (hInt : inp.interference = .yes) :
+    (evalArt10ObjectiveOnly r { inp with art17DestructionOfRightsAimed := .yes }).status = .undet := by
+  simp [evalArt10ObjectiveOnly, stripEvaluativeArt10, evalArt10, hInt,
+        Verdict.mkOpenTexture, Verdict.mkUndet]
 
 end Echr.Reasoning.Articles8to11Defeasible

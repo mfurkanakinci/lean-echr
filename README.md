@@ -4,10 +4,31 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0-informational.svg)](lean/lean-toolchain)
 
-Machine-checked Lean 4 formalization and multi-reading defeasible legal reasoning library for the **European Convention on Human Rights (ECHR)**, **Protocols Nos. 1, 4, 6, 7, 12, 13, and 16**, and the **ECtHR Rules of Court** (edition entering into force 15 September 2025).
+Machine-checked Lean 4 formalization, cross-module defeasible reasoning library, and executable neuro-symbolic legal verifier for the **European Convention on Human Rights (ECHR)**, **Protocols Nos. 1, 4, 6, 7, 12, 13, and 16**, and the **ECtHR Rules of Court** (edition entering into force 15 September 2025).
 
 Interactive web explorer (Turkish and English): **[echr.mfurkan.dev](https://echr.mfurkan.dev/)**
 Companion Turkish legislation formalization: **[mfurkanakinci/lean-turkish-law](https://github.com/mfurkanakinci/lean-turkish-law)**
+
+## Try the Executable Verifier in 10 Seconds (`v0.2.0`)
+
+`lean-echr` is not only a proof library — it ships a zero-default compiled Lean 4 verifier (`lake exe echr verify`) plus a Layer 1 treaty & exhaustive HUDOC citation orchestrator (`tools/verify_dossier.py`):
+
+```bash
+cd lean && lake build -- -DwarningAsError=true && cd ..
+
+# Run Layer 1 (46 CoE States + Russia treaty registry + complete 83,078-record HUDOC catalog)
+# + Layer 2 (compiled Lean 4 Vertical A + Vertical B cross-module verifier) on the demo dossier:
+python3 tools/verify_dossier.py --input data/demo_verifier_dossier.json
+
+# Or invoke the compiled Lean 4 verifier directly via stdin/file (exit 0 = clean, 2 = legal error/premature, 1 = parse error):
+./lean/.lake/build/bin/echr verify --input data/demo_verifier_dossier.json
+```
+
+On [`data/demo_verifier_dossier.json`](data/demo_verifier_dossier.json), the verifier deterministically separates three distinct outcomes in one pass:
+
+- **Layer 1 & 2 Contradictions (`contradicted`, exit `2`):** catches Protocol 15 4-month expiry (`Art. 35 § 1`), an Art. 15 derogation attempting to validate a prosecutor under Art. 5 § 3 (`m3_m6_derogation_cannot_substitute_prosecutor_for_judge`), an Art. 15 derogation targeting non-derogable Art. 3, `"national security"` invoked under Art. 9 § 2 (*Nolan and K.*), a Rule 39 interim measure mistakenly treated as curing a non-suspensive domestic remedy under Art. 13 (`rule39_compliance_never_cures_missing_suspensive_art13_remedy`), a self-contradictory domestic remedy claimed ineffective under Art. 35 yet effective under Art. 13, *Scordino* acknowledgment + Art. 5 § 5 availability without adequate redress, unratified Protocol No. 4 (`GBR`), post-cessation `RUS` (`2022-09-16`), and a Chamber mis-citation of *Salduz v. Turkey* [GC] (`001-89893`).
+- **Skipped Mandatory Prongs (`premature_conclusion`, exit `2`):** catches an Art. 10 compliance claim where `domesticLegalBasis` was omitted (zero-default wire decoding forces omitted fields to `.unknown`).
+- **Judicial Discretion Boundary (`requires_judicial_assessment`):** when all objective Art. 10 gates hold, proportionality and necessity remain strictly locked to `.openTexture` (`evalArt10ObjectiveOnly_refuses_sat_when_only_law_and_aim_hold`), and Art. 17 smuggling is blocked (`evalArt10ObjectiveOnly_blocks_art17_smuggling`).
 
 ## Verified Snapshot
 
@@ -15,13 +36,16 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 
 | Metric | Verified Value | Gate |
 |---|---:|---|
-| Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build` |
-| Formalized modules | `13` (`4` core + `9` Level-3 reasoning) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `742` (`551` universal, `52` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build -- -DwarningAsError=true` |
+| Formalized modules | `16` (`5` core + `10` Level-3/composite + `1` verifier) | `results/axiom_audit.json` |
+| Public axiom-clean theorems | `787` (`594` universal, `52` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
-| Kernel-rejected negative controls | `26 / 26` (`NC01`–`NC26`) | `python3 tools/run_negative_controls.py --check` |
+| Kernel-rejected negative controls | `27 / 27` (`NC01`–`NC27`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional treaty & Rules of Court checks | `45 / 45` (`ECHR-A01`–`ECHR-A45`) | `python3 tools/verify_treaty_anchors.py --check` |
-| Formal Blueprint matrix nodes | `10 / 10` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
+| Formal Blueprint matrix nodes | `11 / 11` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
+| v0.2.0 Verifier regression & fault-injection suite | `13 / 13` suites (Layer 1 + Layer 2 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
+| Exhaustive official HUDOC metadata catalog | `83,078` records (`29,507` judgments · `53,501` decisions · `70` advisory-opinion collection records: 24 opinion texts, 14 request/competence decisions, 32 legal summaries in ENG/FRE, `1955-09-23` to `2026-12-10`) | `results/hudoc_catalog_manifest.json` |
+| Pan-European Treaty Registry | `46` active CoE States + former party `RUS` (`2022-09-16` cessation), fail-closed dates | `data/treaty_registry.json` |
 | Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
 | Compiled interactive decision tables (M5, M6, M8) | `102` input states · `1,092` Lean verdicts | `cd lean && lake exe echr tables` |
 | Lean–TypeScript golden parity (Level 2) | `85 / 85` assertions (20 deadlines + 65 aims) | `node tools/verify_golden.mjs` |
@@ -33,21 +57,10 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 
 A common first-glance misconception about legal formalization is that it reduces judicial balancing to hand-entered booleans (`proportionate := .yes`). This library enforces the opposite:
 
-1. **Objective-only non-circular locks (`evalArt8/9/10/11ObjectiveOnly`, `evalP1Art1/P1Art3/P4Art2/Protocol12Art1ObjectiveOnly`):** Strip every evaluative judicial-balancing input (`pressingSocialNeed`, `proportionateMeasure`, `fairBalanceAchieved`, `veryWeightyReasons`) to `.unknown` (`EvaluativeJudgment.openToCourt`). Even if a caller passes `proportionateMeasure := .yes` and `pressingSocialNeed := .yes`, Lean's kernel **rejects** forcing `.sat` ([`NC26`](lean/NegativeControls/NC26_Art10ObjectiveOnlyCannotBeForcedSat.lean)) and returns `.undet` (`openTexture`).
-2. **Hard treaty boundaries proven *without* balancing booleans:** Even with all evaluative prongs locked to `.unknown`, Lean still proves `.viol` for invoking `"national security"` under Art. 9 § 2 (*Nolan and K.*), for blanket automatic prisoner disenfranchisement (*Hirst No. 2*), for an exclusive ethnic candidacy bar (*Sejdić and Finci*), for Art. 3 non-refoulement despite national security (*Chahal*/*Saadi*), and for Art. 5 § 3 review by a prosecutor (*Medvedyev*, `NC15`). Separately, `deriveProtocolBinding` derives optional Protocol applicability directly from entry-into-force, denunciation, and event calendar dates (returning `.notRatifiedOrNotYetInForce` / inapplicable `.sat` when unbound, or fail-closed `.bindingUnknown` if any supplied date is invalid).
-3. **Explicit scope & evaluative honesty:** In the 100-case pan-European benchmark, 16 landmarks where proportionality or fair balance is genuinely evaluative return `.undet`, and 10 landmarks outside current rule schemas are explicitly listed as `outside_current_model_scope`.
-
-> **Epistemological separation:** Formal Lean 4 proofs (`lean/`, `results/axiom_audit.json`, `results/blueprint.json`, `results/atlas_16.json`) are strictly separated from the companion empirical case-law datasets (`results/hudoc_empirical_map.json` covering 23,562 ECtHR judgments from 1960–2021 + post-2021 live HUDOC counts, and `results/aym_echr_bridge.json` containing anonymized aggregate Turkish Constitutional Court citation statistics). Case frequency is never treated as a criterion of legal validity.
-
-## Architecture
-
-- **Zero Mathlib, standard kernel axioms only.** Every public theorem is audited via `#print axioms` and uses only standard Lean foundations (`propext`, `Quot.sound`, `Classical.choice`).
-- **Four-valued verdict calculus (`Echr.Core.Verdict`).** Distinguishes `sat` (compliant), `viol` (violation), `undet` (undetermined), and `conf` (unresolved horizontal normative collision). Explicitly separates missing facts (`missingFact`) from Strasbourg evaluative open texture (`openTexture`) and preserves full chronological reason traces across strictly associative conjunction and disjunction.
-- **Defeasible & multi-reading reasoning (`Echr.Core.Defeasible` + `Echr.Reasoning.*`).**
-  - Polynomial memoized Dung grounded-extension engine with a universally proven finite-graph fixpoint theorem (`stepGrounded_computeGrounded_fixpoint`).
-  - Each of the 9 reasoning modules (`M1`–`M9`) exposes a 16-point interpretive reading space encoding documented Strasbourg doctrinal axes (e.g., *Bankovic* vs *Al-Skeini*, *Georgia v. Russia (II)* vs *Ukraine and the Netherlands v. Russia*, *Scoppola No. 2* *lex mitior*, *Zolotukhin* vs *A and B v. Norway*, *Roman Zakharov* vs *Big Brother Watch*).
-  - Core treaty invariants (such as Art. 15 § 2 non-derogable rights, Art. 9 § 2 exclusion of national security per *Nolan and K.*, Art. 3 non-refoulement, or Art. 5 § 3 prompt judicial review) are proven across **all 16 readings**, while genuine interpretive divergence is surfaced explicitly.
-- **Official Council of Europe corpus (`data/corpus/`).** Consolidated English authentic text (`convention_eng.txt`), Turkish official translation (`convention_tur.txt`), and ECtHR Rules of Court (`rules_court_eng.txt`) with SHA-256 provenance recorded in [`data/corpus/provenance.json`](data/corpus/provenance.json).
+1. **Information-order monotonicity & orthogonal `AuditVerdict` (`Echr.Core.Partial`):** Proves universally that refining `.unknown` fields to `.yes`/`.no` can NEVER flip a definite `.sat` to `.viol`/`.undet` or a definite `.viol` to `.sat`/`.undet` (`audit_monotone_viol_cannot_be_rescued_by_refinement`). Separates meta-audit outcomes (`consistent_with_model`, `contradicted`, `premature_conclusion`, `missing_fact`, `requires_judicial_assessment`) from the underlying four-valued `Verdict` and never overclaims `"verified"`.
+2. **Objective-only non-circular locks (`evalArt8/9/10/11ObjectiveOnly`, `evalP1Art1/P1Art3/P4Art2/Protocol12Art1ObjectiveOnly`):** Strip every evaluative judicial-balancing input (`pressingSocialNeed`, `proportionateMeasure`, `fairBalanceAchieved`, `veryWeightyReasons`, *Delfi* factors, and Art. 17 guillotine smuggling) to `.unknown`. Even if a caller passes `proportionateMeasure := .yes` and `pressingSocialNeed := .yes`, Lean's kernel **rejects** forcing `.sat` ([`NC26`](lean/NegativeControls/NC26_Art10ObjectiveOnlyCannotBeForcedSat.lean)) and returns `.undet` (`openTexture`).
+3. **True cross-module non-override theorems (`Echr.Reasoning.Composite`):** Quantifies universally across M3 × M6 (`m3_m6_derogation_cannot_cure_art5_1_no_domestic_law`, `m3_m6_derogation_cannot_substitute_prosecutor_for_judge`, [`NC27`](lean/NegativeControls/NC27_Art15DerogationCannotCureProsecutor.lean)), M2 × M6 × M4 (`art5_5_remedy_availability_does_not_strip_victim_status`, *Scordino* + *Jeronovičs*), and M5 × M4 × M9 × M2 (`rule39_compliance_never_cures_missing_suspensive_art13_remedy`, `cross_module_remedy_contradiction_always_contradicted`).
+4. **Explicit scope & empirical honesty:** Formal Lean 4 proofs (`lean/`, `results/axiom_audit.json`, `results/blueprint.json`) are strictly separated from empirical HUDOC metadata (`data/hudoc_complete_catalog.json.gz`, 83,078 records — metadata only, no full paragraph text; citation checks return `matched` / `mismatch` / `out_of_coverage`). Treaty dates without verified day-level entry-into-force precision are explicitly stored as `null` (`status_only`) and fail closed to `bindingUnknown`.
 
 ## Module Map
 
@@ -55,6 +68,7 @@ A common first-glance misconception about legal formalization is that it reduces
 |---|---|---|---:|---|
 | Core | `Echr.Core.Date` | Checked Gregorian calendar arithmetic, P15 4-month cutoff (`2022-02-01`), COVID-19 windows | 18 | — |
 | Core | `Echr.Core.Verdict` | 4-valued `Verdict`, `WellFormedFields`, associative `TracedVerdict`, `EvaluativeJudgment`, non-blank guards | 36 | — |
+| Core | `Echr.Core.Partial` | Information-order monotonicity (`TriBool.infoLe`, `StatusTag.infoLe`), orthogonal `AuditVerdict` meta-layer | 30 | — |
 | Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
 | Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, paragraph derogability | 6 | — |
 | M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Belilos*, *Silih*/*Janowiec*, *Quark Fishing* | 92 | `NC01`–`NC02`, `NC25` |
@@ -64,20 +78,22 @@ A common first-glance misconception about legal formalization is that it reduces
 | M5 | `Echr.Reasoning.Articles2to4Defeasible` | Arts. 2, 3, 4, Protocols 6 & 13 (*McCann*, *Osman*, *Bouyid*, *Gafgen*, *Saadi*, *Ocalan*, *S.M.*) | 61 | `NC11`–`NC13` |
 | M6 | `Echr.Reasoning.Article5Defeasible` | Art. 5 §§ 1–5 (*Guzzardi*, *Austin*, *S., V. and A.*, *Brogan*, *Medvedyev*, *Alparslan Altan*) | 59 | `NC14`–`NC15` |
 | M7 | `Echr.Reasoning.Articles6and7Defeasible` | Arts. 6 & 7 (*Engel*, *Eskelinen*, *Astradsson*, *Allen*, *Salduz*/*Beuze*, *Scoppola No. 2*, *Kononov*) | 61 | `NC16`–`NC18` |
-| M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), objective-only locks | 80 | `NC19`–`NC21`, `NC26` |
+| M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), objective-only & Art. 17 locks | 81 | `NC19`–`NC21`, `NC26` |
 | M9 | `Echr.Reasoning.Articles13_14_ProtocolsDefeasible` | Arts. 12–14 & Protocols 1, 4, 7, 12, date-derived `deriveProtocolBinding`, objective-only locks | 87 | `NC22`–`NC24` |
+| V2 | `Echr.Reasoning.Composite` & `Echr.Verify` | Vertical A (M3×M6×M2×M4) & Vertical B (M5×M4×M9×M2+M8) composite theorems + zero-default JSON CLI verifier | 14 | `NC27` |
 
 ## Quick Verification
 
 ```bash
 cd lean
-lake build
+lake build -- -DwarningAsError=true
 lake exe echr
 cd ..
 python3 tools/audit_axioms.py --check
 python3 tools/run_negative_controls.py --check
 python3 tools/verify_treaty_anchors.py --check
 python3 tools/build_blueprint.py --check
+python3 tools/test_v02_verifier.py
 ```
 
 For step-by-step instructions and artifact details, see [REPRODUCE.md](REPRODUCE.md).
@@ -86,14 +102,21 @@ For step-by-step instructions and artifact details, see [REPRODUCE.md](REPRODUCE
 
 ```text
 lean-echr/
-├── .github/workflows/ci.yml      # Full Lean 4 + axiom + NC + treaty-text + Blueprint CI
-├── data/corpus/                  # Official Council of Europe texts + SHA-256 provenance
-├── lean/                         # Lean 4.36.0 library (Echr/Core, Echr/Reasoning, NegativeControls)
-├── results/                      # Committed zero-drift JSON audit & Blueprint artifacts
-├── tools/                        # Independent Python verification scripts (--check CI gates)
+├── .github/workflows/ci.yml           # Full Lean 4 + axiom + NC + treaty-text + Blueprint + v0.2.0 verifier CI
+├── data/
+│   ├── corpus/                        # Official Council of Europe texts + SHA-256 provenance
+│   ├── hudoc_complete_catalog.json.gz # Exhaustive 83,078-record official HUDOC catalog (1955-2026)
+│   ├── treaty_registry.json           # 46 active CoE States + Russia treaty status & verified dates
+│   └── demo_verifier_dossier.json     # End-to-end Layer 1 + Layer 2 verifier demonstration dossier
+├── lean/                              # Lean 4.36.0 library (Echr/Core, Echr/Reasoning, Echr/Verify, NegativeControls)
+├── results/                           # Committed zero-drift JSON audit, Blueprint & manifest artifacts
+├── tools/                             # Verifier CLI, HUDOC/treaty fetchers & independent --check CI scripts
 ├── CITATION.cff
 ├── LICENSE
 ├── README.md
-├── REPRODUCE.md
-└── SECURITY.md
+└── REPRODUCE.md
 ```
+
+## License
+
+MIT License — see [LICENSE](LICENSE). Official Council of Europe treaty texts and HUDOC case-law metadata remain the property of the Council of Europe and are cited for academic and research verification purposes.

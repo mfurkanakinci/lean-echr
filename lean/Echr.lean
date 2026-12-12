@@ -1,5 +1,6 @@
 import Echr.Core.Date
 import Echr.Core.Verdict
+import Echr.Core.Partial
 import Echr.Core.Defeasible
 import Echr.Core.Corpus
 import Echr.Reasoning.JurisdictionAttributionDefeasible
@@ -11,3 +12,5 @@ import Echr.Reasoning.Article5Defeasible
 import Echr.Reasoning.Articles6and7Defeasible
 import Echr.Reasoning.Articles8to11Defeasible
 import Echr.Reasoning.Articles13_14_ProtocolsDefeasible
+import Echr.Reasoning.Composite
+import Echr.Verify
