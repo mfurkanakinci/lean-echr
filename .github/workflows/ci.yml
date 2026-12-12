@@ -70,6 +70,20 @@ jobs:
         run: |
           python3 tools/build_blueprint.py --check
 
+      - name: Verify Lean 16-reading Strazburg Atlas export matches results/atlas_16.json
+        run: |
+          cd lean
+          lake exe echr atlas > /tmp/ci_atlas_16.json
+          cd ..
+          python3 -c "
+          import json
+          a = json.loads(open('/tmp/ci_atlas_16.json', encoding='utf-8').read())
+          b = json.loads(open('results/atlas_16.json', encoding='utf-8').read())
+          assert a == b, 'Mismatch between compiled Lean atlas output and results/atlas_16.json'
+          assert a['totalCases'] == 10 and a['readingsPerCase'] == 16
+          print(f'OK: Lean 16-reading atlas export matches results/atlas_16.json ({a[\"totalCases\"]} cases x 16 readings).')
+          "
+
       - name: Verify public repository hygiene (path & proof checks)
         run: |
           python3 -c "
