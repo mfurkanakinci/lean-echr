@@ -396,7 +396,7 @@ BLUEPRINT_NODES: list[dict[str, Any]] = [
             ("Echr.Reasoning.Articles8to11Defeasible", "art9_forum_internum_vs_externum_asymmetry"),
             ("Echr.Reasoning.Articles8to11Defeasible", "horizontal_conflict_conf_dominates_conjunction"),
         ],
-        "negativeControls": ["NC19", "NC20", "NC21"],
+        "negativeControls": ["NC19", "NC20", "NC21", "NC26"],
         "treatyAnchors": ["ECHR-A33", "ECHR-A34", "ECHR-A35", "ECHR-A36"],
         "dependsOn": ["bp-core"],
     },

@@ -17,16 +17,25 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build` |
 | Formalized modules | `13` (`4` core + `9` Level-3 reasoning) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `725` (`536` universal, `49` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Public axiom-clean theorems | `742` (`551` universal, `52` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
-| Kernel-rejected negative controls | `25 / 25` (`NC01`–`NC25`) | `python3 tools/run_negative_controls.py --check` |
+| Kernel-rejected negative controls | `26 / 26` (`NC01`–`NC26`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional treaty & Rules of Court checks | `45 / 45` (`ECHR-A01`–`ECHR-A45`) | `python3 tools/verify_treaty_anchors.py --check` |
 | Formal Blueprint matrix nodes | `10 / 10` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
 | Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
+| Compiled interactive decision tables (M5, M6, M8) | `102` input states · `1,092` Lean verdicts | `cd lean && lake exe echr tables` |
 | Lean–TypeScript golden parity (Level 2) | `85 / 85` assertions (20 deadlines + 65 aims) | `node tools/verify_golden.mjs` |
 | HUDOC-verified scenario suite | `24 / 24` unique official HUDOC IDs (`M1`–`M9`) | `node tools/verify_external_cases.mjs` |
-| Independent 100-case pan-European HUDOC benchmark | `100 / 100` disjoint landmarks across `32` CoE States (`70` invariant · `11` split · `10` evaluative `.undet` · `9` scope boundaries; `124` disjoint HUDOC IDs) | `node tools/verify_independent_pilot_100.mjs --check-lean` |
+| Independent 100-case pan-European HUDOC benchmark | `100 / 100` disjoint landmarks across `32` CoE States (`47` 16-reading invariant · `15` direct · `12` split · `16` evaluative `.undet` · `10` scope boundaries; `124` disjoint HUDOC IDs) | `node tools/verify_independent_pilot_100.mjs --check-lean` |
 | Cataloged Convention & Protocol articles | `57` (`21` textual cross-refs, `2` doctrinal links) | `cd lean && lake exe echr` |
+
+## What This Library Does *Not* Decide with Booleans
+
+A common first-glance misconception about legal formalization is that it reduces judicial balancing to hand-entered booleans (`proportionate := .yes`). This library enforces the opposite:
+
+1. **Objective-only non-circular locks (`evalArt8/9/10/11ObjectiveOnly`, `evalP1Art1/P1Art3/P4Art2/Protocol12Art1ObjectiveOnly`):** Strip every evaluative judicial-balancing input (`pressingSocialNeed`, `proportionateMeasure`, `fairBalanceAchieved`, `veryWeightyReasons`) to `.unknown` (`EvaluativeJudgment.openToCourt`). Even if a caller passes `proportionateMeasure := .yes` and `pressingSocialNeed := .yes`, Lean's kernel **rejects** forcing `.sat` ([`NC26`](lean/NegativeControls/NC26_Art10ObjectiveOnlyCannotBeForcedSat.lean)) and returns `.undet` (`openTexture`).
+2. **Hard treaty boundaries proven *without* balancing booleans:** Even with all evaluative prongs locked to `.unknown`, Lean still proves `.viol` for invoking `"national security"` under Art. 9 § 2 (*Nolan and K.*), for blanket automatic prisoner disenfranchisement (*Hirst No. 2*), for an exclusive ethnic candidacy bar (*Sejdić and Finci*), for Art. 3 non-refoulement despite national security (*Chahal*/*Saadi*), and for Art. 5 § 3 review by a prosecutor (*Medvedyev*, `NC15`). Separately, `deriveProtocolBinding` derives optional Protocol applicability directly from entry-into-force, denunciation, and event calendar dates (returning `.notRatifiedOrNotYetInForce` / inapplicable `.sat` when unbound, or fail-closed `.bindingUnknown` if any supplied date is invalid).
+3. **Explicit scope & evaluative honesty:** In the 100-case pan-European benchmark, 16 landmarks where proportionality or fair balance is genuinely evaluative return `.undet`, and 10 landmarks outside current rule schemas are explicitly listed as `outside_current_model_scope`.
 
 > **Epistemological separation:** Formal Lean 4 proofs (`lean/`, `results/axiom_audit.json`, `results/blueprint.json`, `results/atlas_16.json`) are strictly separated from the companion empirical case-law datasets (`results/hudoc_empirical_map.json` covering 23,562 ECtHR judgments from 1960–2021 + post-2021 live HUDOC counts, and `results/aym_echr_bridge.json` containing anonymized aggregate Turkish Constitutional Court citation statistics). Case frequency is never treated as a criterion of legal validity.
 
@@ -45,7 +54,7 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Node | Module | Scope | Public Theorems | Negative Controls |
 |---|---|---|---:|---|
 | Core | `Echr.Core.Date` | Checked Gregorian calendar arithmetic, P15 4-month cutoff (`2022-02-01`), COVID-19 windows | 18 | — |
-| Core | `Echr.Core.Verdict` | 4-valued `Verdict`, `WellFormedFields`, associative `TracedVerdict`, non-blank guards | 33 | — |
+| Core | `Echr.Core.Verdict` | 4-valued `Verdict`, `WellFormedFields`, associative `TracedVerdict`, `EvaluativeJudgment`, non-blank guards | 36 | — |
 | Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
 | Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, paragraph derogability | 6 | — |
 | M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Belilos*, *Silih*/*Janowiec*, *Quark Fishing* | 92 | `NC01`–`NC02`, `NC25` |
@@ -55,8 +64,8 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | M5 | `Echr.Reasoning.Articles2to4Defeasible` | Arts. 2, 3, 4, Protocols 6 & 13 (*McCann*, *Osman*, *Bouyid*, *Gafgen*, *Saadi*, *Ocalan*, *S.M.*) | 61 | `NC11`–`NC13` |
 | M6 | `Echr.Reasoning.Article5Defeasible` | Art. 5 §§ 1–5 (*Guzzardi*, *Austin*, *S., V. and A.*, *Brogan*, *Medvedyev*, *Alparslan Altan*) | 59 | `NC14`–`NC15` |
 | M7 | `Echr.Reasoning.Articles6and7Defeasible` | Arts. 6 & 7 (*Engel*, *Eskelinen*, *Astradsson*, *Allen*, *Salduz*/*Beuze*, *Scoppola No. 2*, *Kononov*) | 61 | `NC16`–`NC18` |
-| M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), horizontal balancing | 75 | `NC19`–`NC21` |
-| M9 | `Echr.Reasoning.Articles13_14_ProtocolsDefeasible` | Arts. 12–14 & Protocols 1, 4, 7, 12 (*M.S.S.*, *Sejdic*, *Garib*, *N.D. and N.T.*, *Zolotukhin*, *A and B*) | 78 | `NC22`–`NC24` |
+| M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), objective-only locks | 80 | `NC19`–`NC21`, `NC26` |
+| M9 | `Echr.Reasoning.Articles13_14_ProtocolsDefeasible` | Arts. 12–14 & Protocols 1, 4, 7, 12, date-derived `deriveProtocolBinding`, objective-only locks | 87 | `NC22`–`NC24` |
 
 ## Quick Verification
 

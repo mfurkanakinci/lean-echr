@@ -809,4 +809,39 @@ theorem b9_checked_constructors_reject_blank_strings :
     Verdict.mkConfChecked ⟨"R1", "R2", .obligatory, .prohibited, ⟨"S", "a", "c"⟩, nbsp⟩ = none := by
   decide
 
+/-! ### Epistemic Type Distinction: Evaluative Judicial Assessment vs Objective Fact -/
+
+/-- Explicit type-level wrapper distinguishing judicial evaluative assessments
+    (proportionality, pressing social need, fair balance, margin of appreciation)
+    from objective pre-judgment facts (`SimpleDate`, `Nat`, closed treaty aims,
+    statutory basis). Under objective-only evaluation, evaluative fields are
+    mechanically locked to `.openToCourt` (`.unknown`). -/
+inductive EvaluativeJudgment where
+  | openToCourt
+  | assumedYes
+  | assumedNo
+  deriving DecidableEq, Repr
+
+/-- Default locked value for non-circular objective-only evaluation: leaves judicial
+    balancing strictly open to the Court rather than echoing a pre-supplied verdict. -/
+def EvaluativeJudgment.locked : EvaluativeJudgment := .openToCourt
+
+/-- Project an `EvaluativeJudgment` to `TriBool` for conditional doctrinal evaluation. -/
+def EvaluativeJudgment.toTriBool : EvaluativeJudgment → TriBool
+  | .openToCourt => .unknown
+  | .assumedYes  => .yes
+  | .assumedNo   => .no
+
+/-- Erase any caller-supplied evaluative assumption back to `.openToCourt`. -/
+def EvaluativeJudgment.strip (_ : EvaluativeJudgment) : EvaluativeJudgment := .openToCourt
+
+theorem evaluativeJudgment_locked_is_unknown :
+    EvaluativeJudgment.locked.toTriBool = .unknown := rfl
+
+theorem evaluativeJudgment_strip_always_unknown (e : EvaluativeJudgment) :
+    e.strip.toTriBool = .unknown := rfl
+
+theorem evaluativeJudgment_strip_idempotent (e : EvaluativeJudgment) :
+    e.strip.strip = e.strip := rfl
+
 end Echr.Core.Verdict

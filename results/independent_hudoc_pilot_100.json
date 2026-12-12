@@ -1,17 +1,24 @@
 {
-  "version": "2026-12-12-pilot100",
+  "version": "2026-12-12-pilot100-v2-gate1",
   "generatedFrom": "lake exe echr pilot100 + official HUDOC API provenance",
   "totalCases": 100,
   "disjointFromExternal24": true,
   "totalDisjointOfficialHudocIds": 124,
   "distinctRespondentStates": 32,
-  "inScopeLeanEvaluated": 91,
-  "outsideCurrentModelScope": 9,
+  "inScopeLeanEvaluated": 90,
+  "outsideCurrentModelScope": 10,
   "outcomeBreakdown": {
-    "concordant_invariant": 70,
-    "concordant_canonical_reading": 11,
-    "evaluative_undetermined": 10,
-    "outside_current_model_scope": 9
+    "concordant_invariant_16": 47,
+    "concordant_direct_1": 15,
+    "concordant_canonical_reading": 12,
+    "evaluative_undetermined": 16,
+    "outside_current_model_scope": 10
+  },
+  "encodingBasisBreakdown": {
+    "objective_structural": 39,
+    "conditional_doctrinal_premise": 35,
+    "evaluative_open_texture": 16,
+    "outside_scope": 10
   },
   "moduleCoverage": {
     "M1": 12,
@@ -24,8 +31,8 @@
     "M8": 14,
     "M9": 9
   },
-  "methodologyNoteTr": "100 bağımsız pan-Avrupa AİHM kararı, mevcut 24 senaryodan tamamen ayrık resmi HUDOC kimlikleriyle seçilerek canlı Lean 4 ikilisi (`lake exe echr pilot100`) üzerinde değerlendirildi. Değerlendirme gerektiren ölçülülük ve adil denge unsurları bilerek `.unknown` bırakılan 10 kararda Lean döngüsel çıktı üretmek yerine açık `.undet` sonucu verir. Mevcut kural şemaları dışında kalan 9 karar ise açık kapsam sınırı olarak kayıt altına alındı.",
-  "methodologyNoteEn": "100 independent pan-European ECtHR landmarks with official HUDOC IDs strictly disjoint from the existing 24 scenarios were live-evaluated through the compiled Lean 4 binary (`lake exe echr pilot100`). In 10 cases where evaluative proportionality or fair-balance prongs were intentionally left `.unknown`, Lean outputs `.undet` rather than circularly echoing the Court's conclusion. Nine further landmarks are explicitly recorded as outside current rule schemas.",
+  "methodologyNoteTr": "100 bağımsız pan-Avrupa AİHM kararı, mevcut 24 senaryodan ayrık resmi HUDOC kimlikleriyle canlı Lean 4 ikilisi (`lake exe echr pilot100`) üzerinde sınandı. 16 okuma değişmez sonuçları ile tek-okuma doğrudan kurallar ayrı raporlanır. Ölçülülük, gereklilik ve adil denge gibi yargısal takdir alanları bilerek .unknown bırakılan 16 kararda Lean döngüsel çıktı üretmek yerine açık .undet verir. Koşullu doktrinel önkabul kullanan kayıtlar ile nesnel yapısal kurallar açıkça etiketlenir. Bu sınama kör metin çıkarım başarısı değil, biçimsel kural tutarlılığı ve sınır haritasıdır.",
+  "methodologyNoteEn": "100 independent pan-European ECtHR landmarks strictly disjoint from the 24-scenario suite were live-evaluated via the compiled Lean 4 binary (`lake exe echr pilot100`). 16-reading invariant results and single-evaluator direct rules are reported separately. In 16 cases where evaluative proportionality, necessity, or fair-balance prongs were left .unknown, Lean honestly outputs .undet rather than circularly echoing the Court. Objective structural encodings are explicitly separated from conditional doctrinal premises.",
   "cases": [
     {
       "pilotId": "P30-01",
@@ -44,12 +51,8 @@
       "factualPremisesEn": "Swiss interpretative declaration characterised in substance as an invalid general reservation lacking a brief statement of the law, hence severable.",
       "officialOperativeHolding": "Preliminary objection rejected; Court retains competence (Art. 6 § 1 violation).",
       "officialHudocConclusion": "Preliminary objection rejected (validity of declaration);Violation of Art. 6-1;Costs and expenses award - domestic proceedings;Costs and expenses award - Convention proceedings;Lack of jurisdiction (cancellation and refund of fine);Lack of jurisdiction (legislative amendment)",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
-        "pilotId": "P30-01",
-        "hudocItemId": "001-57434",
-        "moduleCode": "M1",
-        "provision": "Art. 57",
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
         "canonicalStatus": "sat",
@@ -65,7 +68,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 57; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Reservations.",
       "expectedCanonicalStatus": "sat",
-      "evaluationSubject": "court_competence_retained_invalid_reservation_severable"
+      "evaluationSubject": "court_competence_retained_invalid_reservation_severable",
+      "courtHoldingTr": "İsviçre'nin yorumlayıcı bildirim adı altında sunduğu beyanın özünde genel nitelikli ve kısa kanun açıklaması içermeyen çekince sayılması.",
+      "courtHoldingEn": "Preliminary objection rejected; Court retains competence (Art. 6 § 1 violation).",
+      "title": "CASE OF BELILOS v. SWITZERLAND",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .sat sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .sat."
     },
     {
       "pilotId": "P30-02",
@@ -84,12 +93,8 @@
       "factualPremisesEn": "Strict EU regulation obligation with no State discretion, CJEU supervisory review deployed, and no manifest deficiency.",
       "officialOperativeHolding": "No violation of P1 Art. 1 (equivalent-protection presumption unrebutted).",
       "officialHudocConclusion": "Preliminary objections rejected (out of time, non-exhaustion of domestic remedies);No violation of P1-1",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-02",
-        "hudocItemId": "001-69564",
-        "moduleCode": "M1",
-        "provision": "Art. 1 (Bosphorus)",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -107,7 +112,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 1; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Art. 1.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "bosphorus_equivalent_protection_presumption_unrebutted"
+      "evaluationSubject": "bosphorus_equivalent_protection_presumption_unrebutted",
+      "courtHoldingTr": "AB tüzüğünün takdir payı bırakmayan zorunlu uygulaması, ABAD ön karar mekanizmasının işletilmesi ve açık eksiklik bulunmaması.",
+      "courtHoldingEn": "No violation of P1 Art. 1 (equivalent-protection presumption unrebutted).",
+      "title": "CASE OF BOSPHORUS HAVA YOLLARI TURİZM VE TİCARET ANONİM ŞİRKETİ v. IRELAND",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-03",
@@ -128,10 +139,6 @@
       "officialHudocConclusion": "Preliminary objection dismissed (Art. 35) Admissibility criteria;(Art. 35-3-a) Ratione loci;No violation of Article 2 - Right to life (Article 2-1 - Effective investigation) (Procedural aspect) (Cyprus);Violation of Article 2 - Right to life (Article 2-1 - Effective investigation) (Procedural aspect",
       "evaluationOutcome": "concordant_canonical_reading",
       "leanEvaluation": {
-        "pilotId": "P30-03",
-        "hudocItemId": "001-189781",
-        "moduleCode": "M1",
-        "provision": "Art. 1 (procedural link)",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "sat",
@@ -147,7 +154,13 @@
       },
       "treatiseAndGuideReference": "Post-2015 Grand Chamber landmark (outside Schabas 2015 / Harris 2009; verified via 2026 CoE Art. 1 Guide).",
       "expectedCanonicalStatus": "sat",
-      "evaluationSubject": "art1_procedural_jurisdiction_established_for_turkey"
+      "evaluationSubject": "art1_procedural_jurisdiction_established_for_turkey",
+      "courtHoldingTr": "Sınır ötesi cinayet sonrası yürütülen soruşturma ve özel bağ unsurlarıyla Madde 2 usuli yargı yetkisinin doğması.",
+      "courtHoldingEn": "Jurisdiction established; violation of Art. 2 procedural limb by Turkey; no violation of Art. 2 by Cyprus.",
+      "title": "CASE OF GÜZELYURTLU AND OTHERS v. CYPRUS AND TURKEY",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 8, viol 8, undet 0), kanonik okuma .sat verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 8, viol 8, undet 0); canonical reading returned .sat."
     },
     {
       "pilotId": "P30-04",
@@ -166,12 +179,8 @@
       "factualPremisesEn": "Extraterritorial climate-change GHG claims against 32 non-territorial States fall outside established Art. 1 jurisdictional heads.",
       "officialOperativeHolding": "Inadmissible (lack of extraterritorial jurisdiction over 32 States; non-exhaustion for Portugal).",
       "officialHudocConclusion": "Inadmissible (Art. 35) Admissibility criteria;(Art. 35-1) Exhaustion of domestic remedies;(Art. 35-3-a) Ratione loci;(Art. 35-3-a) Ratione personae;(Art. 35-3-a) Ratione temporis;Struck out of the list (Art. 37) Striking out applications-{general};(Art. 37-1-a) Absence of intention to pursue applica",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-04",
-        "hudocItemId": "001-233261",
-        "moduleCode": "M1",
-        "provision": "Art. 1",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -194,7 +203,13 @@
       },
       "treatiseAndGuideReference": "2024 Grand Chamber landmark (post-2021; confirms non-expansion of Art. 1 to causal climate jurisdiction).",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "inadmissible_no_extraterritorial_art1_jurisdiction"
+      "evaluationSubject": "inadmissible_no_extraterritorial_art1_jurisdiction",
+      "courtHoldingTr": "İklim değişikliği kaynaklı sera gazı salımlarının 32 devlet bakımından klasik ülke dışı yetki başlıkları dışında kalması.",
+      "courtHoldingEn": "Inadmissible (lack of extraterritorial jurisdiction over 32 States; non-exhaustion for Portugal).",
+      "title": "DUARTE AGOSTINHO AND OTHERS v. PORTUGAL AND 32 OTHERS",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-05",
@@ -213,12 +228,8 @@
       "factualPremisesEn": "Dispensation from exhaustion of domestic remedies owing to special circumstances and practical ineffectiveness.",
       "officialOperativeHolding": "Preliminary objection dismissed; violations of Art. 8, P1 Art. 1 and Art. 25 (now Art. 34).",
       "officialHudocConclusion": "Preliminary objection dismissed (Art. 35) Admissibility criteria;(Art. 35-3-a) Abuse of the right of application;Preliminary objection dismissed (Art. 35) Admissibility criteria;(Art. 35-1) Exhaustion of domestic remedies;Violation of Article 8 - Right to respect for private and family life (Article",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-05",
-        "hudocItemId": "001-58062",
-        "moduleCode": "M2",
-        "provision": "Art. 35 § 1",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "sat",
@@ -234,7 +245,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 35; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Admissibility.",
       "expectedCanonicalStatus": "sat",
-      "evaluationSubject": "art35_1_exhaustion_dispensed_special_circumstances"
+      "evaluationSubject": "art35_1_exhaustion_dispensed_special_circumstances",
+      "courtHoldingTr": "Özel koşullar ve iç hukuk yollarının fiilen etkisizliği nedeniyle tüketim şartından muafiyet.",
+      "courtHoldingEn": "Preliminary objection dismissed; violations of Art. 8, P1 Art. 1 and Art. 25 (now Art. 34).",
+      "title": "CASE OF AKDİVAR AND OTHERS v. TURKEY",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-06",
@@ -253,12 +270,8 @@
       "factualPremisesEn": "Continuing disappearance claim where applicants acted with due diligence; six-month objection dismissed.",
       "officialOperativeHolding": "Preliminary objections dismissed; continuing violations of Arts. 2, 3 and 5.",
       "officialHudocConclusion": "Preliminary objections dismissed (substantially the same, disappearance of object of proceedings, ratione temporis, six month period);Violation of Art. 2 (procedural aspect);Violation of Art. 3 (substantive aspect);Violation of Art. 5;No violation of Art. 5;Non-pecuniary damage - award",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-06",
-        "hudocItemId": "001-94162",
-        "moduleCode": "M2",
-        "provision": "Art. 35 § 1 (continuing)",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "sat",
@@ -274,7 +287,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 35; 2026 CoE Admissibility Guide.",
       "expectedCanonicalStatus": "sat",
-      "evaluationSubject": "art35_1_continuing_situation_timely_with_due_diligence"
+      "evaluationSubject": "art35_1_continuing_situation_timely_with_due_diligence",
+      "courtHoldingTr": "Devam eden kaybolma olayında makul özen yükümlülüğüne uyulması nedeniyle süre aşımı itirazının reddi.",
+      "courtHoldingEn": "Preliminary objections dismissed; continuing violations of Arts. 2, 3 and 5.",
+      "title": "CASE OF VARNAVA AND OTHERS v. TURKEY",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-07",
@@ -297,7 +316,13 @@
       "leanEvaluation": null,
       "treatiseAndGuideReference": "Schabas (2015, p. 863) & Harris (2009, p. 845) reflect classical actio popularis bar; post-2024 climate association standing is flagged as an explicit M2 scope boundary.",
       "expectedCanonicalStatus": null,
-      "evaluationSubject": "art34_2024_climate_association_standing_outside_scope"
+      "evaluationSubject": "art34_2024_climate_association_standing_outside_scope",
+      "courtHoldingTr": "İklim değişikliği davalarında derneklere özel üç aşamalı temsil yetkisi tanıyan 2024 Büyük Daire ölçütü.",
+      "courtHoldingEn": "Association granted Art. 34 locus standi; violation of Art. 8 and Art. 6 § 1 (individual applicants inadmissible).",
+      "title": "CASE OF VEREIN KLIMASENIORINNEN SCHWEIZ AND OTHERS v. SWITZERLAND",
+      "encodingBasis": "outside_scope",
+      "leanNoteTr": "Mevcut M1-M9 kural şemalarının kapsamı dışında olduğu için Lean üzerinde çalıştırılmadı, açık sınır olarak kaydedildi.",
+      "leanNoteEn": "Recorded explicitly as outside current M1-M9 rule schemas rather than forced into an approximate encoding."
     },
     {
       "pilotId": "P30-08",
@@ -316,12 +341,8 @@
       "factualPremisesEn": "Derogating indefinite detention targeting only non-nationals held unjustifiably discriminatory and not strictly required.",
       "officialOperativeHolding": "Derogation invalid as disproportionate; violation of Art. 5 § 1.",
       "officialHudocConclusion": "No violation of Art. 3;No violation of Art. 13+3;Preliminary objection rejected (Government not precluded from raising defence under Art. 5-1-f or claiming that the derogation under Article 15 was invalid);No violation of Art. 5-1;Violation of Art. 5-1;Violation of Art. 5-4;No violation of Art. 5-4;",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-08",
-        "hudocItemId": "001-91403",
-        "moduleCode": "M3",
-        "provision": "Art. 15",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -340,7 +361,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 15; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Art. 15.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art15_derogation_invalid_discriminatory_disproportionate"
+      "evaluationSubject": "art15_derogation_invalid_discriminatory_disproportionate",
+      "courtHoldingTr": "Yabancı uyrukluların süresiz tutulmasına dayanan olağanüstü hal tedbirinin haksız ayrımcılık nedeniyle ölçüsüz bulunması.",
+      "courtHoldingEn": "Derogation invalid as disproportionate; violation of Art. 5 § 1.",
+      "title": "CASE OF A. AND OTHERS v. THE UNITED KINGDOM",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-09",
@@ -359,12 +386,8 @@
       "factualPremisesEn": "Predominant ulterior purpose of stifling political pluralism established in pre-trial detention.",
       "officialOperativeHolding": "Violations of Art. 10, Art. 5 §§ 1 and 3, P1 Art. 3, and Art. 18 in conjunction with Art. 5.",
       "officialHudocConclusion": "Preliminary objections dismissed (Art. 35) Admissibility criteria;(Art. 35-1) Exhaustion of domestic remedies;(Art. 35-1) Effective domestic remedy;(Art. 35-2-b) Matter already submitted to another international procedure;Preliminary objection dismissed (Art. 34) Individual applications;(Art. 34) Vi",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-09",
-        "hudocItemId": "001-207173",
-        "moduleCode": "M3",
-        "provision": "Art. 18 + Art. 5",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -382,7 +405,13 @@
       },
       "treatiseAndGuideReference": "Post-2015 Grand Chamber landmark; 2026 CoE Art. 18 Guide.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art18_plus_art5_predominant_ulterior_political_purpose"
+      "evaluationSubject": "art18_plus_art5_predominant_ulterior_political_purpose",
+      "courtHoldingTr": "Siyasi çoğulculuğu bastırma amacının tutuklamada baskın gizli amaç olarak saptanması.",
+      "courtHoldingEn": "Violations of Art. 10, Art. 5 §§ 1 and 3, P1 Art. 3, and Art. 18 in conjunction with Art. 5.",
+      "title": "CASE OF SELAHATTİN DEMİRTAŞ v. TURKEY (No. 2)",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-10",
@@ -401,12 +430,8 @@
       "factualPremisesEn": "Detention lacking reasonable suspicion pursued for an ulterior political purpose.",
       "officialOperativeHolding": "Violations of Art. 5 § 1, Art. 5 § 4, and Art. 18 in conjunction with Art. 5 § 1.",
       "officialHudocConclusion": "Violation of Article 5 - Right to liberty and security (Article 5-1 - Lawful arrest or detention;Article 5-1-c - Reasonable suspicion);Violation of Article 5 - Right to liberty and security (Article 5-4 - Speediness of review);Violation of Article 18+5-1 - Limitation on use of restrictions on rights",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-10",
-        "hudocItemId": "001-199515",
-        "moduleCode": "M3",
-        "provision": "Art. 18 + Art. 5",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -424,7 +449,13 @@
       },
       "treatiseAndGuideReference": "Post-2015 landmark; 2026 CoE Art. 18 Guide.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art18_plus_art5_single_ulterior_political_purpose"
+      "evaluationSubject": "art18_plus_art5_single_ulterior_political_purpose",
+      "courtHoldingTr": "Makul suç şüphesi olmaksızın yalnızca gizli siyasi amaçla tutuklama yapılması.",
+      "courtHoldingEn": "Violations of Art. 5 § 1, Art. 5 § 4, and Art. 18 in conjunction with Art. 5 § 1.",
+      "title": "CASE OF KAVALA v. TURKEY",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-11",
@@ -443,12 +474,8 @@
       "factualPremisesEn": "Systemic structural property-compensation failure affecting thousands triggers pilot-judgment procedure.",
       "officialOperativeHolding": "Violation of P1 Art. 1; structural general measures ordered under Art. 46.",
       "officialHudocConclusion": "Preliminary objection dismissed (Article 35-1 - Exhaustion of domestic remedies);Violation of Article 1 of Protocol No. 1 - Protection of property (Article 1 para. 1 of Protocol No. 1 - Peaceful enjoyment of possessions;Possessions);Respondent State to take measures of a general character (Article 4",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
-        "pilotId": "P30-11",
-        "hudocItemId": "001-61828",
-        "moduleCode": "M4",
-        "provision": "Art. 46 · Rule 61",
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
         "canonicalStatus": "sat",
@@ -464,7 +491,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 46; Harris, O'Boyle & Warbrick (2009, 2nd ed.), P1 Art. 1 & Art. 46.",
       "expectedCanonicalStatus": "sat",
-      "evaluationSubject": "rule61_pilot_judgment_procedure_triggered"
+      "evaluationSubject": "rule61_pilot_judgment_procedure_triggered",
+      "courtHoldingTr": "Binlerce başvurucuyu etkileyen yapısal mülkiyet sorununun pilot karar usulünü tetiklemesi.",
+      "courtHoldingEn": "Violation of P1 Art. 1; structural general measures ordered under Art. 46.",
+      "title": "CASE OF BRONIOWSKI v. POLAND",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .sat sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .sat."
     },
     {
       "pilotId": "P30-12",
@@ -483,12 +516,8 @@
       "factualPremisesEn": "No exceptional circumstances justifying Art. 37 § 2 restoration after unilateral declaration (while new Art. 3 procedural complaint remains open).",
       "officialOperativeHolding": "Restoration refused; violation of Art. 3 procedural limb in the new application.",
       "officialHudocConclusion": "Preliminary objections joined to merits and dismissed (Article 34 - Victim);Violation of Article 3 - Prohibition of torture (Article 3 - Effective investigation) (Procedural aspect);Non-pecuniary damage - award (Article 41 - Non-pecuniary damage;Just satisfaction)",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
-        "pilotId": "P30-12",
-        "hudocItemId": "001-165032",
-        "moduleCode": "M4",
-        "provision": "Art. 37 § 2",
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
         "canonicalStatus": "viol",
@@ -506,7 +535,13 @@
       },
       "treatiseAndGuideReference": "Post-2015 Grand Chamber landmark refining unilateral-declaration finality.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art37_2_restoration_refused_no_exceptional_circumstances"
+      "evaluationSubject": "art37_2_restoration_refused_no_exceptional_circumstances",
+      "courtHoldingTr": "Tek taraflı bildirimle düşen başvurunun yeniden listeye alınması için istisnai koşul bulunmaması (yeni usuli şikayet saklı).",
+      "courtHoldingEn": "Restoration refused; violation of Art. 3 procedural limb in the new application.",
+      "title": "CASE OF JERONOVIČS v. LATVIA",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .viol sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .viol."
     },
     {
       "pilotId": "P30-13",
@@ -525,12 +560,8 @@
       "factualPremisesEn": "First-ever Art. 46 § 4 infringement judgment finding failure to execute individual restitutio measures.",
       "officialOperativeHolding": "Failure to fulfil obligation under Art. 46 § 1.",
       "officialHudocConclusion": "",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-13",
-        "hudocItemId": "001-193543",
-        "moduleCode": "M4",
-        "provision": "Art. 46 § 4",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -550,7 +581,13 @@
       },
       "treatiseAndGuideReference": "Post-2015 Grand Chamber landmark; first judicial application of Protocol 14 Art. 46 § 4.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art46_4_infringement_failure_individual_measures"
+      "evaluationSubject": "art46_4_infringement_failure_individual_measures",
+      "courtHoldingTr": "Kesinleşmiş ihlal kararının bireysel giderim yükümlülüğünün yerine getirilmemesi üzerine ilk m. 46 § 4 ihlal kararı.",
+      "courtHoldingEn": "Failure to fulfil obligation under Art. 46 § 1.",
+      "title": "CASE OF ILGAR MAMMADOV v. AZERBAIJAN",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-14",
@@ -571,10 +608,6 @@
       "officialHudocConclusion": "Violation of Article 3 - Prohibition of torture (Article 3 - Degrading treatment) (Substantive aspect);Violation of Article 3 - Prohibition of torture (Article 3 - Effective investigation) (Procedural aspect);Non-pecuniary damage - award (Article 41 - Non-pecuniary damage;Just satisfaction)",
       "evaluationOutcome": "concordant_canonical_reading",
       "leanEvaluation": {
-        "pilotId": "P30-14",
-        "hudocItemId": "001-157670",
-        "moduleCode": "M5",
-        "provision": "Art. 3",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -592,7 +625,13 @@
       },
       "treatiseAndGuideReference": "Post-2015 Grand Chamber landmark; splits classical severity threshold vs Bouyid strict custody dignity axis.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art3_unnecessary_custodial_force_degrading_treatment"
+      "evaluationSubject": "art3_unnecessary_custodial_force_degrading_treatment",
+      "courtHoldingTr": "Gözaltında kişinin davranışıyla zorunlu kılınmayan tokat kullanımının insan onurunu zedelemesi.",
+      "courtHoldingEn": "Violation of Art. 3 substantive and procedural limbs.",
+      "title": "CASE OF BOUYID v. BELGIUM",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 8, viol 8, undet 0), kanonik okuma .viol verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 8, viol 8, undet 0); canonical reading returned .viol."
     },
     {
       "pilotId": "P30-15",
@@ -611,12 +650,8 @@
       "factualPremisesEn": "Authorities knew of real and immediate lethal methane-explosion risk at rubbish tip yet took no reasonable preventive measures.",
       "officialOperativeHolding": "Violations of Art. 2 substantive and procedural limbs, P1 Art. 1, and Art. 13.",
       "officialHudocConclusion": "Violation of Article 2 - Right to life (Article 2-1 - Life) (Substantive aspect);Violation of Article 2 - Right to life (Article 2 - Positive obligations;Article 2-1 - Effective investigation) (Procedural aspect);Violation of Article 1 of Protocol No. 1 - Protection of property (Article 1 para. 1 of",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
-        "pilotId": "P30-15",
-        "hudocItemId": "001-67614",
-        "moduleCode": "M5",
-        "provision": "Art. 2 (Osman duty)",
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
         "canonicalStatus": "viol",
@@ -634,7 +669,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 2; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Art. 2.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art2_osman_operational_preventive_duty_violation"
+      "evaluationSubject": "art2_osman_operational_preventive_duty_violation",
+      "courtHoldingTr": "Yetkililerin bildiği gerçek ve yakın metan patlaması tehlikesine karşı makul önleyici tedbir alınmaması.",
+      "courtHoldingEn": "Violations of Art. 2 substantive and procedural limbs, P1 Art. 1, and Art. 13.",
+      "title": "CASE OF ÖNERYILDIZ v. TURKEY",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .viol sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .viol."
     },
     {
       "pilotId": "P30-16",
@@ -655,10 +696,6 @@
       "officialHudocConclusion": "Violation of Article 4 - Prohibition of slavery and forced labour (Article 4 - Positive obligations;Effective investigation;Article 4-1 - Trafficking in human beings) (Procedural aspect);Non-pecuniary damage - award (Article 41 - Non-pecuniary damage;Just satisfaction)",
       "evaluationOutcome": "concordant_canonical_reading",
       "leanEvaluation": {
-        "pilotId": "P30-16",
-        "hudocItemId": "001-203503",
-        "moduleCode": "M5",
-        "provision": "Art. 4 (procedural)",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -678,7 +715,13 @@
       },
       "treatiseAndGuideReference": "2020 Grand Chamber landmark; splits traditional textual Art. 4 scope vs Rantsev/S.M. positive procedural duty.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art4_procedural_investigation_obligation_violation"
+      "evaluationSubject": "art4_procedural_investigation_obligation_violation",
+      "courtHoldingTr": "Zorla fuhuş ve insan ticareti iddiasında maddi fiil kesinleşmemiş olsa da inandırıcı şüpheye rağmen etkili resmi soruşturma yürütülmemesi.",
+      "courtHoldingEn": "Violation of Art. 4 procedural obligation.",
+      "title": "CASE OF S.M. v. CROATIA",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 0, viol 8, undet 8), kanonik okuma .viol verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 0, viol 8, undet 8); canonical reading returned .viol."
     },
     {
       "pilotId": "P30-17",
@@ -697,12 +740,8 @@
       "factualPremisesEn": "Proposed extradition exposing applicant to a real risk of death-row phenomenon violates Art. 3 if implemented.",
       "officialOperativeHolding": "Decision to extradite would give rise to a breach of Art. 3.",
       "officialHudocConclusion": "Violation of Art. 3 (possible);No violation of Art. 6-3-c (possible);No violation of Art. 13;Non-pecuniary damage - finding of violation sufficient;Costs and expenses award - domestic proceedings;Costs and expenses award - Convention proceedings",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
-        "pilotId": "P30-17",
-        "hudocItemId": "001-57619",
-        "moduleCode": "M5",
-        "provision": "Art. 3 (non-refoulement)",
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
         "canonicalStatus": "viol",
@@ -720,7 +759,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 3; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Art. 3.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art3_prospective_non_refoulement_violation"
+      "evaluationSubject": "art3_prospective_non_refoulement_violation",
+      "courtHoldingTr": "Ölüm koridoru olgusu nedeniyle gerçek kötü muamele riski doğuran iade kararının uygulanması halinde m. 3 ihlali.",
+      "courtHoldingEn": "Decision to extradite would give rise to a breach of Art. 3.",
+      "title": "CASE OF SOERING v. THE UNITED KINGDOM",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .viol sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .viol."
     },
     {
       "pilotId": "P30-18",
@@ -739,12 +784,8 @@
       "factualPremisesEn": "Compulsory residence on small island constitutes deprivation of liberty falling outside the exhaustive Art. 5 § 1(a)-(f) list.",
       "officialOperativeHolding": "Violation of Art. 5 § 1.",
       "officialHudocConclusion": "Preliminary objections dismissed;Violation of Article 5 - Right to liberty and security (Article 5-1 - Deprivation of liberty;Lawful arrest or detention);No violation of Article 3 - Prohibition of torture (Article 3 - Degrading treatment;Inhuman treatment) (Substantive aspect);No violation of Articl",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-18",
-        "hudocItemId": "001-57498",
-        "moduleCode": "M6",
-        "provision": "Art. 5 § 1",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -762,7 +803,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 5; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Art. 5.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art5_1_detention_outside_exhaustive_closed_list"
+      "evaluationSubject": "art5_1_detention_outside_exhaustive_closed_list",
+      "courtHoldingTr": "Küçük bir adada zorunlu ikametin özgürlükten yoksun bırakma sayılması ve m. 5 § 1(a)-(f) kapalı listesinde yer almaması.",
+      "courtHoldingEn": "Violation of Art. 5 § 1.",
+      "title": "CASE OF GUZZARDI v. ITALY",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-19",
@@ -781,12 +828,8 @@
       "factualPremisesEn": "Detention of crew aboard vessel on high seas lacked an accessible and foreseeable domestic legal basis.",
       "officialOperativeHolding": "Violation of Art. 5 § 1; no violation of Art. 5 § 3.",
       "officialHudocConclusion": "Preliminary objection dismissed (ratione materiae);Violation of Art. 5-1;No violation of Art. 5-3;Non-pecuniary damage - award",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-19",
-        "hudocItemId": "001-97979",
-        "moduleCode": "M6",
-        "provision": "Art. 5 § 1",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -805,7 +848,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 5; 2026 CoE Art. 5 Guide.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art5_1_unforeseeable_lacking_legal_basis"
+      "evaluationSubject": "art5_1_unforeseeable_lacking_legal_basis",
+      "courtHoldingTr": "Açık denizde gemide tutmanın erişilebilir ve öngörülebilir kanuni dayanaktan yoksun olması.",
+      "courtHoldingEn": "Violation of Art. 5 § 1; no violation of Art. 5 § 3.",
+      "title": "CASE OF MEDVEDYEV AND OTHERS v. FRANCE",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-20",
@@ -824,12 +873,8 @@
       "factualPremisesEn": "Pre-trial remand ordered on reasonable suspicion alone without relevant and sufficient reasons or alternative measures.",
       "officialOperativeHolding": "Violation of Art. 5 § 3.",
       "officialHudocConclusion": "Preliminary objection dismissed (Article 35-1 - Exhaustion of domestic remedies);Preliminary objection joined to merits and dismissed (Article 34 - Victim);Violation of Article 5 - Right to liberty and security (Article 5-3 - Reasonableness of pre-trial detention);Non-pecuniary damage - award (Artic",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-20",
-        "hudocItemId": "001-164928",
-        "moduleCode": "M6",
-        "provision": "Art. 5 § 3",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -848,7 +893,13 @@
       },
       "treatiseAndGuideReference": "Post-2015 Grand Chamber landmark unifying Art. 5 § 3 first-appearance reasoning duties.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art5_3_remand_without_relevant_and_sufficient_reasons"
+      "evaluationSubject": "art5_3_remand_without_relevant_and_sufficient_reasons",
+      "courtHoldingTr": "Tutukluluğun ilk kararından itibaren yalnızca makul şüpheye dayanılarak ilgili ve yeterli gerekçe gösterilmemesi.",
+      "courtHoldingEn": "Violation of Art. 5 § 3.",
+      "title": "CASE OF BUZADJI v. THE REPUBLIC OF MOLDOVA",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-21",
@@ -867,12 +918,8 @@
       "factualPremisesEn": "Compelling urgent public-safety reasons temporarily delayed legal advice for applicants 1-3 while overall fairness remained preserved.",
       "officialOperativeHolding": "No violation of Art. 6 §§ 1 and 3(c) for applicants 1-3 (violation for applicant 4).",
       "officialHudocConclusion": "Remainder inadmissible;No violation of Article 6+6-3-c - Right to a fair trial (Article 6 - Criminal proceedings;Article 6-1 - Fair hearing;Article 6-3 - Rights of defence) (Article 6-3-c - Defence through legal assistance;Article 6 - Right to a fair trial);Violation of Article 6+6-3-c - Right to a ",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-21",
-        "hudocItemId": "001-166680",
-        "moduleCode": "M7",
-        "provision": "Art. 6 §§ 1, 3(c)",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "sat",
@@ -888,7 +935,13 @@
       },
       "treatiseAndGuideReference": "Post-2015 Grand Chamber landmark refining Salduz two-stage test.",
       "expectedCanonicalStatus": "sat",
-      "evaluationSubject": "art6_overall_fairness_preserved_compelling_reasons_app1_to_3"
+      "evaluationSubject": "art6_overall_fairness_preserved_compelling_reasons_app1_to_3",
+      "courtHoldingTr": "Acil kamu güvenliği nedeniyle müdafi erişiminin geçici kısıtlanmasına karşın ilk üç başvurucuda yargılamanın bütünsel adilliğinin korunması.",
+      "courtHoldingEn": "No violation of Art. 6 §§ 1 and 3(c) for applicants 1-3 (violation for applicant 4).",
+      "title": "CASE OF IBRAHIM AND OTHERS v. THE UNITED KINGDOM",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-22",
@@ -907,12 +960,8 @@
       "factualPremisesEn": "Unforeseeable automatic inference of armed-organisation membership from encrypted messaging app use breaches Art. 7 § 1 (Art. 46 systemic measures noted separately).",
       "officialOperativeHolding": "Violations of Art. 7, Art. 6 § 1, and Art. 11.",
       "officialHudocConclusion": "Violation of Article 7 - No punishment without law (Article 7-1 - Nulla poena sine lege;Nullum crimen sine lege);Violation of Article 6 - Right to a fair trial (Article 6 - Criminal proceedings;Article 6-1 - Fair hearing;Adversarial trial;Equality of arms);Violation of Article 11 - Freedom of assemb",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-22",
-        "hudocItemId": "001-227636",
-        "moduleCode": "M7",
-        "provision": "Art. 7 § 1",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -931,7 +980,13 @@
       },
       "treatiseAndGuideReference": "2023 Grand Chamber landmark (post-2021; confirms nullum crimen strict foreseeability against automatic presumptions).",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art7_1_unforeseeable_automatic_criminal_liability"
+      "evaluationSubject": "art7_1_unforeseeable_automatic_criminal_liability",
+      "courtHoldingTr": "Şifreli haberleşme uygulaması kullanımından öngörülemez biçimde otomatik örgüt üyeliği çıkarımı yapılması.",
+      "courtHoldingEn": "Violations of Art. 7, Art. 6 § 1, and Art. 11.",
+      "title": "CASE OF YÜKSEL YALÇINKAYA v. TÜRKİYE",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-23",
@@ -950,12 +1005,8 @@
       "factualPremisesEn": "Manifest breach of domestic judicial-appointment law affecting a fundamental rule without effective domestic redress.",
       "officialOperativeHolding": "Violation of Art. 6 § 1 (right to a tribunal established by law).",
       "officialHudocConclusion": "Violation of Article 6 - Right to a fair trial (Article 6 - Criminal proceedings;Article 6-1 - Tribunal established by law);Non-pecuniary damage - finding of violation sufficient (Article 41 - Non-pecuniary damage;Just satisfaction);Respondent State to take measures of a general character (Article 4",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-23",
-        "hudocItemId": "001-206582",
-        "moduleCode": "M7",
-        "provision": "Art. 6 § 1 (tribunal by law)",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -974,7 +1025,13 @@
       },
       "treatiseAndGuideReference": "2020 Grand Chamber landmark establishing three-step tribunal-by-law test.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art6_1_tribunal_not_established_by_law_astradsson"
+      "evaluationSubject": "art6_1_tribunal_not_established_by_law_astradsson",
+      "courtHoldingTr": "Hakim atamasında iç hukukun açık ihlali, temel kurala ilişkin ağırlık ve etkili iç hukuk gideriminin yokluğu.",
+      "courtHoldingEn": "Violation of Art. 6 § 1 (right to a tribunal established by law).",
+      "title": "CASE OF GUÐMUNDUR ANDRI ÁSTRÁÐSSON v. ICELAND",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-24",
@@ -993,12 +1050,8 @@
       "factualPremisesEn": "Bulk interception regime lacked end-to-end independent safeguards across selection, authorisation, and oversight.",
       "officialOperativeHolding": "Violations of Art. 8 and Art. 10.",
       "officialHudocConclusion": "Preliminary objection dismissed (Art. 34) Individual applications;(Art. 34) Victim;Violation of Article 8 - Right to respect for private and family life (Article 8-1 - Respect for private life);Violation of Article 8 - Right to respect for private and family life (Article 8-1 - Respect for private l",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-24",
-        "hudocItemId": "001-210077",
-        "moduleCode": "M8",
-        "provision": "Art. 8 (bulk interception)",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -1016,7 +1069,13 @@
       },
       "treatiseAndGuideReference": "2021 Grand Chamber landmark (post local snapshot cutoff; supersedes 2018 Chamber ruling in local archive).",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art8_bulk_interception_missing_end_to_end_safeguards"
+      "evaluationSubject": "art8_bulk_interception_missing_end_to_end_safeguards",
+      "courtHoldingTr": "Toplu iletişim izleme rejiminde baştan sona bağımsız güvencelerin eksikliği.",
+      "courtHoldingEn": "Violations of Art. 8 and Art. 10.",
+      "title": "CASE OF BIG BROTHER WATCH AND OTHERS v. THE UNITED KINGDOM",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-25",
@@ -1035,12 +1094,8 @@
       "factualPremisesEn": "Annulment of trade union and collective agreement of municipal civil servants (held outside the 'administration of the State' exception at § 107), destroying the essence of Art. 11.",
       "officialOperativeHolding": "Violations of Art. 11 (right to form trade unions and collective bargaining).",
       "officialHudocConclusion": "Preliminary objection joined to merits and dismissed (ratione materiae);Violations of Art. 11;Damage - award;Non-pecuniary damage - award",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-25",
-        "hudocItemId": "001-89558",
-        "moduleCode": "M8",
-        "provision": "Art. 11",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
@@ -1060,7 +1115,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 11; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Art. 11.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art11_trade_union_collective_bargaining_violation"
+      "evaluationSubject": "art11_trade_union_collective_bargaining_violation",
+      "courtHoldingTr": "Devlet idaresi istisnası kapsamında sayılmayan belediye memurlarının (§ 107) sendika kurma ve toplu sözleşme hakkının özünün ortadan kaldırılması.",
+      "courtHoldingEn": "Violations of Art. 11 (right to form trade unions and collective bargaining).",
+      "title": "CASE OF DEMİR AND BAYKARA v. TURKEY",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-26",
@@ -1079,12 +1140,8 @@
       "factualPremisesEn": "Moderate intermediary liability of commercial news portal for manifestly unlawful third-party hate speech comments.",
       "officialOperativeHolding": "No violation of Art. 10.",
       "officialHudocConclusion": "No violation of Article 10 - Freedom of expression -{General} (Article 10-1 - Freedom of expression;Freedom to impart information)",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
-        "pilotId": "P30-26",
-        "hudocItemId": "001-155105",
-        "moduleCode": "M8",
-        "provision": "Art. 10 (intermediary)",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "sat",
@@ -1100,7 +1157,13 @@
       },
       "treatiseAndGuideReference": "Robert Spano (2017), Intermediary Liability for Online User Comments under the ECHR; 2026 CoE Art. 10 Guide.",
       "expectedCanonicalStatus": "sat",
-      "evaluationSubject": "art10_no_violation_moderate_intermediary_liability"
+      "evaluationSubject": "art10_no_violation_moderate_intermediary_liability",
+      "courtHoldingTr": "Ticari haber portalının açıkça hukuka aykırı üçüncü kişi nefret söylemi yorumlarından ölçülü sorumlu tutulması.",
+      "courtHoldingEn": "No violation of Art. 10.",
+      "title": "CASE OF DELFI AS v. ESTONIA",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P30-27",
@@ -1123,7 +1186,13 @@
       "leanEvaluation": null,
       "treatiseAndGuideReference": "M8 formalizes Art. 9 manifestation interference; institutional religious public-service recognition positive duties are flagged as an explicit M8 scope boundary.",
       "expectedCanonicalStatus": null,
-      "evaluationSubject": "art9_institutional_public_service_recognition_outside_scope"
+      "evaluationSubject": "art9_institutional_public_service_recognition_outside_scope",
+      "courtHoldingTr": "Azınlık inanç topluluğunun kamusal din hizmeti statüsünün tanınmasına ilişkin pozitif tarafsızlık yükümlülüğü.",
+      "courtHoldingEn": "Violation of Art. 9 and Art. 14 taken in conjunction with Art. 9.",
+      "title": "CASE OF İZZETTİN DOĞAN AND OTHERS v. TURKEY",
+      "encodingBasis": "outside_scope",
+      "leanNoteTr": "Mevcut M1-M9 kural şemalarının kapsamı dışında olduğu için Lean üzerinde çalıştırılmadı, açık sınır olarak kaydedildi.",
+      "leanNoteEn": "Recorded explicitly as outside current M1-M9 rule schemas rather than forced into an approximate encoding."
     },
     {
       "pilotId": "P30-28",
@@ -1142,12 +1211,8 @@
       "factualPremisesEn": "Absence of an effective domestic remedy in law and practice for arguable excessive-length-of-proceedings claims.",
       "officialOperativeHolding": "Violations of Art. 5 § 3, Art. 6 § 1, and Art. 13.",
       "officialHudocConclusion": "No violation of Art. 3;Violation of Art. 5-3;Violation of Art. 6-1;Violation of Art. 13;Pecuniary damage - claim dismissed;Non-pecuniary damage - financial award;Costs and expenses partial award - Convention proceedings",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
-        "pilotId": "P30-28",
-        "hudocItemId": "001-58920",
-        "moduleCode": "M9",
-        "provision": "Art. 13",
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
         "canonicalStatus": "viol",
@@ -1167,7 +1232,13 @@
       },
       "treatiseAndGuideReference": "Schabas (2015, 1st ed.), Art. 13; Harris, O'Boyle & Warbrick (2009, 2nd ed.), Art. 13.",
       "expectedCanonicalStatus": "viol",
-      "evaluationSubject": "art13_no_effective_domestic_remedy_length_of_proceedings"
+      "evaluationSubject": "art13_no_effective_domestic_remedy_length_of_proceedings",
+      "courtHoldingTr": "Makul sürede yargılanma hakkı iddiası için hukuken ve fiilen etkili iç hukuk başvuru yolunun bulunmaması.",
+      "courtHoldingEn": "Violations of Art. 5 § 3, Art. 6 § 1, and Art. 13.",
+      "title": "CASE OF KUDLA v. POLAND",
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .viol sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .viol."
     },
     {
       "pilotId": "P30-29",
@@ -1190,7 +1261,13 @@
       "leanEvaluation": null,
       "treatiseAndGuideReference": "Schabas (2015, pp. 564-572) & Harris (2009, pp. 632-638) detail statistical indirect-discrimination burden shifting; flagged as a dedicated future M9 extension.",
       "expectedCanonicalStatus": null,
-      "evaluationSubject": "art14_statistical_indirect_burden_shift_outside_scope"
+      "evaluationSubject": "art14_statistical_indirect_burden_shift_outside_scope",
+      "courtHoldingTr": "Roman çocukların özel okullara yerleştirilmesinde istatistiksel ilk bakışta ayrımcılık verisiyle ispat yükünün devlete geçmesi.",
+      "courtHoldingEn": "Violation of Art. 14 taken in conjunction with P1 Art. 2.",
+      "title": "CASE OF D.H. AND OTHERS v. THE CZECH REPUBLIC",
+      "encodingBasis": "outside_scope",
+      "leanNoteTr": "Mevcut M1-M9 kural şemalarının kapsamı dışında olduğu için Lean üzerinde çalıştırılmadı, açık sınır olarak kaydedildi.",
+      "leanNoteEn": "Recorded explicitly as outside current M1-M9 rule schemas rather than forced into an approximate encoding."
     },
     {
       "pilotId": "P30-30",
@@ -1211,10 +1288,6 @@
       "officialHudocConclusion": "Preliminary objection dismissed (Article 34 - Victim);Preliminary objection dismissed (Article 35-1 - Exhaustion of domestic remedies);Preliminary objection dismissed (Article 37-1 - Respect for human rights;Article 37-1-b - Matter resolved;Article 37-1-c - Continued examination not justified);Preli",
       "evaluationOutcome": "concordant_canonical_reading",
       "leanEvaluation": {
-        "pilotId": "P30-30",
-        "hudocItemId": "001-201353",
-        "moduleCode": "M9",
-        "provision": "P4 Art. 4",
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "sat",
@@ -1230,7 +1303,13 @@
       },
       "treatiseAndGuideReference": "2020 Grand Chamber landmark; splits N.D. and N.T. own-conduct exception (.sat) vs strict individual-review axis (.viol).",
       "expectedCanonicalStatus": "sat",
-      "evaluationSubject": "p4_art4_no_violation_own_culpable_conduct_exception"
+      "evaluationSubject": "p4_art4_no_violation_own_culpable_conduct_exception",
+      "courtHoldingTr": "Yasal giriş yolları fiilen açıkken kitlesel sınır aşımında bireysel karar yokluğunun başvurucunun kendi kusurlu davranışına bağlanması.",
+      "courtHoldingEn": "No violation of P4 Art. 4 and Art. 13.",
+      "title": "CASE OF N.D. AND N.T. v. SPAIN",
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 8, viol 8, undet 0), kanonik okuma .sat verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 8, viol 8, undet 0); canonical reading returned .sat."
     },
     {
       "pilotId": "P100-031",
@@ -1246,9 +1325,9 @@
       "sourceParagraphs": "§§ 137-150",
       "evaluationSubject": "Özerk bölge üzerinde ülkesel m. 1 yetkisi (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Acara Özerk Cumhuriyeti üzerinde Gürcistan'ın m. 1 yetkisi bulunduğu kabul edildi.",
-      "courtHoldingEn": "Territorial Art. 1 jurisdiction held over the Ajarian Autonomous Republic.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Acara Özerk Cumhuriyeti üzerinde Gürcistan'ın m. 1 yetkisi kabul edildi (§ 150) ve ayrıca m. 5 § 1 ile m. 6 § 1 ihlalleri saptandı.",
+      "courtHoldingEn": "Georgia exercised Art. 1 territorial jurisdiction over the Ajarian Autonomous Republic (§ 150); violations of Art. 5 § 1 and Art. 6 § 1 were also found.",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1262,7 +1341,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-032",
@@ -1278,9 +1360,9 @@
       "sourceParagraphs": "§§ 330-335",
       "evaluationSubject": "Fiili denetimi kısıtlı ülke bölgesinde pozitif yükümlülük (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Transdinyester üzerinde Moldova'nın ülkesel yetkisi ve pozitif yükümlülükleri korundu.",
-      "courtHoldingEn": "Moldova retained Art. 1 territorial jurisdiction and positive duties in Transdniestria.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Transdinyester üzerindeki fiili denetim kısıtına rağmen Moldova'nın m. 1 ülkesel yetkisinin sürdüğü kabul edildi (§ 335). Pozitif yükümlülüklerin yerine getirilmesi sonraki paragraflarda ayrıca incelendi.",
+      "courtHoldingEn": "Moldova retained Art. 1 territorial jurisdiction over Transdniestria despite restricted effective control (§ 335); compliance with positive obligations was assessed separately.",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1294,7 +1376,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-033",
@@ -1310,8 +1395,8 @@
       "sourceParagraphs": "§§ 140-154",
       "evaluationSubject": "Ülke dışı kontrol noktasında fiziksel otorite altında m. 1 yetkisi (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Irak'taki kontrol noktasında Hollanda askerlerinin otoritesi altında m. 1 yetkisi kabul edildi.",
-      "courtHoldingEn": "Extraterritorial Art. 1 jurisdiction found at a Netherlands military checkpoint in Iraq.",
+      "courtHoldingTr": "Irak'taki kontrol noktasında Hollanda askerlerinin otoritesi ve denetimi altındaki olay bakımından m. 1 yetkisi kabul edildi (§§ 152-154).",
+      "courtHoldingEn": "Extraterritorial Art. 1 jurisdiction was established at a Netherlands military checkpoint in Iraq (§§ 152-154).",
       "evaluationOutcome": "concordant_canonical_reading",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -1326,7 +1411,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 8, viol 8, undet 0), kanonik okuma .sat verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 8, viol 8, undet 0); canonical reading returned .sat."
     },
     {
       "pilotId": "P100-034",
@@ -1358,7 +1446,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 8, viol 8, undet 0), kanonik okuma .sat verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 8, viol 8, undet 0); canonical reading returned .sat."
     },
     {
       "pilotId": "P100-035",
@@ -1376,7 +1467,7 @@
       "expectedCanonicalStatus": "sat",
       "courtHoldingTr": "Ölüm kritik tarihten önce olsa da ayrılabilir usuli soruşturma bakımından zaman yetkisi kabul edildi.",
       "courtHoldingEn": "Temporal jurisdiction upheld for the detachable Art. 2 procedural duty after entry into force.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1390,7 +1481,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-036",
@@ -1403,12 +1497,12 @@
       "judgmentDate": "2013-10-21",
       "hudocItemId": "001-127684",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-127684",
-      "sourceParagraphs": "§§ 140-151",
+      "sourceParagraphs": "§§ 140-161",
       "evaluationSubject": "1950 öncesi olayda zaman bakımından yetki sınırı (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "1940 Katyn olayları ile kritik tarih arasında gerçek bağ ve Sözleşme değerleri koşulu oluşmadığından yetkisizlik kararı verildi.",
-      "courtHoldingEn": "No temporal jurisdiction over 1940 events predating the 1950 Convention.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "1940 Katyn olayları Sözleşme'nin 1950'de kabulünden önceye rastladığından m. 2 usuli yükümlülüğü bakımından zaman yetkisi bulunmadığına karar verildi (§§ 152-161).",
+      "courtHoldingEn": "No temporal jurisdiction over the 1940 Katyn events predating the 1950 Convention (§§ 152-161).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1426,7 +1520,10 @@
           "ratione_temporis:pre_1950_convention_adoption_janowiec"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-037",
@@ -1444,7 +1541,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "AB Brüksel I karşılıklı tanıma mekanizmasında açık eksiklik bulunmadığından Bosphorus karinesi çürütülmedi.",
       "courtHoldingEn": "Bosphorus equivalent-protection presumption applied to EU Brussels I recognition without manifest deficiency.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1460,7 +1557,10 @@
           "bosphorus:equivalent_protection_presumption_unrebutted"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-038",
@@ -1478,7 +1578,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Beyrut'taki Belçika büyükelçiliğine yapılan insani vize başvuruları m. 1 yetkisi oluşturmadı.",
       "courtHoldingEn": "Humanitarian visa applications lodged at an embassy abroad did not trigger Art. 1 jurisdiction.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1499,7 +1599,10 @@
           "art1:no_state_agent_physical_control"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-039",
@@ -1512,12 +1615,12 @@
       "judgmentDate": "2014-03-25",
       "hudocItemId": "001-142199",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-142199",
-      "sourceParagraphs": "§§ 69-90",
+      "sourceParagraphs": "§§ 69-91",
       "evaluationSubject": "Etkili anayasa şikayeti yolunun tüketilmemesi (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Sırbistan Anayasa Mahkemesine başvuru yolu tüketilmediğinden başvuru kabul edilemez bulundu.",
-      "courtHoldingEn": "Application declared inadmissible for failure to exhaust an effective constitutional appeal.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Sırbistan Anayasa Mahkemesine başvuru yolu mevcutken ayrımcılık şikayeti özü itibarıyla ileri sürülmediğinden başvuru iç hukuk yollarının tüketilmemesi nedeniyle reddedildi (§§ 82-85, 91).",
+      "courtHoldingEn": "Inadmissible for non-exhaustion of domestic remedies because the discrimination complaint was not raised in substance before the Constitutional Court (§§ 82-85, 91).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1533,7 +1636,10 @@
           "Art.35§1:domestic_remedies_not_exhausted"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-040",
@@ -1565,7 +1671,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 8, viol 8, undet 0), kanonik okuma .sat verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 8, viol 8, undet 0); canonical reading returned .sat."
     },
     {
       "pilotId": "P100-041",
@@ -1581,8 +1690,8 @@
       "sourceParagraphs": "§§ 178-216",
       "evaluationSubject": "Değerlendirme içeren tazminat yeterliliği alanı .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "İç hukukta ihlal kabul edilmiş ancak tazminat yeterliliği değerlendirme gerektirdiğinden Lean belirsiz (.undet) sonucu verir.",
-      "courtHoldingEn": "Domestic breach acknowledged while redress adequacy is evaluative, yielding .undet without circular input.",
+      "courtHoldingTr": "İç hukukta makul süre ihlali kabul edilmiş olsa da ödenen tazminat yetersiz bulunduğundan başvurucuların mağdur statüsünün sürdüğüne karar verildi (§ 215).",
+      "courtHoldingEn": "Although domestic courts acknowledged the length-of-proceedings breach, compensation was insufficient so applicants retained victim status (§ 215).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
@@ -1599,7 +1708,10 @@
         "canonicalUncertain": [
           "openTexture:Echr.Core.Verdict.OpenTextureReason.custom \"Art.34:scordino_adequate_redress_assessment\""
         ]
-      }
+      },
+      "leanNoteTr": "İç hukuk kabulü nesnel olarak girilip tazminat yeterliliği değerlendirme alanı .unknown bırakıldığı için Lean döngüsel olmayan biçimde .undet döndürür.",
+      "leanNoteEn": "Domestic acknowledgment is supplied objectively while redress adequacy is left .unknown, so Lean non-circularly outputs .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-042",
@@ -1612,12 +1724,12 @@
       "judgmentDate": "2014-09-17",
       "hudocItemId": "001-146540",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-146540",
-      "sourceParagraphs": "§§ 258-283",
+      "sourceParagraphs": "§§ 1, 258-283",
       "evaluationSubject": "Süregelen soruşturma yükümlülüğünde özenle süre şartına uyum (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Uzun süren ceza soruşturmasında başvurucuların özen yükümlülüğüne uyduğu kabul edilerek süre itirazı reddedildi.",
-      "courtHoldingEn": "Six-month objection dismissed as applicants acted with due diligence during prolonged proceedings.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Başvurucu Stoica'nın 25 Haziran 2008 tarihli başvurusunda süregelen soruşturma bakımından özen yükümlülüğüne uyulduğu kabul edilerek altı ay itirazı reddedildi (§§ 1, 281-283).",
+      "courtHoldingEn": "In applicant Stoica's 25 June 2008 application, the Court dismissed the six-month objection finding due diligence in the prolonged investigation (§§ 1, 281-283).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1631,7 +1743,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-043",
@@ -1650,7 +1765,10 @@
       "courtHoldingTr": "Kardeşlerin miras vergisi düzenlemesinden doğrudan etkileneceği kabul edilerek mağdur statüsü tanındı. Model kapsamı dışında kaydedildi.",
       "courtHoldingEn": "Direct victim status recognised regarding future inheritance-tax legislation. Recorded outside current model scope.",
       "evaluationOutcome": "outside_current_model_scope",
-      "leanEvaluation": null
+      "leanEvaluation": null,
+      "encodingBasis": "outside_scope",
+      "leanNoteTr": "Mevcut M1-M9 kural şemalarının kapsamı dışında olduğu için Lean üzerinde çalıştırılmadı, açık sınır olarak kaydedildi.",
+      "leanNoteEn": "Recorded explicitly as outside current M1-M9 rule schemas rather than forced into an approximate encoding."
     },
     {
       "pilotId": "P100-044",
@@ -1668,7 +1786,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Engelli erişilebilirliği konusunda mevcut iç hukuk yolları tüketilmediğinden başvuru reddedildi.",
       "courtHoldingEn": "Application declared inadmissible for non-exhaustion of accessible domestic judicial remedies.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1684,7 +1802,10 @@
           "Art.35§1:domestic_remedies_not_exhausted"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-045",
@@ -1703,7 +1824,10 @@
       "courtHoldingTr": "Kamu kuruluşu niteliğindeki banka adına devletler arası m. 33 başvurusu kabul edilemez bulundu. Model kapsamı dışında kaydedildi.",
       "courtHoldingEn": "Inter-State application on behalf of a state-owned bank held inadmissible under Art. 33/34. Recorded outside model scope.",
       "evaluationOutcome": "outside_current_model_scope",
-      "leanEvaluation": null
+      "leanEvaluation": null,
+      "encodingBasis": "outside_scope",
+      "leanNoteTr": "Mevcut M1-M9 kural şemalarının kapsamı dışında olduğu için Lean üzerinde çalıştırılmadı, açık sınır olarak kaydedildi.",
+      "leanNoteEn": "Recorded explicitly as outside current M1-M9 rule schemas rather than forced into an approximate encoding."
     },
     {
       "pilotId": "P100-046",
@@ -1716,11 +1840,11 @@
       "judgmentDate": "2017-06-15",
       "hudocItemId": "001-175502",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-175502",
-      "sourceParagraphs": "§§ 41-56",
+      "sourceParagraphs": "§§ 41-57",
       "evaluationSubject": "Yeni bilgi yeterliliği değerlendirmesi .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "Önceki inceleme sabitken içtihat gelişmesinin yeni bilgi sayılıp sayılmayacağı değerlendirme gerektirir (.undet).",
-      "courtHoldingEn": "Prior examination is established while whether new case-law constitutes relevant new information remains evaluative (.undet).",
+      "courtHoldingTr": "Önceki inceleme sonrasında AİHM içtihadının gelişmesi m. 35 § 2(b) anlamında 'yeni bilgi' sayılmadı ve başvuru kabul edilemez bulundu (§§ 56-57).",
+      "courtHoldingEn": "Subsequent evolution of Strasbourg case-law did not constitute 'relevant new information' under Art. 35 § 2(b); application declared inadmissible (§§ 56-57).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
@@ -1737,7 +1861,10 @@
         "canonicalUncertain": [
           "missingFact:Art.35§2(b):relevant_new_information_fact"
         ]
-      }
+      },
+      "leanNoteTr": "Önceki inceleme nesnel olarak girilip 'yeni bilgi' yeterliliği değerlendirme alanı .unknown bırakıldığı için Lean dürüstçe .undet döndürür.",
+      "leanNoteEn": "Prior examination is objective while whether intervening developments qualify as relevant new information is left .unknown, yielding .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-047",
@@ -1769,7 +1896,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 8, viol 8, undet 0), kanonik okuma .sat verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 8, viol 8, undet 0); canonical reading returned .sat."
     },
     {
       "pilotId": "P100-048",
@@ -1782,12 +1912,12 @@
       "judgmentDate": "1993-05-26",
       "hudocItemId": "001-57819",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57819",
-      "sourceParagraphs": "§§ 41-66",
+      "sourceParagraphs": "§§ 41-74",
       "evaluationSubject": "Güvencelerle desteklenen m. 15 askıya alma koşullarının sağlanması (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Kuzey İrlanda'da uzatılmış gözaltı için yapılan m. 15 askıya alması koşullara uygun bulundu.",
-      "courtHoldingEn": "UK Art. 15 derogation for extended detention in Northern Ireland upheld as within margin.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Kuzey İrlanda'da uzatılmış gözaltı için yapılan m. 15 askıya almasının koşullara uygun olduğuna ve m. 5 § 3 ihlali bulunmadığına karar verildi (§ 74).",
+      "courtHoldingEn": "The UK Art. 15 derogation for extended detention in Northern Ireland satisfied Art. 15 requirements; no violation of Art. 5 § 3 (§ 74).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1801,7 +1931,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-049",
@@ -1835,12 +1968,15 @@
           "Art.16:piermont_64_mep_eu_election_territory_nexus_excluded"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 8, viol 8, undet 0), kanonik okuma .viol verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 8, viol 8, undet 0); canonical reading returned .viol."
     },
     {
       "pilotId": "P100-050",
       "moduleCode": "M3",
-      "provision": "Art. 18 + Art. 5",
+      "provision": "Art. 18 + Art. 5 / Art. 11",
       "title": "Navalnyy v. Russia",
       "respondent": "RUS",
       "formation": "Grand Chamber",
@@ -1849,11 +1985,11 @@
       "hudocItemId": "001-187605",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-187605",
       "sourceParagraphs": "§§ 163-176",
-      "evaluationSubject": "Çoğul amaçta gizli siyasal amacın baskın olması (.viol)",
+      "evaluationSubject": "Beşinci ve altıncı olaylarda tek gizli amaç dalı üzerinden m. 18 ihlali (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Tekrarlanan yakalamalarda siyasal çoğulculuğu bastırma amacının baskın olduğu saptanarak m. 18 ihlali verildi.",
-      "courtHoldingEn": "Predominant ulterior purpose of suppressing political pluralism established under Art. 18 + Art. 5.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Beşinci ve altıncı yakalamalarda çoğul amaç incelemesine gerek görülmeden siyasal çoğulculuğu bastırmaya yönelik gizli amaç nedeniyle m. 5 ve m. 11 ile bağlantılı m. 18 ihlali saptandı (§§ 166, 175-176).",
+      "courtHoldingEn": "Violation of Art. 18 in conjunction with Arts. 5 and 11 for the fifth and sixth episodes without requiring plurality analysis (§§ 166, 175-176).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1866,10 +2002,13 @@
           "conf": 0
         },
         "canonicalViolations": [
-          "Art.18+Art.5:predominant_ulterior_purpose"
+          "Art.18+Art.5:single_ulterior_purpose"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-051",
@@ -1882,12 +2021,12 @@
       "judgmentDate": "2003-06-24",
       "hudocItemId": "001-23829",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-23829",
-      "sourceParagraphs": "§§ 1(i)",
+      "sourceParagraphs": "THE LAW § 1(i)",
       "evaluationSubject": "Soykırım inkarında m. 17 hakkın kötüye kullanılması engelinin geçerliliği (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Holokost inkarının Sözleşme değerlerini yıkmaya yönelik olduğu kabul edilerek m. 17 engeli geçerli sayıldı.",
-      "courtHoldingEn": "Holocaust denial fell under Art. 17 abuse-of-rights bar; State reliance on Art. 17 upheld.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Holokost inkarına ilişkin şikayetler Sözleşme değerlerini yıkmaya yönelik kabul edilerek m. 17 uyarınca konu bakımından bağdaşmaz bulundu.",
+      "courtHoldingEn": "Complaints concerning Holocaust denial were declared incompatible ratione materiae under Art. 17.",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1901,7 +2040,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-052",
@@ -1914,12 +2056,12 @@
       "judgmentDate": "2004-11-16",
       "hudocItemId": "001-67632",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-67632",
-      "sourceParagraphs": "Dec.",
+      "sourceParagraphs": "THE LAW",
       "evaluationSubject": "Bir din grubuna yönelik ağır nefret saldırısında m. 17 engelinin geçerliliği (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Bir din grubunun tamamını terörle özdeşleştiren afiş m. 17 kapsamında korumadan çıkarıldı.",
-      "courtHoldingEn": "Vehement attack linking an entire religious group to terrorism barred by Art. 17.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Bir din grubunun tamamını terörle özdeşleştiren afiş nedeniyle yapılan m. 10 başvurusu m. 17 uyarınca kabul edilemez bulundu.",
+      "courtHoldingEn": "Art. 10 complaint over a poster linking an entire religious group to terrorism was declared inadmissible under Art. 17.",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1933,7 +2075,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-053",
@@ -1951,7 +2096,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Geçici tedbir kararına uymadan yapılan nakil m. 34 kapsamında bireysel başvuru hakkını ihlal etti.",
       "courtHoldingEn": "Failure to comply with a Rule 39 interim measure violated Art. 34.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -1968,7 +2113,10 @@
           "Art.34+Rule39:failure_to_take_all_reasonable_steps_Paladi"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-054",
@@ -1981,12 +2129,12 @@
       "judgmentDate": "2003-05-06",
       "hudocItemId": "001-61076",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-61076",
-      "sourceParagraphs": "§§ 74-85",
+      "sourceParagraphs": "§§ 74-86",
       "evaluationSubject": "İhlal ikrarı içermeyen tek taraflı beyanın düşme için reddi (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Sorumluluk kabul etmeyen ve yeterli giderim sunmayan tek taraflı beyan reddedildi.",
-      "courtHoldingEn": "Unilateral declaration lacking acknowledgment and redress rejected under Art. 37 § 1(c).",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Sorumluluk kabul etmeyen ve somut soruşturma taahhüdü içermeyen tek taraflı beyana dayalı düşme talebi reddedildi (§§ 83-86).",
+      "courtHoldingEn": "Request to strike out based on a unilateral declaration lacking acknowledgment and an effective-investigation undertaking was rejected (§§ 83-86).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2007,7 +2155,10 @@
           "Art.37_1_in_fine:respect_for_human_rights_requires_continuation"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-055",
@@ -2020,12 +2171,12 @@
       "judgmentDate": "2009-10-15",
       "hudocItemId": "001-95032",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-95032",
-      "sourceParagraphs": "§§ 78-99",
+      "sourceParagraphs": "§§ 78-101",
       "evaluationSubject": "Yapısal icra sorunu için pilot karar usulünün koşullarının oluşması (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "İç mahkeme kararlarının sistematik olarak icra edilmemesi üzerine pilot karar usulü uygulandı.",
-      "courtHoldingEn": "Pilot-judgment procedure applied to structural non-enforcement of domestic judgments.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "İç mahkeme kararlarının sistematik olarak icra edilmemesi üzerine m. 46 kapsamında pilot karar usulü uygulanmasına hükmedildi (§§ 78-101).",
+      "courtHoldingEn": "Pilot-judgment procedure applied under Art. 46 to structural non-enforcement of domestic judgments (§§ 78-101).",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -2039,7 +2190,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .sat sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .sat."
     },
     {
       "pilotId": "P100-056",
@@ -2052,13 +2206,16 @@
       "judgmentDate": "2011-01-21",
       "hudocItemId": "001-103050",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-103050",
-      "sourceParagraphs": "§§ 249-368",
+      "sourceParagraphs": "§§ 216-234, 249-368",
       "evaluationSubject": "İki devletli Dublin II iltica naklinde sistematik eksiklik etkileşimi sınırı",
       "expectedCanonicalStatus": null,
-      "courtHoldingTr": "Yunanistan'daki alıkoyma koşulları ve Belçika'nın geri gönderme sorumluluğu iki taraflı AB karşılıklı güven analizi gerektirir. Model kapsamı dışında kaydedildi.",
-      "courtHoldingEn": "Dual-State Dublin II asylum transfer and systemic reception deficiencies recorded outside current model scope.",
+      "courtHoldingTr": "Yunanistan'da alıkoyma ve yaşam koşulları bakımından m. 3 ve m. 13, Belçika bakımından ise Dublin II kapsamında geri gönderme nedeniyle m. 3 ve m. 13 ihlalleri saptandı.",
+      "courtHoldingEn": "Violations of Arts. 3 and 13 by Greece (detention and living conditions) and by Belgium (Dublin II transfer despite systemic deficiencies).",
       "evaluationOutcome": "outside_current_model_scope",
-      "leanEvaluation": null
+      "leanEvaluation": null,
+      "leanNoteTr": "İki devletli Dublin II karşılıklı güven ve sistematik eksiklik etkileşimi mevcut model kapsamı dışında bırakıldı.",
+      "leanNoteEn": "Dual-State Dublin II mutual-trust and systemic-deficiency interaction is explicitly recorded outside current model scope.",
+      "encodingBasis": "outside_scope"
     },
     {
       "pilotId": "P100-057",
@@ -2076,7 +2233,7 @@
       "expectedCanonicalStatus": "sat",
       "courtHoldingTr": "Cezaevlerindeki sistematik kalabalık nedeniyle pilot karar usulü ile genel tedbirler istendi.",
       "courtHoldingEn": "Pilot-judgment procedure ordered for structural prison overcrowding under Art. 46.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -2090,7 +2247,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .sat sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .sat."
     },
     {
       "pilotId": "P100-058",
@@ -2103,13 +2263,16 @@
       "judgmentDate": "2017-07-11",
       "hudocItemId": "001-175646",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-175646",
-      "sourceParagraphs": "§§ 47-75",
+      "sourceParagraphs": "§§ 47-75, 100-103",
       "evaluationSubject": "AİHM kararı sonrası yargılamanın yenilenmesi reddini denetleme yetkisi sınırı",
       "expectedCanonicalStatus": null,
-      "courtHoldingTr": "İç mahkemenin yargılamayı yenilememe kararının m. 46 § 1 ve m. 6 sınırları içindeki incelemesi model kapsamı dışında kaydedildi.",
-      "courtHoldingEn": "Boundary between Art. 46 § 1 execution supervision and Art. 6 review of reopening refusals recorded outside model scope.",
+      "courtHoldingTr": "AİHM kararı sonrası yargılamanın yenilenmesi talebinin reddi bakımından m. 6 inceleme yetkisi sınırı çizildi ve m. 6 § 1 ihlali bulunmadı (§§ 47-75, 100, 103).",
+      "courtHoldingEn": "Defined the boundary between Art. 46 § 1 supervision and Art. 6 review of reopening refusals; no violation of Art. 6 § 1 (§§ 47-75, 100, 103).",
       "evaluationOutcome": "outside_current_model_scope",
-      "leanEvaluation": null
+      "leanEvaluation": null,
+      "encodingBasis": "outside_scope",
+      "leanNoteTr": "Mevcut M1-M9 kural şemalarının kapsamı dışında olduğu için Lean üzerinde çalıştırılmadı, açık sınır olarak kaydedildi.",
+      "leanNoteEn": "Recorded explicitly as outside current M1-M9 rule schemas rather than forced into an approximate encoding."
     },
     {
       "pilotId": "P100-059",
@@ -2123,11 +2286,11 @@
       "hudocItemId": "001-58257",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-58257",
       "sourceParagraphs": "§§ 115-122",
-      "evaluationSubject": "Yetkililerin gerçek ve yakın tehlikeyi bilmemesi halinde m. 2 ihlali yok (.sat)",
+      "evaluationSubject": "Makul tedbirler .unknown iken bilgi eşiğinin sağlanmamasıyla m. 2 ihlali yok (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Polisin gerçek ve yakın ölüm riskini bildiği veya bilmesi gerektiği kanıtlanamadığından m. 2 ihlali bulunmadı.",
-      "courtHoldingEn": "No Art. 2 violation as authorities neither knew nor ought to have known of a real and immediate risk to life.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Yetkililerin gerçek ve yakın ölüm tehlikesini bildiği veya bilmesi gerektiği kanıtlanamadığından m. 2 ihlali bulunmadı (§ 121).",
+      "courtHoldingEn": "No violation of Art. 2 because authorities were not shown to have known or ought to have known of a real and immediate risk to life (§ 121).",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -2141,12 +2304,15 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "leanNoteTr": "Makul tedbirler alanı bilerek .unknown bırakıldı, Lean kısa devre yapmadan doğrudan bilgi eşiği üzerinden .sat sonucuna ulaşır.",
+      "leanNoteEn": "Reasonable measures are intentionally left .unknown; Lean reaches .sat strictly via the § 121 knowledge threshold without short-circuiting.",
+      "encodingBasis": "objective_structural"
     },
     {
       "pilotId": "P100-060",
       "moduleCode": "M5",
-      "provision": "Art. 2 § 2",
+      "provision": "Art. 2 § 1 (regulatory framework)",
       "title": "Makaratzis v. Greece",
       "respondent": "GRC",
       "formation": "Grand Chamber",
@@ -2155,29 +2321,15 @@
       "hudocItemId": "001-67820",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-67820",
       "sourceParagraphs": "§§ 56-72",
-      "evaluationSubject": "Planlama ve denetimden yoksun ölümcül polis gücü kullanımı (.viol)",
-      "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Kontrolsüz polis takibi ve silah kullanımı m. 2 kapsamında planlama ve denetim yükümlülüğünü ihlal etti.",
-      "courtHoldingEn": "Chaotic police pursuit and gunfire breached Art. 2 § 2 planning and control obligations.",
-      "evaluationOutcome": "concordant_invariant",
-      "leanEvaluation": {
-        "evaluationMode": "reading_parametric_16",
-        "readingsEvaluated": 16,
-        "canonicalStatus": "viol",
-        "invariant": true,
-        "counts": {
-          "sat": 0,
-          "viol": 16,
-          "undet": 0,
-          "conf": 0
-        },
-        "canonicalViolations": [
-          "Art.2_2:action_not_lawfully_taken",
-          "Art.2_2:force_exceeds_absolute_necessity",
-          "Art.2+McCann:defective_planning_and_control"
-        ],
-        "canonicalUncertain": []
-      }
+      "evaluationSubject": "M. 2 § 1 düzenleyici ve idari çerçeve eksikliği (m. 2 § 2 incelenmedi)",
+      "expectedCanonicalStatus": null,
+      "courtHoldingTr": "Kolluk silah kullanımını düzenleyen yeterli yasal ve idari çerçeve bulunmadığı için m. 2 § 1 ihlali saptandı, Mahkeme m. 2 § 2'yi ayrıca incelemeye gerek görmedi (§§ 67, 71-72).",
+      "courtHoldingEn": "Violation of Art. 2 § 1 due to absence of an adequate legislative and administrative framework regulating police use of firearms; Art. 2 § 2 not examined separately (§§ 67, 71-72).",
+      "evaluationOutcome": "outside_current_model_scope",
+      "leanEvaluation": null,
+      "leanNoteTr": "M5 şu an m. 2 § 2 güç kullanımını ve Osman önleyici görevini modelliyor, ayrı m. 2 § 1 düzenleyici çerçeve dalı kurulana kadar kapsam sınırı olarak kaydedildi.",
+      "leanNoteEn": "M5 currently models Art. 2 § 2 use of force and Osman operational duty; recorded outside scope until a dedicated Art. 2 § 1 regulatory-framework branch is added.",
+      "encodingBasis": "outside_scope"
     },
     {
       "pilotId": "P100-061",
@@ -2195,7 +2347,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Polis gözaltısında uygulanan ağır ve sürekli şiddet m. 3 kapsamında işkence sayıldı.",
       "courtHoldingEn": "Severe sustained violence in police custody qualified as torture under Art. 3.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2212,7 +2364,10 @@
           "Art.3+Bouyid:unnecessary_police_or_custody_force_degrading"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-062",
@@ -2225,12 +2380,12 @@
       "judgmentDate": "2010-06-01",
       "hudocItemId": "001-99015",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-99015",
-      "sourceParagraphs": "§§ 101-108",
+      "sourceParagraphs": "§§ 101-108, 130-132",
       "evaluationSubject": "Acil kurtarma gerekçesine rağmen işkence tehdidinin mutlak yasak kapsamında ihlali (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Kaçırılan çocuğu kurtarma amacı dahi işkence tehdidini meşrulaştıramaz, m. 3 mutlak olarak ihlal edildi.",
-      "courtHoldingEn": "Threat of torture to rescue a kidnapped child violated the absolute prohibition of Art. 3.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Kaçırılan çocuğu kurtarma gerekçesine rağmen polis tehdidi m. 3 kapsamında insanlık dışı muamele sayıldı ve mağdur statüsü sürerek esas ihlali saptandı (§§ 108, 130-132).",
+      "courtHoldingEn": "Police threat of torture constituted inhuman treatment violating Art. 3 despite rescue motive; victim status retained (§§ 108, 130-132).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2246,7 +2401,10 @@
           "Art.3:prohibition_of_inhuman_treatment_violated"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-063",
@@ -2262,9 +2420,9 @@
       "sourceParagraphs": "§§ 124-149",
       "evaluationSubject": "Ulusal güvenlik gerekçesinin m. 3 geri gönderme yasağıyla dengelenememesi (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Terör tehlikesi iddiası olsa da işkence riski bulunan ülkeye sınır dışı edilmesi mutlak m. 3 ihlalidir.",
-      "courtHoldingEn": "Deportation to a real risk of ill-treatment violated Art. 3 despite national-security arguments.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Ulusal güvenlik tehdidi iddiasına rağmen Tunus'a sınır dışı kararının icra edilmesi halinde m. 3'ün ihlal edileceğine hükmedildi (§ 149).",
+      "courtHoldingEn": "Enforcement of the deportation order to Tunisia would violate Art. 3 despite national-security arguments (§ 149).",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -2280,7 +2438,10 @@
           "Art3:prospective_violation_if_removed"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .viol sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .viol."
     },
     {
       "pilotId": "P100-064",
@@ -2293,12 +2454,12 @@
       "judgmentDate": "1996-11-15",
       "hudocItemId": "001-58004",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-58004",
-      "sourceParagraphs": "§§ 73-82",
+      "sourceParagraphs": "§§ 73-82, 96-107",
       "evaluationSubject": "Ulusal güvenlik tehdidi halinde dahi mutlak geri gönderme yasağı (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Başvurucunun tehlikeliliği m. 3 kapsamındaki gerçek kötü muamele riskini dengeleyemez.",
-      "courtHoldingEn": "Art. 3 non-refoulement prohibition held absolute regardless of national-security danger.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Ulusal güvenlik tehlikesi m. 3 geri gönderme yasağıyla dengelenemez, Hindistan'a sınır dışı kararının icrası halinde m. 3 ihlali doğacağına karar verildi (§§ 79-82, 107).",
+      "courtHoldingEn": "National security cannot be balanced against Art. 3 risk; deportation to India would violate Art. 3 (§§ 79-82, 107).",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -2314,7 +2475,10 @@
           "Art3:prospective_violation_if_removed"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .viol sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .viol."
     },
     {
       "pilotId": "P100-065",
@@ -2330,8 +2494,8 @@
       "sourceParagraphs": "§§ 162-168",
       "evaluationSubject": "Ağırlık eşiği değerlendirmesi .evaluativeUnresolved bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "Beş sorgu tekniğinin işkence ile insanlık dışı muamele arasındaki ağırlık derecesi değerlendirme gerektirdiğinden Lean .undet verir.",
-      "courtHoldingEn": "Severity boundary between torture and inhuman treatment left evaluative, yielding .undet without circular coding.",
+      "courtHoldingTr": "Gözaltında uygulanan beş sorgu tekniği m. 3 kapsamında insanlık dışı ve aşağılayıcı muamele olarak ihlal oluşturdu, ancak işkence düzeyine ulaşmadığına karar verildi (§§ 166-168).",
+      "courtHoldingEn": "The five interrogation techniques in custody constituted inhuman and degrading treatment violating Art. 3, though not torture (§§ 166-168).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -2348,12 +2512,15 @@
         "canonicalUncertain": [
           "openTexture:Echr.Core.Verdict.OpenTextureReason.minimumLevelOfSeverityArt3"
         ]
-      }
+      },
+      "leanNoteTr": "Gözaltı olgusu .yes girilip ağırlık eşiği sınıflandırması bilerek .evaluativeUnresolved bırakıldığı için Lean değerlendirme gerektiren .undet sonucu verir.",
+      "leanNoteEn": "Custody is entered objectively while the severity classification is left .evaluativeUnresolved, so Lean outputs .undet rather than presupposing the severity label.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-066",
       "moduleCode": "M5",
-      "provision": "Art. 4 (trafficking)",
+      "provision": "Art. 4 (trafficking, CYP)",
       "title": "Rantsev v. Cyprus and Russia",
       "respondent": "CYP;RUS",
       "formation": "Chamber",
@@ -2361,11 +2528,11 @@
       "judgmentDate": "2010-01-07",
       "hudocItemId": "001-96549",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-96549",
-      "sourceParagraphs": "§§ 282-309",
-      "evaluationSubject": "İnsan ticaretine karşı yasal, operasyonel ve soruşturma yükümlülüklerinin ihlali (.viol)",
+      "sourceParagraphs": "§§ 282-300",
+      "evaluationSubject": "Kıbrıs bakımından operasyonel koruma yükümlülüğü ihlali (§§ 290, 294-298, 300; .viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "İnsan ticareti karşısında yeterli yasal çerçeve, koruma ve etkili soruşturma sağlanmadığından m. 4 ihlal edildi.",
-      "courtHoldingEn": "Failure to maintain protective framework, operational measures, and investigation breached Art. 4.",
+      "courtHoldingTr": "Kıbrıs bakımından ceza mevzuatı yeterli bulunmuş (§ 290), buna karşılık sanatçı vizesi rejimi ve operasyonel koruma eksikliği nedeniyle m. 4 ihlali saptanmış, soruşturma ayrıca incelenmemiştir (§§ 291-300). Rusya ayrı soruşturma ihlali aldı (§§ 301-309).",
+      "courtHoldingEn": "For Cyprus, criminal legislation was adequate (§ 290) but the artiste-visa regime and operational protection failed (§§ 291-298); investigation was not examined separately (§ 300). Russia incurred a separate procedural breach (§§ 301-309).",
       "evaluationOutcome": "concordant_canonical_reading",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -2379,12 +2546,15 @@
           "conf": 0
         },
         "canonicalViolations": [
-          "Art.4+Rantsev:missing_legislative_criminalisation_framework",
-          "Art.4+VCL:failure_operational_victim_protection",
-          "Art.4+SMCroatia:failure_effective_trafficking_investigation"
+          "Art.4+VCL:failure_operational_victim_protection"
         ],
-        "canonicalUncertain": []
-      }
+        "canonicalUncertain": [
+          "missingFact:Art.4+SMCroatia:investigation_fact"
+        ]
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 0, viol 8, undet 8), kanonik okuma .viol verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 0, viol 8, undet 8); canonical reading returned .viol."
     },
     {
       "pilotId": "P100-067",
@@ -2418,7 +2588,10 @@
           "Art.4+Rantsev:missing_legislative_criminalisation_framework"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "16 Strazburg okuması ayrıştı (sat 0, viol 8, undet 8), kanonik okuma .viol verdi.",
+      "leanNoteEn": "The 16 Strasbourg readings split (sat 0, viol 8, undet 8); canonical reading returned .viol."
     },
     {
       "pilotId": "P100-068",
@@ -2437,7 +2610,10 @@
       "courtHoldingTr": "Yaşam hakkının ölme hakkını içermediği ve yardımlı intihar yasağının m. 8 değerlendirmesi mevcut model kapsamı dışında kaydedildi.",
       "courtHoldingEn": "End-of-life autonomy and assisted-suicide prohibition boundary recorded outside current model scope.",
       "evaluationOutcome": "outside_current_model_scope",
-      "leanEvaluation": null
+      "leanEvaluation": null,
+      "encodingBasis": "outside_scope",
+      "leanNoteTr": "Mevcut M1-M9 kural şemalarının kapsamı dışında olduğu için Lean üzerinde çalıştırılmadı, açık sınır olarak kaydedildi.",
+      "leanNoteEn": "Recorded explicitly as outside current M1-M9 rule schemas rather than forced into an approximate encoding."
     },
     {
       "pilotId": "P100-069",
@@ -2450,12 +2626,12 @@
       "judgmentDate": "2008-01-29",
       "hudocItemId": "001-84709",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-84709",
-      "sourceParagraphs": "§§ 64-74",
+      "sourceParagraphs": "§§ 64-80",
       "evaluationSubject": "Göçmen alıkoymada katı gereklilik aranmaksızın m. 5 § 1(f) uygunluğu (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Yedi günlük sığınma alıkoymasının keyfi olmadığı kabul edilerek m. 5 § 1(f) ihlali bulunmadı.",
-      "courtHoldingEn": "Seven-day immigration detention held compatible with Art. 5 § 1(f) without strict necessity requirement.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Yedi günlük hızlı sığınma alıkoymasında keyfilik bulunmadığından m. 5 § 1(f) ihlali olmadığına, buna karşılık m. 5 § 2 ihlali bulunduğuna karar verildi (§§ 74-80).",
+      "courtHoldingEn": "Seven-day fast-track asylum detention was not arbitrary under Art. 5 § 1(f) (no violation); violation of Art. 5 § 2 (§§ 74-80).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2469,7 +2645,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-070",
@@ -2485,9 +2664,9 @@
       "sourceParagraphs": "§§ 30-52",
       "evaluationSubject": "Serbest bırakma yetkili hakim önüne derhal çıkarılma (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "İlk 40 saat içinde hukuka uygunluğu ve tahliyeyi inceleme yetkili yargıç önüne çıkarılma m. 5 § 3'e uygundu.",
-      "courtHoldingEn": "Prompt production before a magistrate empowered to review lawfulness and release complied with Art. 5 § 3.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Yakalamadan 36 saat sonra hukuka uygunluğu inceleme ve tahliye yetkisine sahip hakim önüne çıkarılma m. 5 § 3'e uygun bulundu (§§ 48-50).",
+      "courtHoldingEn": "Production before a magistrate empowered to review lawfulness and order release within 36 hours complied with Art. 5 § 3 (§§ 48-50).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2501,7 +2680,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-071",
@@ -2519,7 +2701,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Sığınmacıların transit bölgede yeterli yasal güvence olmadan 20 gün tutulması m. 5 § 1'i ihlal etti.",
       "courtHoldingEn": "Holding asylum seekers in an airport transit zone without foreseeable legal basis violated Art. 5 § 1.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2536,7 +2718,10 @@
           "Art5_1:domestic_law_lacks_foreseeability_and_precision"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-072",
@@ -2554,7 +2739,7 @@
       "expectedCanonicalStatus": "sat",
       "courtHoldingTr": "Nesnel tıbbi raporla belirlenen akıl hastalığı nedeniyle zorunlu tutma m. 5 § 1(e) koşullarına uygundu.",
       "courtHoldingEn": "Compulsory psychiatric confinement meeting the three Winterwerp conditions complied with Art. 5 § 1(e).",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2568,7 +2753,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-073",
@@ -2586,7 +2774,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "İdari nitelikli tutma kararına karşı mahkeme denetimi tanınmaması m. 5 § 4'ü ihlal etti.",
       "courtHoldingEn": "Absence of judicial habeas corpus review of vagrancy detention violated Art. 5 § 4.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2608,7 +2796,10 @@
         "canonicalUncertain": [
           "openTexture:Echr.Core.Verdict.OpenTextureReason.custom \"Art5_4:periodic_review_interval\""
         ]
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-074",
@@ -2621,12 +2812,12 @@
       "judgmentDate": "2000-04-06",
       "hudocItemId": "001-58559",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-58559",
-      "sourceParagraphs": "§§ 170-174",
-      "evaluationSubject": "Beraat kararı sonrası yasal dayanaksız 12 saatlik idari gecikme (.viol)",
+      "sourceParagraphs": "§§ 24, 170-174",
+      "evaluationSubject": "Beraat sonrası gece 00.25'ten 08.30'a dek yasal dayanaksız idari gecikme (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Beraat sonrasında idari kayıt gerekçesiyle 12 saat daha tutulma m. 5 § 1'i ihlal etti.",
-      "courtHoldingEn": "Twelve-hour administrative delay in release after acquittal violated Art. 5 § 1.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Saat 22.00 civarındaki beraat kararının ardından özellikle 00.25 ile 08.30 arasındaki idari tahliye gecikmesi m. 5 § 1'i ihlal etti (§§ 24, 171-174).",
+      "courtHoldingEn": "Overnight administrative delay in release following acquittal around 22:00, especially from 00:25 until 08:30, violated Art. 5 § 1 (§§ 24, 171-174).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2643,7 +2834,10 @@
           "Art5_1:not_in_accordance_with_procedure_prescribed_by_law"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-075",
@@ -2656,12 +2850,12 @@
       "judgmentDate": "2021-06-01",
       "hudocItemId": "001-210363",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-210363",
-      "sourceParagraphs": "§§ 123-173",
+      "sourceParagraphs": "§§ 123-179",
       "evaluationSubject": "Süregelen akıl hastalığında m. 5 § 1(e) tutma koşullarının devamı (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Akıl hastalığının sürdüğü tıbbi bulgularla desteklendiğinden m. 5 § 1(e) ihlali bulunmadı.",
-      "courtHoldingEn": "Continued compulsory confinement based on persistent mental disorder complied with Art. 5 § 1(e).",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Kanun değişikliğine rağmen başvurucuların akıl hastalığının sürdüğü nesnel tıbbi bulgularla desteklendiğinden m. 5 § 1(e) ihlali bulunmadı (§§ 174-179).",
+      "courtHoldingEn": "Continued compulsory confinement complied with Art. 5 § 1(e) as persistent mental disorder remained established despite legislative reform (§§ 174-179).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2675,7 +2869,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-076",
@@ -2693,7 +2890,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Açık ve erişilebilir kanuni dayanak olmadan kabul merkezinde tutma m. 5 § 1'i ihlal etti.",
       "courtHoldingEn": "Detention in reception centre and ships without clear statutory basis violated Art. 5 § 1.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2710,7 +2907,10 @@
           "Art5_1:domestic_law_lacks_foreseeability_and_precision"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-077",
@@ -2726,9 +2926,9 @@
       "sourceParagraphs": "§§ 80-85",
       "evaluationSubject": "Ağır askeri disiplin cezasında özerk m. 6 ceza kolu uygulanabilirliği (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Üç Engel ölçütü uyarınca ağır özgürlük kısıtlayıcı disiplin yaptırımı m. 6 ceza koluna girer.",
-      "courtHoldingEn": "Autonomous criminal limb of Art. 6 engaged under the three Engel criteria.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Başvurucular de Wit, Dona ve Schul bakımından ağır askeri disiplin yaptırımı üç Engel ölçütüyle özerk m. 6 ceza koluna girdi (§ 85).",
+      "courtHoldingEn": "For applicants de Wit, Dona and Schul, severe military disciplinary committal engaged the autonomous criminal limb of Art. 6 under the Engel criteria (§ 85).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2742,7 +2942,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-078",
@@ -2760,7 +2963,7 @@
       "expectedCanonicalStatus": "sat",
       "courtHoldingTr": "Genel kurala dayalı cezalandırıcı vergi ek yaptırımı m. 6 ceza kolunun kapsamında kabul edildi.",
       "courtHoldingEn": "Punitive and deterrent tax surcharge fell within the criminal limb of Art. 6.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2774,7 +2977,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-079",
@@ -2792,7 +2998,7 @@
       "expectedCanonicalStatus": "sat",
       "courtHoldingTr": "İç hukuk mahkemeye erişimi kapatmadığından kamu görevlilerinin maaş uyuşmazlığına m. 6 § 1 uygulandı.",
       "courtHoldingEn": "Civil limb of Art. 6 § 1 applied to civil servants where domestic law granted court access.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -2806,7 +3012,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "objective_structural",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .sat sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .sat."
     },
     {
       "pilotId": "P100-080",
@@ -2824,7 +3033,7 @@
       "expectedCanonicalStatus": "sat",
       "courtHoldingTr": "Haksız mahkumiyet tazminatının reddi gerekçesinde ceza suçluluğu isnadı yapılmadığından m. 6 § 2 ihlal edilmedi.",
       "courtHoldingEn": "Refusal of compensation after quashed conviction did not impute criminal guilt under Art. 6 § 2.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -2838,7 +3047,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .sat sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .sat."
     },
     {
       "pilotId": "P100-081",
@@ -2856,7 +3068,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Kanuni genel kısıtlama nedeniyle müdafi yardımı olmadan alınan ifadelerin kullanılması yargılamanın bütününü haksız kıldı.",
       "courtHoldingEn": "Blanket statutory restriction on lawyer access during police questioning violated Art. 6 §§ 1 and 3(c).",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2873,7 +3085,10 @@
           "Art.6§1+3c:overall_unfairness_under_strict_scrutiny_ibrahim_beuze"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-082",
@@ -2886,12 +3101,12 @@
       "judgmentDate": "2010-05-17",
       "hudocItemId": "001-98669",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-98669",
-      "sourceParagraphs": "§§ 185-244",
+      "sourceParagraphs": "§§ 39, 185-245",
       "evaluationSubject": "Suç tarihinde uluslararası teamül hukukunda öngörülebilir savaş suçu (.sat)",
       "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "1944 eylemlerinin uluslararası hukukta savaş suçu oluşturduğu öngörülebilir olduğundan m. 7 ihlali bulunmadı.",
-      "courtHoldingEn": "Conviction for 1944 war crimes sufficiently defined and foreseeable under international law under Art. 7 § 1.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "1 yıl 8 ay hapis cezasına konu 1944 eylemlerinin uluslararası teamül hukukunda savaş suçu oluşturduğu öngörülebilir olduğundan m. 7 ihlali bulunmadı (§§ 39, 243-245).",
+      "courtHoldingEn": "Conviction (1 year 8 months' imprisonment) for 1944 war crimes was sufficiently foreseeable under international law; no violation of Art. 7 (§§ 39, 243-245).",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2905,7 +3120,10 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .sat verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .sat across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-083",
@@ -2923,7 +3141,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Parot içtihadıyla infaz indiriminin geriye dönük daraltılması cezanın kapsamını ağırlaştırarak m. 7'yi ihlal etti.",
       "courtHoldingEn": "Retroactive redefinition of penalty remissions under the Parot doctrine violated Art. 7 § 1.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_invariant_16",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
@@ -2939,7 +3157,10 @@
           "Art.7§1:retroactive_penalty_scope_redefinition_del_rio_prada"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Canlı Lean 4 değerlendirmesi 16 Strazburg okumasının tamamında .viol verdi.",
+      "leanNoteEn": "Live Lean 4 evaluation returned .viol across all 16 Strasbourg readings."
     },
     {
       "pilotId": "P100-084",
@@ -2957,7 +3178,7 @@
       "expectedCanonicalStatus": "viol",
       "courtHoldingTr": "Sorgulanamayan belirleyici tanık ifadeleri karşısında yeterli usuli denge sağlanmadığından m. 6 §§ 1 ve 3(d) ihlal edildi.",
       "courtHoldingEn": "Reliance on decisive untested absent witnesses without sufficient counterbalancing violated Art. 6 §§ 1 and 3(d).",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -2973,7 +3194,10 @@
           "Art.6§3(d):untested_decisive_witness_without_counterbalancing"
         ],
         "canonicalUncertain": []
-      }
+      },
+      "encodingBasis": "conditional_doctrinal_premise",
+      "leanNoteTr": "Okumadan bağımsız doğrudan Lean 4 kuralı .viol sonucunu üretti.",
+      "leanNoteEn": "Reading-independent direct Lean 4 evaluator returned .viol."
     },
     {
       "pilotId": "P100-085",
@@ -2989,8 +3213,8 @@
       "sourceParagraphs": "§§ 48-59",
       "evaluationSubject": "Genel ahlak takdir marjı ve ölçülülük .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "Kanuni dayanak ve meşru amaç nesnel olarak sabitken ölçülülük değerlendirme gerektirdiğinden Lean .undet verir.",
-      "courtHoldingEn": "Lawfulness and morals aim are objective while necessity and proportionality remain evaluative (.undet).",
+      "courtHoldingTr": "Genel ahlakın korunması alanındaki ulusal takdir marjı nedeniyle kitabın toplatılmasında m. 10 ihlali bulunmadığına karar verildi (§ 59).",
+      "courtHoldingEn": "No violation of Art. 10 given the State's margin of appreciation regarding protection of morals (§ 59).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -3008,7 +3232,10 @@
           "openTexture:Echr.Core.Verdict.OpenTextureReason.necessaryInDemocraticSociety",
           "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu"
         ]
-      }
+      },
+      "leanNoteTr": "Kanuni dayanak ve meşru amaç nesnel olarak sabitken gereklilik ve ölçülülük bilerek .unknown bırakıldığından Lean döngüsel olmayan .undet sonucu verir.",
+      "leanNoteEn": "Lawfulness and morals aim are objective while necessity and proportionality are left .unknown, so Lean outputs non-circular .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-086",
@@ -3021,11 +3248,11 @@
       "judgmentDate": "1979-04-26",
       "hudocItemId": "001-57584",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57584",
-      "sourceParagraphs": "§§ 58-67",
+      "sourceParagraphs": "§§ 58-68",
       "evaluationSubject": "Basına yayın yasağında zorlayıcı toplumsal ihtiyaç .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "Yargı otoritesini koruma amacına karşı zorlayıcı toplumsal ihtiyaç değerlendirmesi açık bırakıldığından Lean .undet verir.",
-      "courtHoldingEn": "Legal basis and judicial-authority aim are objective while pressing social need remains evaluative (.undet).",
+      "courtHoldingTr": "Thalidomide haberine getirilen yayın yasağının zorlayıcı toplumsal ihtiyaca yanıt vermediği saptanarak m. 10 ihlali verildi (§ 68).",
+      "courtHoldingEn": "Violation of Art. 10 because the press injunction on thalidomide reporting did not correspond to a pressing social need (§ 68).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -3044,7 +3271,10 @@
           "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu",
           "missingFact:Art.10:public_watchdog_compelling_reasons_fact"
         ]
-      }
+      },
+      "leanNoteTr": "Yargı otoritesi amacı ve kanunilik nesnel olarak girilip zorlayıcı toplumsal ihtiyaç ve ölçülülük .unknown bırakıldığından Lean .undet verir.",
+      "leanNoteEn": "Legality and judicial-authority aim are objective while pressing social need and proportionality are left .unknown, yielding .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-087",
@@ -3058,29 +3288,32 @@
       "hudocItemId": "001-57974",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57974",
       "sourceParagraphs": "§§ 39-46",
-      "evaluationSubject": "Zorlayıcı kamu yararı olmadan gazetecilik kaynağının ifşa emri (.viol)",
-      "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Gazeteciyi kaynağını açıklamaya zorlayan mahkeme emri üstün kamu yararıyla haklı kılınamadığından m. 10 ihlal edildi.",
-      "courtHoldingEn": "Order requiring disclosure of a journalistic source without overriding public interest violated Art. 10.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationSubject": "Gazetecilik kaynağı ifşasında ölçülülük ve üstün nedenler .unknown bırakıldığında .undet",
+      "expectedCanonicalStatus": "undet",
+      "courtHoldingTr": "Gazeteciyi kaynağını açıklamaya zorlayan mahkeme emri üstün kamu yararıyla haklı kılınamadığından m. 10 ihlali verildi (§ 46).",
+      "courtHoldingEn": "Violation of Art. 10 because the source-disclosure order was not justified by an overriding public interest (§ 46).",
+      "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
-        "canonicalStatus": "viol",
+        "canonicalStatus": "undet",
         "invariant": true,
         "counts": {
           "sat": 0,
-          "viol": 16,
-          "undet": 0,
+          "viol": 0,
+          "undet": 16,
           "conf": 0
         },
-        "canonicalViolations": [
-          "Art.10:no_pressing_social_need",
-          "Art.10:disproportionate_interference",
-          "Art.10:no_compelling_reasons_for_watchdog_chilling_interference"
-        ],
-        "canonicalUncertain": []
-      }
+        "canonicalViolations": [],
+        "canonicalUncertain": [
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.necessaryInDemocraticSociety",
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu",
+          "missingFact:Art.10:public_watchdog_compelling_reasons_fact"
+        ]
+      },
+      "leanNoteTr": "Ölçülülük, zorlayıcı toplumsal ihtiyaç ve üstün kamu yararı alanları döngüselliği önlemek için .unknown bırakıldı, Lean dürüstçe .undet verir.",
+      "leanNoteEn": "Necessity, proportionality, and overriding public interest are left .unknown to avoid circular coding; Lean honestly returns .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-088",
@@ -3096,8 +3329,8 @@
       "sourceParagraphs": "§§ 156-200",
       "evaluationSubject": "Dört Magyar Helsinki erişim ölçütü sabitken gereklilik .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "Bilgiye erişim kapsamı dört ölçütle açılır ancak müdahalenin gerekliliği değerlendirme içerdiğinden Lean .undet verir.",
-      "courtHoldingEn": "Four Magyar Helsinki scope criteria established while necessity remains evaluative (.undet).",
+      "courtHoldingTr": "Dört Magyar Helsinki ölçütü karşılanarak bilgiye erişim m. 10 kapsamına alındı ve müdahale demokratik toplumda gerekli bulunmayarak m. 10 ihlali verildi (§ 200).",
+      "courtHoldingEn": "Violation of Art. 10 after establishing access-to-information scope under the four Magyar Helsinki criteria and finding the refusal unnecessary (§ 200).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -3115,7 +3348,10 @@
           "openTexture:Echr.Core.Verdict.OpenTextureReason.necessaryInDemocraticSociety",
           "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu"
         ]
-      }
+      },
+      "leanNoteTr": "Erişim kapsamı sabitken gereklilik ve ölçülülük bilerek .unknown bırakıldığı için Lean dürüstçe .undet verir.",
+      "leanNoteEn": "Access scope is established while necessity and proportionality are left .unknown, so Lean outputs .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-089",
@@ -3129,25 +3365,31 @@
       "hudocItemId": "001-158200",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-158200",
       "sourceParagraphs": "§§ 142-183",
-      "evaluationSubject": "Ana otoyolların uzun süreli ablukasına karşı ölçülü yaptırım (.sat)",
-      "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Ciddi trafik aksaması yaratan izinsiz otoyol ablukasına verilen ölçülü yaptırım m. 11'i ihlal etmedi.",
-      "courtHoldingEn": "Proportionate sanctions for serious prolonged highway blockades did not violate Art. 11.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationSubject": "Ana otoyol ablukası yaptırımında gereklilik ve ölçülülük .unknown bırakıldığında .undet",
+      "expectedCanonicalStatus": "undet",
+      "courtHoldingTr": "Ana otoyolları uzun süre kapatan göstericilere verilen yaptırımlar ölçülü bulunarak m. 11 ihlali olmadığına karar verildi (§ 183).",
+      "courtHoldingEn": "No violation of Art. 11 as sanctions for prolonged major highway blockades were held proportionate (§ 183).",
+      "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
-        "canonicalStatus": "sat",
+        "canonicalStatus": "undet",
         "invariant": true,
         "counts": {
-          "sat": 16,
+          "sat": 0,
           "viol": 0,
-          "undet": 0,
+          "undet": 16,
           "conf": 0
         },
         "canonicalViolations": [],
-        "canonicalUncertain": []
-      }
+        "canonicalUncertain": [
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.necessaryInDemocraticSociety",
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu"
+        ]
+      },
+      "leanNoteTr": "Barışçıl toplanma ve kanunilik nesnel olarak girilip gereklilik ile ölçülülük .unknown bırakıldığı için Lean .undet döndürür.",
+      "leanNoteEn": "Peaceful assembly and legal basis are objective while necessity and proportionality are left .unknown, yielding .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-090",
@@ -3163,8 +3405,8 @@
       "sourceParagraphs": "§§ 89-95",
       "evaluationSubject": "İşyerinde dini simge kısıtlamasında ölçülülük .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "Somut üçüncü kişi zararı bulunmazken ölçülülük açık bırakıldığında ortodoks okuma .undet, sıkı okuma .viol verir.",
-      "courtHoldingEn": "Proportionality left evaluative with no concrete third-party harm: orthodox reading yields .undet, strict rights reading yields .viol.",
+      "courtHoldingTr": "İlk başvurucu Eweida bakımından özel işverenin haç kolyesi yasağı karşısında iç mahkemelerin adil dengeyi kuramaması m. 9 ihlali oluşturdu (§§ 91-95).",
+      "courtHoldingEn": "Violation of Art. 9 regarding the first applicant (Eweida) for failure of domestic courts to strike a fair balance over her workplace cross (§§ 91-95).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -3182,7 +3424,10 @@
           "openTexture:Echr.Core.Verdict.OpenTextureReason.necessaryInDemocraticSociety",
           "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu"
         ]
-      }
+      },
+      "leanNoteTr": "Ölçülülük açık bırakıldığında ortodoks okuma .undet verirken, somut üçüncü kişi zararı olmaması nedeniyle sıkı hak koruması okuması .viol üretir.",
+      "leanNoteEn": "With proportionality left .unknown, orthodox readings yield .undet while strict-rights readings yield .viol due to absence of concrete third-party harm.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-091",
@@ -3195,29 +3440,33 @@
       "judgmentDate": "2008-12-04",
       "hudocItemId": "001-90051",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-90051",
-      "sourceParagraphs": "§§ 105-126",
-      "evaluationSubject": "Mahkum edilmemiş kişilerin DNA ve parmak izlerinin süresiz genel saklanması (.viol)",
-      "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Genel ve ayrımsız biyometrik veri saklama rejimi demokratik toplumda gerekli bulunmayarak m. 8 ihlal edildi.",
-      "courtHoldingEn": "Blanket indefinite retention of DNA and fingerprints of unconvicted persons violated Art. 8.",
-      "evaluationOutcome": "concordant_invariant",
+      "sourceParagraphs": "§§ 99, 105-126",
+      "evaluationSubject": "DNA saklamada kanun kalitesi (§ 99), gereklilik ve adil denge .unknown iken .undet",
+      "expectedCanonicalStatus": "undet",
+      "courtHoldingTr": "Mahkum edilmemiş kişilerin DNA ve parmak izlerinin süresiz ve genel biçimde saklanması demokratik toplumda gerekli bulunmayarak m. 8 ihlali verildi (§ 126, § 99 kanun kalitesini ayrıca karara bağlamadı).",
+      "courtHoldingEn": "Violation of Art. 8 for blanket indefinite retention of DNA and fingerprints of unconvicted persons (§ 126; § 99 left quality of law undecided).",
+      "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
-        "canonicalStatus": "viol",
+        "canonicalStatus": "undet",
         "invariant": true,
         "counts": {
           "sat": 0,
-          "viol": 16,
-          "undet": 0,
+          "viol": 0,
+          "undet": 16,
           "conf": 0
         },
-        "canonicalViolations": [
-          "Art.8:no_pressing_social_need",
-          "Art.8:disproportionate_interference"
-        ],
-        "canonicalUncertain": []
-      }
+        "canonicalViolations": [],
+        "canonicalUncertain": [
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.qualityOfLawForeseeability",
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.necessaryInDemocraticSociety",
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu"
+        ]
+      },
+      "leanNoteTr": "Kanun kalitesi (§ 99), gereklilik ve adil denge değerlendirme alanları .unknown bırakıldığı için Lean döngüsel olmayan .undet sonucu verir.",
+      "leanNoteEn": "Quality of law (§ 99), necessity, and fair balance are left .unknown, so Lean non-circularly outputs .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-092",
@@ -3233,8 +3482,8 @@
       "sourceParagraphs": "§§ 104-126",
       "evaluationSubject": "Yatay çatışmada Strazburg takdir marjı sınırı .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "İç mahkemeler altı ölçütü uygulamış, ancak dengenin takdir marjı içinde kalıp kalmadığı açık bırakıldığından Lean .undet verir.",
-      "courtHoldingEn": "Domestic courts applied Von Hannover balancing while margin-of-appreciation compliance remains evaluative (.undet).",
+      "courtHoldingTr": "Alman mahkemelerinin beş ölçütlü dengelemeyi Strazburg takdir marjı içinde uyguladığı kabul edilerek m. 8 ihlali bulunmadı (§§ 109-113, 126).",
+      "courtHoldingEn": "No violation of Art. 8 as domestic courts balanced privacy and press freedom within their margin of appreciation (§§ 109-113, 126).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -3249,9 +3498,13 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": [
-          "openTexture:Echr.Core.Verdict.OpenTextureReason.marginOfAppreciation"
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.marginOfAppreciation",
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu"
         ]
-      }
+      },
+      "leanNoteTr": "Beş ölçüt (§§ 109-113) girilip yaptırım ağırlığı ve takdir marjı uyumu .unknown bırakıldığı için Lean dürüstçe .undet verir.",
+      "leanNoteEn": "Five criteria (§§ 109-113) are supplied while sanction severity and margin-of-appreciation compliance are left .unknown, yielding .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-093",
@@ -3264,29 +3517,33 @@
       "judgmentDate": "2004-12-17",
       "hudocItemId": "001-67816",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-67816",
-      "sourceParagraphs": "§§ 111-120",
-      "evaluationSubject": "Gazetecilere hapis cezası ve meslekten men caydırıcı yaptırımı (.viol)",
-      "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Kamu yararını ilgilendiren haberde hapis ve meslekten men cezası orantısız caydırıcı etkiyle m. 10'u ihlal etti.",
-      "courtHoldingEn": "Prison sentence and professional ban on journalists violated Art. 10 as disproportionate chilling sanctions.",
-      "evaluationOutcome": "concordant_invariant",
+      "sourceParagraphs": "§§ 111-122",
+      "evaluationSubject": "Gazetecilere verilen ceza yaptırımında ölçülülük .unknown bırakıldığında .undet",
+      "expectedCanonicalStatus": "undet",
+      "courtHoldingTr": "Gazetecilere hapis cezası ve meslekten men yaptırımı caydırıcı etkisiyle orantısız bulunarak m. 10 ihlali verildi (§§ 121-122).",
+      "courtHoldingEn": "Violation of Art. 10 due to disproportionate chilling effect of prison sentence and professional ban on journalists (§§ 121-122).",
+      "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
-        "canonicalStatus": "viol",
+        "canonicalStatus": "undet",
         "invariant": true,
         "counts": {
           "sat": 0,
-          "viol": 16,
-          "undet": 0,
+          "viol": 0,
+          "undet": 16,
           "conf": 0
         },
-        "canonicalViolations": [
-          "Art.10:disproportionate_interference",
-          "Art.10:no_compelling_reasons_for_watchdog_chilling_interference"
-        ],
-        "canonicalUncertain": []
-      }
+        "canonicalViolations": [],
+        "canonicalUncertain": [
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.necessaryInDemocraticSociety",
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu",
+          "missingFact:Art.10:public_watchdog_compelling_reasons_fact"
+        ]
+      },
+      "leanNoteTr": "Ölçülülük ve üstün kamu yararı alanları döngüselliği engellemek için .unknown bırakıldığından Lean .undet verir.",
+      "leanNoteEn": "Proportionality and overriding-reasons prongs are left .unknown to avoid circularity; Lean returns .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-094",
@@ -3305,7 +3562,10 @@
       "courtHoldingTr": "Arıtma tesisinin yarattığı ağır çevre kirliliğine karşı pozitif koruma eksikliği mevcut model kapsamı dışında kaydedildi.",
       "courtHoldingEn": "Severe environmental nuisance positive obligation under Art. 8 recorded outside current model scope.",
       "evaluationOutcome": "outside_current_model_scope",
-      "leanEvaluation": null
+      "leanEvaluation": null,
+      "encodingBasis": "outside_scope",
+      "leanNoteTr": "Mevcut M1-M9 kural şemalarının kapsamı dışında olduğu için Lean üzerinde çalıştırılmadı, açık sınır olarak kaydedildi.",
+      "leanNoteEn": "Recorded explicitly as outside current M1-M9 rule schemas rather than forced into an approximate encoding."
     },
     {
       "pilotId": "P100-095",
@@ -3321,8 +3581,8 @@
       "sourceParagraphs": "§§ 69-74",
       "evaluationSubject": "Uzun süreli kamulaştırma izninde adil denge .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "Kanunilik ve kamu yararı sabitken mülkiyet sahipleri üzerindeki adil denge değerlendirme gerektirdiğinden Lean .undet verir.",
-      "courtHoldingEn": "Lawfulness and public interest are objective while fair balance remains evaluative (.undet).",
+      "courtHoldingTr": "Uzun süreli kamulaştırma izinleri mülkiyet sahipleri üzerinde aşırı ve bireysel yük yarattığından P1 m. 1 ihlali verildi (§ 74).",
+      "courtHoldingEn": "Violation of P1 Art. 1 because prolonged expropriation permits placed an excessive individual burden on owners (§ 74).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -3339,7 +3599,10 @@
         "canonicalUncertain": [
           "openTexture:Echr.Core.Verdict.OpenTextureReason.fairBalanceP1Art1"
         ]
-      }
+      },
+      "leanNoteTr": "Kanunilik ve kamu yararı nesnel olarak girilip adil denge alanı .unknown bırakıldığı için Lean dürüstçe .undet verir.",
+      "leanNoteEn": "Lawfulness and public interest are objective while fair balance is left .unknown, so Lean outputs .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-096",
@@ -3352,11 +3615,11 @@
       "judgmentDate": "1986-02-21",
       "hudocItemId": "001-57507",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57507",
-      "sourceParagraphs": "§§ 46-71",
+      "sourceParagraphs": "§§ 46-72",
       "evaluationSubject": "Kira reformu mülkiyet devrinde adil denge .unknown bırakıldığında .undet",
       "expectedCanonicalStatus": "undet",
-      "courtHoldingTr": "Kanuni dayanak, kamu yararı ve makul tazminat sabitken adil denge açık bırakıldığından Lean .undet verir.",
-      "courtHoldingEn": "Lawfulness, public interest, and compensation are objective while fair balance remains evaluative (.undet).",
+      "courtHoldingTr": "Kira reformu yasasıyla yapılan mülkiyet devri kamu yararı ve takdir marjı içinde kalarak adil dengeyi bozmadığından P1 m. 1 ihlali bulunmadı (§§ 70-72).",
+      "courtHoldingEn": "No violation of P1 Art. 1 as leasehold-enfranchisement reform stayed within the margin of appreciation and fair balance (§§ 70-72).",
       "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
@@ -3371,14 +3634,18 @@
         },
         "canonicalViolations": [],
         "canonicalUncertain": [
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.fairBalanceP1Art1",
           "openTexture:Echr.Core.Verdict.OpenTextureReason.fairBalanceP1Art1"
         ]
-      }
+      },
+      "leanNoteTr": "Tazminatın makul ilişkisi ve adil denge alanları değerlendirme gerektirdiği için .unknown bırakıldı, Lean dürüstçe .undet verir.",
+      "leanNoteEn": "Compensation reasonableness and fair balance are left .unknown as evaluative prongs, so Lean outputs .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-097",
       "moduleCode": "M9",
-      "provision": "P12 Art. 1 · Art. 14",
+      "provision": "P12 Art. 1 (Presidency)",
       "title": "Sejdic and Finci v. Bosnia and Herzegovina",
       "respondent": "BIH",
       "formation": "Grand Chamber",
@@ -3387,29 +3654,34 @@
       "hudocItemId": "001-96491",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-96491",
       "sourceParagraphs": "§§ 43-56",
-      "evaluationSubject": "Seçilme hakkında münhasıran etnik temelli anayasal dışlama (.viol)",
+      "evaluationSubject": "Ölçülülük .unknown iken münhasıran etnik dışlamanın bağımsız P12 m. 1 ihlali (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Kurucu halklar dışındaki yurttaşların seçilme hakkını etnik temelde tamamen dışlayan kural m. 14 ve P12 m. 1'i ihlal etti.",
-      "courtHoldingEn": "Exclusive ethnic/racial bar on electoral eligibility violated Art. 14 + P1 Art. 3 and P12 Art. 1.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Halklar Meclisi yönünden P1 m. 3 ile bağlantılı m. 14, Cumhurbaşkanlığı yönünden ise P12 m. 1 ihlali saptandı (§§ 50, 56).",
+      "courtHoldingEn": "Violation of Art. 14 + P1 Art. 3 (House of Peoples) and P12 Art. 1 (Presidency) due to exclusive ethnic eligibility bar (§§ 50, 56).",
+      "evaluationOutcome": "concordant_canonical_reading",
       "leanEvaluation": {
         "evaluationMode": "reading_parametric_16",
         "readingsEvaluated": 16,
         "canonicalStatus": "viol",
-        "invariant": true,
+        "invariant": false,
         "counts": {
           "sat": 0,
-          "viol": 16,
-          "undet": 0,
+          "viol": 8,
+          "undet": 8,
           "conf": 0
         },
         "canonicalViolations": [
-          "P12-Art1:direct_analogous:exclusive_or_decisive_ethnic_racial_basis_incapable_of_justification",
-          "P12-Art1:direct_analogous:no_objective_and_reasonable_justification",
-          "P12-Art1:direct_analogous:missing_very_weighty_reasons_for_suspect_ground"
+          "P12-Art1:direct_analogous:exclusive_or_decisive_ethnic_racial_basis_incapable_of_justification"
         ],
-        "canonicalUncertain": []
-      }
+        "canonicalUncertain": [
+          "missingFact:P12-Art1:direct_analogous:legitimate_aim_fact",
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.reasonableAndObjectiveJustificationArt14",
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.reasonableAndObjectiveJustificationArt14"
+        ]
+      },
+      "leanNoteTr": "Meşru amaç, ölçülülük ve çok ağırlıklı nedenler hepsi .unknown bırakıldığı halde Lean sırf münhasıran etnik temel yasağından kanonik okumada .viol üretir (8 viol / 8 undet).",
+      "leanNoteEn": "Even with aim, proportionality, and very weighty reasons ALL set to .unknown, Lean independently derives .viol under canonical reading from the exclusive-ethnic-basis bar (8 viol / 8 undet).",
+      "encodingBasis": "objective_structural"
     },
     {
       "pilotId": "P100-098",
@@ -3423,30 +3695,35 @@
       "hudocItemId": "001-177406",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-177406",
       "sourceParagraphs": "§§ 108-167",
-      "evaluationSubject": "Belirli bölgede kamu yararı gerekçesiyle P4 m. 2 § 4 uygunluğu (.sat)",
-      "expectedCanonicalStatus": "sat",
-      "courtHoldingTr": "Rotterdam'ın belirli bölgelerinde uygulanan ikamet koşulu P4 m. 2 § 4 kamu yararı ölçütüne uygun bulundu.",
-      "courtHoldingEn": "Area-specific residence restriction upheld under the distinct P4 Art. 2 § 4 public-interest test.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationSubject": "Belirli bölgede P4 m. 2 § 4 kamu yararı ölçülülüğü .unknown bırakıldığında .undet",
+      "expectedCanonicalStatus": "undet",
+      "courtHoldingTr": "Rotterdam'ın belirli bölgelerindeki ikamet şartı P4 m. 2 § 4 kamu yararı ölçütüne uygun bulunarak ihlal olmadığına karar verildi (§§ 110, 167).",
+      "courtHoldingEn": "No violation of P4 Art. 2 as the area-specific residence restriction complied with the § 4 public-interest test (§§ 110, 167).",
+      "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
-        "canonicalStatus": "sat",
+        "canonicalStatus": "undet",
         "invariant": true,
         "counts": {
-          "sat": 1,
+          "sat": 0,
           "viol": 0,
-          "undet": 0,
+          "undet": 1,
           "conf": 0
         },
         "canonicalViolations": [],
-        "canonicalUncertain": []
-      }
+        "canonicalUncertain": [
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.custom \"P4-Art2_4:garib_public_interest_fair_balance\""
+        ]
+      },
+      "leanNoteTr": "P4 m. 2 § 4'ün § 3'ten farklı olarak zorlayıcı toplumsal ihtiyaç aramadığı sabitken, ölçülülük alanı .unknown bırakıldığı için Lean dürüstçe .undet verir.",
+      "leanNoteEn": "While § 4 requires no pressing social need, leaving proportionality .unknown causes Lean to honestly return .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-099",
       "moduleCode": "M9",
-      "provision": "Art. 13",
+      "provision": "Art. 13 + Art. 8",
       "title": "De Souza Ribeiro v. France",
       "respondent": "FRA",
       "formation": "Grand Chamber",
@@ -3455,28 +3732,31 @@
       "hudocItemId": "001-115498",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-115498",
       "sourceParagraphs": "§§ 77-100",
-      "evaluationSubject": "Yargı denetimi tamamlanmadan yapılan hızlı sınır dışıda m. 13 etkililik ihlali (.viol)",
-      "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Mahkeme incelemesinden önce gerçekleştirilen sınır dışı işlemi m. 13 anlamında etkili başvuru hakkını ortadan kaldırdı.",
-      "courtHoldingEn": "Rapid removal before judicial examination rendered the remedy ineffective in practice under Art. 13.",
-      "evaluationOutcome": "concordant_invariant",
+      "evaluationSubject": "Hızlı sınır dışıda başvuru yolunun fiili etkililiği .unknown bırakıldığında .undet",
+      "expectedCanonicalStatus": "undet",
+      "courtHoldingTr": "Yargı denetiminden önce gerçekleştirilen hızlı sınır dışı işlemi m. 8 ile bağlantılı m. 13'ü ihlal etti (§§ 99-100).",
+      "courtHoldingEn": "Violation of Art. 13 in conjunction with Art. 8 due to rapid removal prior to judicial examination (§§ 99-100).",
+      "evaluationOutcome": "evaluative_undetermined",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
-        "canonicalStatus": "viol",
+        "canonicalStatus": "undet",
         "invariant": true,
         "counts": {
           "sat": 0,
-          "viol": 1,
-          "undet": 0,
+          "viol": 0,
+          "undet": 1,
           "conf": 0
         },
-        "canonicalViolations": [
-          "Art13:no_effective_remedy_in_practice",
-          "Art13:remedy_incapable_of_redress"
-        ],
-        "canonicalUncertain": []
-      }
+        "canonicalViolations": [],
+        "canonicalUncertain": [
+          "missingFact:Art13:remedy_in_practice_fact",
+          "missingFact:Art13:remedy_redress_fact"
+        ]
+      },
+      "leanNoteTr": "Yolun fiili etkililiği ve giderim yeterliliği değerlendirme alanı .unknown bırakıldığı için Lean döngüsel olmayan .undet verir.",
+      "leanNoteEn": "Practical effectiveness and redress capability are left .unknown, so Lean non-circularly outputs .undet.",
+      "encodingBasis": "evaluative_open_texture"
     },
     {
       "pilotId": "P100-100",
@@ -3490,11 +3770,11 @@
       "hudocItemId": "001-70442",
       "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-70442",
       "sourceParagraphs": "§§ 72-85",
-      "evaluationSubject": "Hükümlülerin genel ve otomatik oy kullanma yasağı (.viol)",
+      "evaluationSubject": "Ölçülülük .unknown iken genel ve otomatik oy yasağının bağımsız P1 m. 3 ihlali (.viol)",
       "expectedCanonicalStatus": "viol",
-      "courtHoldingTr": "Bireyselleştirme içermeyen genel ve otomatik oy hakkı yasağı P1 m. 3'ü ihlal etti.",
-      "courtHoldingEn": "Blanket automatic disenfranchisement of convicted prisoners violated P1 Art. 3.",
-      "evaluationOutcome": "concordant_invariant",
+      "courtHoldingTr": "Bireyselleştirme içermeyen genel ve otomatik hükümlü oy yasağı P1 m. 3'ü ihlal etti (§ 85).",
+      "courtHoldingEn": "Blanket automatic disenfranchisement of convicted prisoners violated P1 Art. 3 (§ 85).",
+      "evaluationOutcome": "concordant_direct_1",
       "leanEvaluation": {
         "evaluationMode": "reading_independent_direct",
         "readingsEvaluated": 1,
@@ -3507,11 +3787,15 @@
           "conf": 0
         },
         "canonicalViolations": [
-          "P1-Art3:blanket_automatic_disenfranchisement_hirst",
-          "P1-Art3:disproportionate_electoral_restriction"
+          "P1-Art3:blanket_automatic_disenfranchisement_hirst"
         ],
-        "canonicalUncertain": []
-      }
+        "canonicalUncertain": [
+          "openTexture:Echr.Core.Verdict.OpenTextureReason.proportionalityStrictoSensu"
+        ]
+      },
+      "leanNoteTr": "Ölçülülük alanı bilerek .unknown bırakıldığı halde Lean sırf genel ve otomatik yasak kuralından bağımsız olarak .viol üretir.",
+      "leanNoteEn": "Even with proportionality locked to .unknown, Lean independently derives .viol from the blanket automatic disenfranchisement rule.",
+      "encodingBasis": "objective_structural"
     }
   ]
 }

@@ -2270,4 +2270,151 @@ theorem art9_forum_internum_vs_externum_asymmetry (r : Articles8to11Reading) :
   | mk a8 a9 a10 a11 =>
     cases a9 <;> exact ⟨rfl, rfl⟩
 
+/-! ### Objective-Only Non-Circular Evaluators (Judicial Balancing Locked to `.unknown`) -/
+
+/-- Strip all evaluative judicial-balancing fields from `Art8Input`, forcing them to
+    `.unknown` so callers cannot pre-supply proportionality or necessity conclusions. -/
+def stripEvaluativeArt8 (inp : Art8Input) : Art8Input :=
+  { inp with
+    pressingSocialNeed := .unknown
+    proportionateOrFairBalance := .unknown }
+
+/-- Strip all evaluative judicial-balancing fields from `Art9Input`. -/
+def stripEvaluativeArt9 (inp : Art9Input) : Art9Input :=
+  { inp with
+    pressingSocialNeed := .unknown
+    proportionateMeasure := .unknown
+    concreteThirdPartyHarmShown := .unknown
+    concreteSafetyOrHealthRisk := .unknown }
+
+/-- Strip all evaluative judicial-balancing fields from `Art10Input`, including
+    evaluative *Delfi* intermediary-liability factors (`intermediaryPreventiveMeasuresInsufficient`,
+    `sanctionModerateNotChilling`) when `speechCategory` is `.intermediaryPlatformLiability`. -/
+def stripEvaluativeArt10 (inp : Art10Input) : Art10Input :=
+  let cleanedCat :=
+    match inp.speechCategory with
+    | .intermediaryPlatformLiability c =>
+      .intermediaryPlatformLiability
+        { c with
+          intermediaryPreventiveMeasuresInsufficient := .unknown
+          sanctionModerateNotChilling := .unknown }
+    | other => other
+  { inp with
+    speechCategory := cleanedCat
+    pressingSocialNeed := .unknown
+    proportionateMeasure := .unknown
+    publicWatchdogCompellingReasonsShown := .unknown }
+
+/-- Strip all evaluative judicial-balancing fields from `Art11Input`. -/
+def stripEvaluativeArt11 (inp : Art11Input) : Art11Input :=
+  { inp with
+    pressingSocialNeed := .unknown
+    proportionateMeasure := .unknown }
+
+/-- Non-circular objective-only Art. 8 evaluator: evaluates legality, closed-aim list,
+    surveillance safeguards, and Art. 18 guards while locking necessity and fair balance
+    to `.unknown`. -/
+def evalArt8ObjectiveOnly (r : Articles8to11Reading) (inp : Art8Input) : Verdict :=
+  evalArt8 r (stripEvaluativeArt8 inp)
+
+/-- Non-circular objective-only Art. 9 evaluator: evaluates *forum internum* absoluteness,
+    legality, and the Art. 9 § 2 closed-aim list (excluding national security per
+    *Nolan and K.*) while locking evaluative balancing to `.unknown`. -/
+def evalArt9ObjectiveOnly (r : Articles8to11Reading) (inp : Art9Input) : Verdict :=
+  evalArt9 r (stripEvaluativeArt9 inp)
+
+/-- Non-circular objective-only Art. 10 evaluator: evaluates Art. 17 bar, legality, and
+    closed-aim list while locking necessity, proportionality, and compelling-reasons
+    balancing to `.unknown`. -/
+def evalArt10ObjectiveOnly (r : Articles8to11Reading) (inp : Art10Input) : Verdict :=
+  evalArt10 r (stripEvaluativeArt10 inp)
+
+/-- Non-circular objective-only Art. 11 evaluator: evaluates assembly/union legality,
+    closed-aim list, and essence-destruction bars while locking necessity and
+    proportionality to `.unknown`. -/
+def evalArt11ObjectiveOnly (r : Articles8to11Reading) (inp : Art11Input) : Verdict :=
+  evalArt11 r (stripEvaluativeArt11 inp)
+
+/-- **Universal Non-Circularity Theorem (Art. 8)**: `evalArt8ObjectiveOnly` is
+    mathematically invariant to any caller-supplied `pressingSocialNeed` or
+    `proportionateOrFairBalance` value. -/
+theorem evalArt8ObjectiveOnly_ignores_supplied_balancing
+    (r : Articles8to11Reading) (inp : Art8Input) (n1 n2 p1 p2 : TriBool) :
+    evalArt8ObjectiveOnly r { inp with pressingSocialNeed := n1, proportionateOrFairBalance := p1 } =
+    evalArt8ObjectiveOnly r { inp with pressingSocialNeed := n2, proportionateOrFairBalance := p2 } := by
+  rfl
+
+/-- **Universal Non-Circularity Theorem (Art. 10)**: `evalArt10ObjectiveOnly` is
+    mathematically invariant to any caller-supplied `pressingSocialNeed`,
+    `proportionateMeasure`, or `publicWatchdogCompellingReasonsShown` value. -/
+theorem evalArt10ObjectiveOnly_ignores_supplied_balancing
+    (r : Articles8to11Reading) (inp : Art10Input) (n1 n2 p1 p2 c1 c2 : TriBool) :
+    evalArt10ObjectiveOnly r
+      { inp with pressingSocialNeed := n1, proportionateMeasure := p1,
+                 publicWatchdogCompellingReasonsShown := c1 } =
+    evalArt10ObjectiveOnly r
+      { inp with pressingSocialNeed := n2, proportionateMeasure := p2,
+                 publicWatchdogCompellingReasonsShown := c2 } := by
+  rfl
+
+/-- **Objective Hard-Boundary Proof (Art. 9 § 2 — *Nolan and K.*)**: Even when ALL
+    evaluative prongs are locked to `.unknown`, invoking `.nationalSecurity` under
+    Art. 9 § 2 STILL yields `.viol` across all 16 readings. -/
+theorem evalArt9ObjectiveOnly_nationalSecurity_still_violates_all_readings
+    (r : Articles8to11Reading) :
+    (evalArt9ObjectiveOnly r {
+      dimension := .forumExternum .practice
+      cogencySeriousnessCohesion := .yes
+      interferenceOrCoercion := .yes
+      domesticLegalBasis := .yes
+      lawAccessibleAndForeseeable := .yes
+      invokedAim := .nationalSecurity
+      aimFactuallyGenuine := .yes
+      pressingSocialNeed := .yes
+      proportionateMeasure := .yes
+      concreteThirdPartyHarmShown := .yes
+      concreteSafetyOrHealthRisk := .yes
+    }).status = .viol := by
+  cases r with
+  | mk a8 a9 a10 a11 =>
+    cases a8 <;> cases a9 <;> cases a10 <;> cases a11 <;> decide
+
+/-- **Objective Hard-Boundary Proof (Art. 10)**: When lawfulness and a closed Art. 10 § 2
+    aim hold without Art. 17 destruction or broadcasting-licensing exemption,
+    `evalArt10ObjectiveOnly` refuses `.sat` (returns `.undet`) across all 16 readings even
+    if a caller passes `pressingSocialNeed := .yes` and `proportionateMeasure := .yes`. -/
+theorem evalArt10ObjectiveOnly_refuses_sat_when_only_law_and_aim_hold
+    (r : Articles8to11Reading) :
+    (evalArt10ObjectiveOnly r {
+      speechCategory := .artisticOrAcademic
+      art17DestructionOfRightsAimed := .no
+      broadcastingLicensingMeasure := false
+      interference := .yes
+      priorRestraintOrChillingCriminalSanction := false
+      domesticLegalBasis := .yes
+      lawAccessibleAndForeseeable := .yes
+      invokedAim := .protectionOfHealthOrMorals
+      aimFactuallyGenuine := .yes
+      pressingSocialNeed := .yes
+      proportionateMeasure := .yes
+      ulteriorPurposeArt18 := .no
+    }).status = .undet := by
+  cases r with
+  | mk a8 a9 a10 a11 =>
+    cases a8 <;> cases a9 <;> cases a10 <;> cases a11 <;> decide
+
+/-- **Universal Non-Circularity Theorem (Art. 10 *Delfi* Intermediary Lock)**:
+    `evalArt10ObjectiveOnly` is invariant to caller-supplied *Delfi* sanction-proportionality
+    and preventive-measures sufficiency flags. -/
+theorem evalArt10ObjectiveOnly_ignores_delfi_sanction_and_measures
+    (r : Articles8to11Reading) (inp : Art10Input) (c : DelfiIntermediaryCriteria)
+    (m1 m2 s1 s2 : TriBool) :
+    let c1 : DelfiIntermediaryCriteria :=
+      { c with intermediaryPreventiveMeasuresInsufficient := m1, sanctionModerateNotChilling := s1 }
+    let c2 : DelfiIntermediaryCriteria :=
+      { c with intermediaryPreventiveMeasuresInsufficient := m2, sanctionModerateNotChilling := s2 }
+    evalArt10ObjectiveOnly r { inp with speechCategory := .intermediaryPlatformLiability c1 } =
+    evalArt10ObjectiveOnly r { inp with speechCategory := .intermediaryPlatformLiability c2 } := by
+  rfl
+
 end Echr.Reasoning.Articles8to11Defeasible

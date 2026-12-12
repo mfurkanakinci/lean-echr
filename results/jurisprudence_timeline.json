@@ -1,0 +1,157 @@
+{
+  "version": "2026-12-12-timeline-v1",
+  "descriptionTr": "Strazburg Büyük Daire içtihadında doktrinel kırılma yaratan üç doğrulanmış zincir. Her düğüm resmi HUDOC kimliği, paragraf aralığı, Büyük Daire scl atıf bağı ve karşılık gelen Lean 4 16-okuma ekseniyle eşlenir.",
+  "descriptionEn": "Three verified Grand Chamber doctrinal shift chains. Each node links an official HUDOC ID, verified paragraph range, Grand Chamber scl citation lineage, and the corresponding Lean 4 16-reading coordinate axis.",
+  "chains": [
+    {
+      "id": "salduz-ibrahim-beuze",
+      "moduleCode": "M7",
+      "leanAxis": "Articles6and7Defeasible.salduzIbrahim",
+      "titleTr": "Müdafi erişimi ve bütünsel adillik (m. 6 §§ 1 ve 3(c))",
+      "titleEn": "Access to a lawyer and overall fairness (Art. 6 §§ 1 and 3(c))",
+      "summaryTr": "Salduz'daki katı zorlayıcı sebep kuralından Ibrahim'in iki aşamalı bütünsel adillik denetimine, oradan Beuze'deki genel kanuni kısıtlamalara uygulanan çok sıkı bütünsel adillik incelemesine (§§ 145, 194) geçiş.",
+      "summaryEn": "Evolution from Salduz's strict compelling-reasons rule to Ibrahim's two-stage overall-fairness test and Beuze's very strict overall-fairness scrutiny for blanket statutory restrictions (§§ 145, 194).",
+      "nodes": [
+        {
+          "year": 2008,
+          "date": "2008-11-27",
+          "caseName": "Salduz v. Türkiye [GC]",
+          "hudocItemId": "001-89893",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-89893",
+          "appNo": "36391/02",
+          "paragraphs": "§§ 52-55",
+          "sclLinkTr": "Zincirin başlangıç Büyük Daire içtihadı (Ibrahim ve Beuze scl alanlarında açıkça anılır).",
+          "sclLinkEn": "Originating Grand Chamber precedent (explicitly cited in both Ibrahim and Beuze scl records).",
+          "shiftTr": "Polis sorgusunda müdafi erişimine yönelik sistemik kanuni kısıtlama kural olarak telafisi güç hak kaybı doğurur.",
+          "shiftEn": "Systemic statutory restriction of access to a lawyer during police questioning irretrievably prejudices defence rights."
+        },
+        {
+          "year": 2016,
+          "date": "2016-09-13",
+          "caseName": "Ibrahim and Others v. the United Kingdom [GC]",
+          "hudocItemId": "001-166680",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-166680",
+          "appNo": "50541/08",
+          "paragraphs": "§§ 255-274",
+          "sclLinkTr": "Resmi scl alanında Salduz v. Türkiye atfı doğrulandı.",
+          "sclLinkEn": "Salduz v. Türkiye explicitly verified in official scl field.",
+          "shiftTr": "Acil kamu güvenliği gibi zorlayıcı sebeplerde geçici gecikme otomatik ihlal doğurmaz, yargılamanın bütününde adillik sıkı biçimde incelenir.",
+          "shiftEn": "Temporary delay for compelling public-safety reasons is not an automatic breach; overall fairness of proceedings is strictly examined."
+        },
+        {
+          "year": 2018,
+          "date": "2018-11-09",
+          "caseName": "Beuze v. Belgium [GC]",
+          "hudocItemId": "001-187802",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-187802",
+          "appNo": "71409/10",
+          "paragraphs": "§§ 142-195",
+          "sclLinkTr": "Resmi scl alanında hem Salduz hem Ibrahim atıfları doğrulandı.",
+          "sclLinkEn": "Both Salduz and Ibrahim explicitly verified in official scl field.",
+          "shiftTr": "Zorlayıcı sebep olmaksızın uygulanan genel kanuni müdafi kısıtlaması otomatik ihlal doğurmaz, ancak çok sıkı bütünsel adillik incelemesi gerektirir. Somut olaydaki eksikliklerin birleşimiyle ihlal saptandı (§§ 145, 194).",
+          "shiftEn": "A blanket statutory restriction lacking compelling reasons does not trigger an automatic violation, but demands very strict overall-fairness scrutiny; the cumulative defects in the case yielded a violation (§§ 145, 194)."
+        }
+      ]
+    },
+    {
+      "id": "zolotukhin-a-and-b",
+      "moduleCode": "M9",
+      "leanAxis": "Articles13_14_ProtocolsDefeasible.p7Art4DualProceedingsAxis",
+      "titleTr": "Çifte yargılama yasağı ve bağlantılı çift süreç (P7 m. 4)",
+      "titleEn": "Ne bis in idem and integrated dual proceedings (P7 Art. 4)",
+      "summaryTr": "Zolotukhin'de benimsenen saf olgusal aynılık (idem) ölçütünden, A and B v. Norway'de vergi ve ceza süreçlerinin esas ve zaman bakımından sıkı bağlantısı (bis) eksenine geçiş.",
+      "summaryEn": "Transition from Zolotukhin's factual-identity (idem) standard to A and B v. Norway's close-connection-in-substance-and-time (bis) axis.",
+      "nodes": [
+        {
+          "year": 2009,
+          "date": "2009-02-10",
+          "caseName": "Sergey Zolotukhin v. Russia [GC]",
+          "hudocItemId": "001-91222",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-91222",
+          "appNo": "14939/03",
+          "paragraphs": "§§ 78-84",
+          "sclLinkTr": "A and B v. Norway scl alanında doğrudan temel içtihat olarak anılır.",
+          "sclLinkEn": "Cited directly as foundational precedent in A and B v. Norway scl record.",
+          "shiftTr": "İç hukuktaki farklı suç nitelendirmelerine bakılmaksızın aynı veya esaslı biçimde aynı olgular üzerinden ikinci ceza yargılaması yasaktır.",
+          "shiftEn": "Second criminal prosecution for identical or substantially the same facts is barred regardless of differing domestic legal classifications."
+        },
+        {
+          "year": 2016,
+          "date": "2016-11-15",
+          "caseName": "A and B v. Norway [GC]",
+          "hudocItemId": "001-168972",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-168972",
+          "appNo": "24130/11",
+          "paragraphs": "§§ 130-134",
+          "sclLinkTr": "Resmi scl alanında Sergey Zolotukhin v. Russia atfı doğrulandı.",
+          "sclLinkEn": "Sergey Zolotukhin v. Russia explicitly verified in official scl field.",
+          "shiftTr": "İdari vergi yaptırımı ile ceza yargılaması esas ve zaman bakımından yeterince sıkı bağlantılıysa P7 m. 4 anlamında çifte yargılama (bis) oluşmaz. Lean 16-okuma ekseni iki yaklaşımı yan yana gösterir.",
+          "shiftEn": "Integrated tax-surcharge and criminal proceedings sufficiently closely connected in substance and time do not violate P7 Art. 4. Lean's 16-reading axis contrasts both readings."
+        }
+      ]
+    },
+    {
+      "id": "bankovic-alskeini-georgia-ukraine",
+      "moduleCode": "M1",
+      "leanAxis": "JurisdictionAttributionDefeasible.extraterritorial & activeHostilities",
+      "titleTr": "Ülke dışı yetki ve aktif çatışma alanı (m. 1)",
+      "titleEn": "Extraterritorial jurisdiction and active hostilities (Art. 1)",
+      "summaryTr": "Banković'in dar bölgesel sınırından Al-Skeini'nin kamu gücü ve kişisel denetim modeline, Georgia (II)'nin aktif çatışma kaos istisnasına ve 2025 Ukraine and the Netherlands v. Russia Büyük Daire kararına uzanan kırılma hattı.",
+      "summaryEn": "Doctrinal trajectory from Banković's restrictive territoriality through Al-Skeini's authority-and-control model and Georgia (II)'s active-hostilities carve-out to Ukraine and the Netherlands v. Russia (2025).",
+      "nodes": [
+        {
+          "year": 2001,
+          "date": "2001-12-12",
+          "caseName": "Banković and Others v. Belgium and Others [GC] (dec.)",
+          "hudocItemId": "001-22099",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-22099",
+          "appNo": "52207/99",
+          "paragraphs": "§§ 59-82",
+          "sclLinkTr": "Kabul edilebilirlik kararıdır. Al-Skeini ve Georgia (II) gerekçelerinde temel referans olarak anılır.",
+          "sclLinkEn": "Admissibility decision serving as the baseline territoriality reference in Al-Skeini and Georgia (II).",
+          "shiftTr": "Sözleşme yetkisi esasen ülkeseldir ve Avrupa Konseyi hukuk alanı (espace juridique) dışındaki hava saldırıları tek başına m. 1 yetkisi kurmaz.",
+          "shiftEn": "Convention jurisdiction is primarily territorial; aerial strikes outside the Council of Europe espace juridique did not establish Art. 1 jurisdiction."
+        },
+        {
+          "year": 2011,
+          "date": "2011-07-07",
+          "caseName": "Al-Skeini and Others v. the United Kingdom [GC]",
+          "hudocItemId": "001-105606",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-105606",
+          "appNo": "55721/07",
+          "paragraphs": "§§ 130-150",
+          "sclLinkTr": "Georgia v. Russia (II) § 81'de açıkça atıf alan merkezi Büyük Daire kararıdır.",
+          "sclLinkEn": "Central Grand Chamber authority explicitly cited in Georgia v. Russia (II) § 81.",
+          "shiftTr": "Devlet görevlisinin otorite ve denetimi ile işgal altında kamu gücü kullanımı, Avrupa Konseyi alanı dışında dahi m. 1 yetkisini doğurur.",
+          "shiftEn": "State-agent authority and control and exercise of public powers establish Art. 1 jurisdiction even outside the CoE espace juridique."
+        },
+        {
+          "year": 2021,
+          "date": "2021-01-21",
+          "caseName": "Georgia v. Russia (II) [GC]",
+          "hudocItemId": "001-207757",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-207757",
+          "appNo": "38263/08",
+          "paragraphs": "§§ 81, 125-144",
+          "sclLinkTr": "Resmi metin § 81'de Al-Skeini atfı doğrulandı.",
+          "sclLinkEn": "Explicit citation to Al-Skeini verified at § 81.",
+          "shiftTr": "Uluslararası silahlı çatışmanın aktif kaos evresindeki sıcak muharebe fiilleri m. 1 yetkisi dışında bırakıldı, işgal ve gözaltı ise yetki içinde tutuldu.",
+          "shiftEn": "Kinetic combat operations in the active phase of hostilities fell outside Art. 1, while occupation and custody remained within jurisdiction."
+        },
+        {
+          "year": 2025,
+          "date": "2025-07-09",
+          "caseName": "Ukraine and the Netherlands v. Russia [GC]",
+          "hudocItemId": "001-244292",
+          "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-244292",
+          "appNo": "8019/16",
+          "paragraphs": "§§ 355-366",
+          "sclLinkTr": "2021 sonrası resmi HUDOC canlı kaydından doğrulandı.",
+          "sclLinkEn": "Verified directly from post-2021 live official HUDOC record.",
+          "shiftTr": "Önceden kurulmuş ve süregelen etkin denetim ile sistemik saldırı bağlamında Georgia (II) istisnasının kapsamı daraltıldı. M1 aktif çatışma ekseninde bu ayrım açıkça gösterilir.",
+          "shiftEn": "Narrowed the Georgia (II) active-hostilities carve-out where pre-existing effective control or systemic attacks apply; tracked explicitly on M1's active-hostilities axis."
+        }
+      ]
+    }
+  ]
+}

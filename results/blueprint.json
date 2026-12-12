@@ -5,11 +5,11 @@
     "totalNodes": 10,
     "totalModules": 13,
     "reasoningModules": 9,
-    "totalPublicTheorems": 725,
-    "universalTheorems": 536,
-    "concreteCaseTheorems": 189,
-    "zeroAxiomTheorems": 49,
-    "totalNegativeControls": 25,
+    "totalPublicTheorems": 742,
+    "universalTheorems": 551,
+    "concreteCaseTheorems": 191,
+    "zeroAxiomTheorems": 52,
+    "totalNegativeControls": 26,
     "totalTreatyAnchors": 45,
     "allClean": true
   },
@@ -45,7 +45,7 @@
         "ECHR-A45"
       ],
       "dependsOn": [],
-      "theoremCount": 77,
+      "theoremCount": 80,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -642,7 +642,8 @@
       "negativeControls": [
         "NC19",
         "NC20",
-        "NC21"
+        "NC21",
+        "NC26"
       ],
       "treatyAnchors": [
         "ECHR-A33",
@@ -653,7 +654,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 75,
+      "theoremCount": 80,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -732,7 +733,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 78,
+      "theoremCount": 87,
       "axiomClean": true,
       "keyTheorems": [
         {

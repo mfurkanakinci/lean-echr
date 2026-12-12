@@ -59,11 +59,11 @@ jobs:
           lake build
           lake exe echr
 
-      - name: Verify full #print axioms audit (all 725 public theorems)
+      - name: Verify full #print axioms audit (all 742 public theorems)
         run: |
           python3 tools/audit_axioms.py --check
 
-      - name: Run Lean 4 kernel negative controls (25/25 must reject false legal claims)
+      - name: Run Lean 4 kernel negative controls (26/26 must reject false legal claims)
         run: |
           python3 tools/run_negative_controls.py --check
 
@@ -119,6 +119,20 @@ jobs:
       - name: Verify 100-case pan-European independent HUDOC benchmark against live Lean 4 executable
         run: |
           node tools/verify_independent_pilot_100.mjs --check-lean
+
+      - name: Verify compiled interactive decision tables match lake exe echr tables (1092 verdicts)
+        run: |
+          cd lean
+          lake exe echr tables > /tmp/ci_tables.json
+          cd ..
+          python3 -c "
+          import json
+          a = json.loads(open('/tmp/ci_tables.json', encoding='utf-8').read())
+          b = json.loads(open('results/interactive_decision_tables.json', encoding='utf-8').read())
+          assert a == b, 'Mismatch between lake exe echr tables and results/interactive_decision_tables.json'
+          assert a['totalCompiledVerdicts'] == 1092
+          print(f'OK: Compiled decision tables match results/interactive_decision_tables.json ({a[\"totalCompiledVerdicts\"]} verdicts).')
+          "
 
       - name: Verify public repository hygiene (path & proof checks)
         run: |

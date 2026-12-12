@@ -1,7 +1,7 @@
 {
   "verifiedDate": "2026-12-12",
-  "totalControls": 25,
-  "rejectedByKernel": 25,
+  "totalControls": 26,
+  "rejectedByKernel": 26,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -228,6 +228,15 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC25_Art57EmptyReservationCoercedValid.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC26",
+      "file": "lean/NegativeControls/NC26_Art10ObjectiveOnlyCannotBeForcedSat.lean",
+      "provision": "Art. 10 Objective-Only Non-Circularity Lock",
+      "falseClaim": "A caller supplies `pressingSocialNeed := .yes` and `proportionateMeasure := .yes` on an Art. 10 interference and attempts to prove that `evalArt10ObjectiveOnly` returns `.sat` (rubber-stamping the interference from caller-supplied evaluative booleans).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC26_Art10ObjectiveOnlyCannotBeForcedSat.lean:30:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

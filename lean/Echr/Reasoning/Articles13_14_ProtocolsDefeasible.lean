@@ -44,12 +44,14 @@
       separating universal treaty invariants from Grand Chamber interpretive axes.
 -/
 
+import Echr.Core.Date
 import Echr.Core.Verdict
 import Echr.Core.Defeasible
 import Echr.Core.Corpus
 
 namespace Echr.Reasoning.Articles13_14_ProtocolsDefeasible
 
+open Echr.Core.Date
 open Echr.Core.Verdict
 open Echr.Core.Defeasible
 open Echr.Core.Corpus
@@ -63,6 +65,38 @@ inductive ProtocolBindingStatus where
   | notRatifiedOrNotYetInForce
   | bindingUnknown
   deriving DecidableEq, Repr
+
+/-- Derive `ProtocolBindingStatus` deterministically from calendar dates rather than
+    manual boolean assertions: checks `SimpleDate.isValid` on all supplied dates, verifies
+    `entryIntoForce ≤ eventDate`, and excludes events occurring on or after an effective
+    denunciation date (`denunciationEffective ≤ eventDate`). Any invalid calendar date
+    yields `.bindingUnknown` (fail-closed). -/
+def deriveProtocolBinding
+    (ratificationEntryIntoForce : Option SimpleDate)
+    (denunciationEffective : Option SimpleDate)
+    (eventDate : SimpleDate) : ProtocolBindingStatus :=
+  let denInvalid :=
+    match denunciationEffective with
+    | some den => !den.isValid
+    | none => false
+  if !eventDate.isValid || denInvalid then
+    .bindingUnknown
+  else
+    match ratificationEntryIntoForce with
+    | none => .notRatifiedOrNotYetInForce
+    | some eif =>
+      if !eif.isValid then
+        .bindingUnknown
+      else if eventDate.lt eif then
+        .notRatifiedOrNotYetInForce
+      else
+        match denunciationEffective with
+        | none => .boundAtRelevantDate
+        | some den =>
+          if den.le eventDate then
+            .notRatifiedOrNotYetInForce
+          else
+            .boundAtRelevantDate
 
 /-- Uniform Protocol applicability gate checked before merits across P1, P4, P7, and P12. -/
 def evalWithProtocolBinding (protoCode : String) (binding : ProtocolBindingStatus)
@@ -2323,5 +2357,123 @@ theorem p7_art5_spousal_inequality_without_child_interest_violates (inp : P7Art5
     (evalP7Art5 inp).status = .viol := by
   simp [evalP7Art5, evalWithProtocolBinding, hb, hm, hu, hc,
     TriBool.and, Verdict.requireEvaluative, Verdict.mkViol]
+
+/-! ### Date-Derived Protocol Bindingness & Objective-Only Non-Circular Evaluators -/
+
+/-- Strip evaluative fair-balance and compensation-adequacy fields from `P1Art1Input`. -/
+def stripEvaluativeP1Art1 (inp : P1Art1Input) : P1Art1Input :=
+  { inp with
+    compensationReasonablyRelated := .unknown
+    fairBalanceAchieved := .unknown }
+
+/-- Strip evaluative proportionality field from `P1Art3Input`. -/
+def stripEvaluativeP1Art3 (inp : P1Art3Input) : P1Art3Input :=
+  { inp with proportionate := .unknown }
+
+/-- Strip evaluative proportionality and pressing-social-need fields from `P4Art2Input`. -/
+def stripEvaluativeP4Art2 (inp : P4Art2Input) : P4Art2Input :=
+  { inp with
+    pressingSocialNeed := .unknown
+    proportionateMeasure := .unknown }
+
+/-- Strip evaluative justification fields from `Protocol12Art1Input`. -/
+def stripEvaluativeProtocol12Art1 (inp : Protocol12Art1Input) : Protocol12Art1Input :=
+  { inp with
+    facts := { inp.facts with
+      legitimateAim := .unknown
+      reasonableRelationshipOfProportionality := .unknown
+      veryWeightyReasons := .unknown } }
+
+def evalP1Art1ObjectiveOnly (r : Articles13_14_ProtocolsReading) (inp : P1Art1Input) : Verdict :=
+  evalP1Art1 r (stripEvaluativeP1Art1 inp)
+
+def evalP1Art3ObjectiveOnly (inp : P1Art3Input) : Verdict :=
+  evalP1Art3 (stripEvaluativeP1Art3 inp)
+
+def evalP4Art2ObjectiveOnly (inp : P4Art2Input) : Verdict :=
+  evalP4Art2 (stripEvaluativeP4Art2 inp)
+
+def evalProtocol12Art1ObjectiveOnly (r : Articles13_14_ProtocolsReading)
+    (inp : Protocol12Art1Input) : Verdict :=
+  evalProtocol12Art1 r (stripEvaluativeProtocol12Art1 inp)
+
+theorem deriveProtocolBinding_invalid_event_unknown
+    (eif den : Option SimpleDate) (ev : SimpleDate) (hinv : ev.isValid = false) :
+    deriveProtocolBinding eif den ev = .bindingUnknown := by
+  simp [deriveProtocolBinding, hinv]
+
+theorem deriveProtocolBinding_invalid_denunciation_always_unknown
+    (eif : Option SimpleDate) (den ev : SimpleDate) (hd : den.isValid = false) :
+    deriveProtocolBinding eif (some den) ev = .bindingUnknown := by
+  simp [deriveProtocolBinding, hd]
+
+theorem deriveProtocolBinding_not_ratified
+    (ev : SimpleDate) (hv : ev.isValid = true) :
+    deriveProtocolBinding none none ev = .notRatifiedOrNotYetInForce := by
+  simp [deriveProtocolBinding, hv]
+
+theorem deriveProtocolBinding_before_entry_into_force
+    (eif ev : SimpleDate)
+    (hv : ev.isValid = true) (he : eif.isValid = true) (hlt : ev.lt eif = true) :
+    deriveProtocolBinding (some eif) none ev = .notRatifiedOrNotYetInForce := by
+  simp [deriveProtocolBinding, hv, he, hlt]
+
+theorem deriveProtocolBinding_active_without_denunciation
+    (eif ev : SimpleDate)
+    (hv : ev.isValid = true) (he : eif.isValid = true) (hge : ev.lt eif = false) :
+    deriveProtocolBinding (some eif) none ev = .boundAtRelevantDate := by
+  simp [deriveProtocolBinding, hv, he, hge]
+
+theorem deriveProtocolBinding_after_denunciation
+    (eif den ev : SimpleDate)
+    (hv : ev.isValid = true) (he : eif.isValid = true) (hd : den.isValid = true)
+    (hge : ev.lt eif = false) (hden : den.le ev = true) :
+    deriveProtocolBinding (some eif) (some den) ev = .notRatifiedOrNotYetInForce := by
+  simp [deriveProtocolBinding, hv, he, hd, hge, hden]
+
+/-- **Universal Non-Circularity Theorem (P1 Art. 1)**: `evalP1Art1ObjectiveOnly` is
+    completely invariant to caller-supplied `fairBalanceAchieved` or
+    `compensationReasonablyRelated`. -/
+theorem evalP1Art1ObjectiveOnly_ignores_supplied_fairBalance
+    (r : Articles13_14_ProtocolsReading) (inp : P1Art1Input) (c1 c2 f1 f2 : TriBool) :
+    evalP1Art1ObjectiveOnly r { inp with compensationReasonablyRelated := c1, fairBalanceAchieved := f1 } =
+    evalP1Art1ObjectiveOnly r { inp with compensationReasonablyRelated := c2, fairBalanceAchieved := f2 } := by
+  rfl
+
+/-- **Objective Structural Proof (*Hirst v. UK (No. 2)* [GC])**: Even when `proportionate`
+    is locked to `.unknown`, blanket automatic prisoner disenfranchisement STILL yields
+    `.viol` under `evalP1Art3ObjectiveOnly`. -/
+theorem evalP1Art3ObjectiveOnly_hirst_blanket_ban_still_violates :
+    (evalP1Art3ObjectiveOnly {
+      protocolBinding := deriveProtocolBinding (some ⟨1954, 5, 18⟩) none ⟨2001, 4, 1⟩
+      concernsLegislature := .yes
+      restrictionOnVotingOrCandidacy := .yes
+      blanketAutomaticDisenfranchisement := .yes
+      lawfulAndNonArbitrary := .yes
+      legitimateAim := .yes
+      proportionate := .yes
+    }).status = .viol := by
+  decide
+
+/-- **Objective Structural Proof (*Sejdić and Finci v. Bosnia and Herzegovina* [GC])**:
+    Even when `legitimateAim`, `reasonableRelationshipOfProportionality`, and
+    `veryWeightyReasons` are ALL locked to `.unknown`, an exclusive ethnic/racial bar on
+    electoral eligibility STILL yields `.viol` under canonical reading. -/
+theorem evalProtocol12Art1ObjectiveOnly_sejdic_ethnic_bar_still_violates :
+    (evalProtocol12Art1ObjectiveOnly canonicalReading {
+      protocolBinding := deriveProtocolBinding (some ⟨2005, 4, 1⟩) none ⟨2006, 7, 3⟩
+      rightSetForthByDomesticLawOrPublicAuthority := .yes
+      withinConventionAmbit := .yes
+      facts := {
+        ground := .race
+        form := .directAnalogous
+        analogousSituationsTreatedDifferently := .yes
+        exclusiveOrDecisiveEthnicRacialBasis := .yes
+        legitimateAim := .yes
+        reasonableRelationshipOfProportionality := .yes
+        veryWeightyReasons := .yes
+      }
+    }).status = .viol := by
+  decide
 
 end Echr.Reasoning.Articles13_14_ProtocolsDefeasible
