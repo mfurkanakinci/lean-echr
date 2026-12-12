@@ -16,13 +16,18 @@ concurrency:
 
 jobs:
   verify:
-    name: Build Lean 4, audit axioms, negative controls & treaty checks
+    name: Build Lean 4, audit axioms, negative controls, parity & HUDOC cases
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
@@ -70,7 +75,7 @@ jobs:
         run: |
           python3 tools/build_blueprint.py --check
 
-      - name: Verify Lean 16-reading Strazburg Atlas export matches results/atlas_16.json
+      - name: Verify Lean 16-reading Strazburg Atlas export matches results/atlas_16.json (20x16 across M1-M9)
         run: |
           cd lean
           lake exe echr atlas > /tmp/ci_atlas_16.json
@@ -80,9 +85,32 @@ jobs:
           a = json.loads(open('/tmp/ci_atlas_16.json', encoding='utf-8').read())
           b = json.loads(open('results/atlas_16.json', encoding='utf-8').read())
           assert a == b, 'Mismatch between compiled Lean atlas output and results/atlas_16.json'
-          assert a['totalCases'] == 10 and a['readingsPerCase'] == 16
-          print(f'OK: Lean 16-reading atlas export matches results/atlas_16.json ({a[\"totalCases\"]} cases x 16 readings).')
+          assert a['totalCases'] == 20 and a['readingsPerCase'] == 16
+          assert a['modulesCovered'] == ['M1','M2','M3','M4','M5','M6','M7','M8','M9']
+          print(f'OK: Lean 16-reading atlas export matches results/atlas_16.json ({a[\"totalCases\"]} cases x 16 readings = 320 coords across M1-M9).')
           "
+
+      - name: Verify Lean golden binary export matches results/golden_vectors.json
+        run: |
+          cd lean
+          lake exe echr golden > /tmp/ci_golden_vectors.json
+          cd ..
+          python3 -c "
+          import json
+          a = json.loads(open('/tmp/ci_golden_vectors.json', encoding='utf-8').read())
+          b = json.loads(open('results/golden_vectors.json', encoding='utf-8').read())
+          assert a == b, 'Mismatch between compiled Lean golden output and results/golden_vectors.json'
+          assert a['totalAssertions'] == 85
+          print(f'OK: Lean golden export matches results/golden_vectors.json ({a[\"totalAssertions\"]} assertions).')
+          "
+
+      - name: Verify Lean-to-TypeScript golden parity (85 assertions)
+        run: |
+          node tools/verify_golden.mjs
+
+      - name: Verify 24 HUDOC external ECtHR benchmark cases across M1-M9
+        run: |
+          node tools/verify_external_cases.mjs
 
       - name: Verify public repository hygiene (path & proof checks)
         run: |

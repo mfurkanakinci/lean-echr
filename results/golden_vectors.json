@@ -1,0 +1,43 @@
+{
+  "source": "lake exe echr golden",
+  "totalDeadlineVectors": 20,
+  "totalAimMatrixChecks": 65,
+  "totalAssertions": 85,
+  "deadlines": [
+    {"id": "DL01", "label": "Orhan pre-cutoff 2022-01-31 served 2022-02-10 timely", "decisionDate": "2022-01-31", "serviceDate": "2022-02-10", "lodgingDate": "2022-08-05", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2022-08-10", "covidApplied": false, "effectiveDeadline": "2022-08-10", "timely": true, "leanStatus": "sat"},
+    {"id": "DL02", "label": "Orhan exact 6-month final day 2022-08-10 timely", "decisionDate": "2022-01-31", "serviceDate": "2022-02-10", "lodgingDate": "2022-08-10", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2022-08-10", "covidApplied": false, "effectiveDeadline": "2022-08-10", "timely": true, "leanStatus": "sat"},
+    {"id": "DL03", "label": "Orhan one day past 6-month deadline 2022-08-11 late", "decisionDate": "2022-01-31", "serviceDate": "2022-02-10", "lodgingDate": "2022-08-11", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2022-08-10", "covidApplied": false, "effectiveDeadline": "2022-08-10", "timely": false, "leanStatus": "viol"},
+    {"id": "DL04", "label": "Protocol 15 cutoff day 2022-02-01 gets 4 months (late on Aug 5)", "decisionDate": "2022-02-01", "serviceDate": "2022-02-10", "lodgingDate": "2022-08-05", "valid": true, "regimeMonths": 4, "ordinaryDeadline": "2022-06-10", "covidApplied": false, "effectiveDeadline": "2022-06-10", "timely": false, "leanStatus": "viol"},
+    {"id": "DL05", "label": "Protocol 15 exact 4-month deadline 2022-06-10 timely", "decisionDate": "2022-02-01", "serviceDate": "2022-02-10", "lodgingDate": "2022-06-10", "valid": true, "regimeMonths": 4, "ordinaryDeadline": "2022-06-10", "covidApplied": false, "effectiveDeadline": "2022-06-10", "timely": true, "leanStatus": "sat"},
+    {"id": "DL06", "label": "Protocol 15 one day past 4 months 2022-06-11 late", "decisionDate": "2022-02-01", "serviceDate": "2022-02-10", "lodgingDate": "2022-06-11", "valid": true, "regimeMonths": 4, "ordinaryDeadline": "2022-06-10", "covidApplied": false, "effectiveDeadline": "2022-06-10", "timely": false, "leanStatus": "viol"},
+    {"id": "DL07", "label": "Sabri Gunes month-end clamp non-leap 2021-08-31 -> 2022-02-28", "decisionDate": "2021-08-31", "serviceDate": "2021-08-31", "lodgingDate": "2022-02-28", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2022-02-28", "covidApplied": false, "effectiveDeadline": "2022-02-28", "timely": true, "leanStatus": "sat"},
+    {"id": "DL08", "label": "Sabri Gunes month-end clamp non-leap one day late 2022-03-01", "decisionDate": "2021-08-31", "serviceDate": "2021-08-31", "lodgingDate": "2022-03-01", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2022-02-28", "covidApplied": false, "effectiveDeadline": "2022-02-28", "timely": false, "leanStatus": "viol"},
+    {"id": "DL09", "label": "Leap year month-end clamp 2023-10-31 + 4m -> 2024-02-29", "decisionDate": "2023-10-31", "serviceDate": "2023-10-31", "lodgingDate": "2024-02-29", "valid": true, "regimeMonths": 4, "ordinaryDeadline": "2024-02-29", "covidApplied": false, "effectiveDeadline": "2024-02-29", "timely": true, "leanStatus": "sat"},
+    {"id": "DL10", "label": "Leap year month-end clamp one day late 2024-03-01", "decisionDate": "2023-10-31", "serviceDate": "2023-10-31", "lodgingDate": "2024-03-01", "valid": true, "regimeMonths": 4, "ordinaryDeadline": "2024-02-29", "covidApplied": false, "effectiveDeadline": "2024-02-29", "timely": false, "leanStatus": "viol"},
+    {"id": "DL11", "label": "Kryuk start inside COVID window 2020-04-23 gets +3m (2021-01-23)", "decisionDate": "2020-04-23", "serviceDate": "2020-04-23", "lodgingDate": "2020-10-31", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2020-10-23", "covidApplied": true, "effectiveDeadline": "2021-01-23", "timely": true, "leanStatus": "sat"},
+    {"id": "DL12", "label": "Kryuk exact extended final day 2021-01-23 timely", "decisionDate": "2020-04-23", "serviceDate": "2020-04-23", "lodgingDate": "2021-01-23", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2020-10-23", "covidApplied": true, "effectiveDeadline": "2021-01-23", "timely": true, "leanStatus": "sat"},
+    {"id": "DL13", "label": "Kryuk one day past extended deadline 2021-01-24 late", "decisionDate": "2020-04-23", "serviceDate": "2020-04-23", "lodgingDate": "2021-01-24", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2020-10-23", "covidApplied": true, "effectiveDeadline": "2021-01-23", "timely": false, "leanStatus": "viol"},
+    {"id": "DL14", "label": "Saakashvili expiry inside COVID window 2019-10-20 -> 2020-04-20 +3m", "decisionDate": "2019-10-20", "serviceDate": "2019-10-20", "lodgingDate": "2020-07-15", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2020-04-20", "covidApplied": true, "effectiveDeadline": "2020-07-20", "timely": true, "leanStatus": "sat"},
+    {"id": "DL15", "label": "COVID lower boundary start 2020-03-16 gets +3m", "decisionDate": "2020-03-16", "serviceDate": "2020-03-16", "lodgingDate": "2020-12-16", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2020-09-16", "covidApplied": true, "effectiveDeadline": "2020-12-16", "timely": true, "leanStatus": "sat"},
+    {"id": "DL16", "label": "COVID upper boundary start 2020-06-15 gets +3m", "decisionDate": "2020-06-15", "serviceDate": "2020-06-15", "lodgingDate": "2021-03-15", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2020-12-15", "covidApplied": true, "effectiveDeadline": "2021-03-15", "timely": true, "leanStatus": "sat"},
+    {"id": "DL17", "label": "COVID one day after upper boundary 2020-06-16 no extension", "decisionDate": "2020-06-16", "serviceDate": "2020-06-16", "lodgingDate": "2020-12-17", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2020-12-16", "covidApplied": false, "effectiveDeadline": "2020-12-16", "timely": false, "leanStatus": "viol"},
+    {"id": "DL18", "label": "Hajili outside COVID window 2019-12-30 -> 2020-06-30 late on Jul 17", "decisionDate": "2019-12-30", "serviceDate": "2019-12-30", "lodgingDate": "2020-07-17", "valid": true, "regimeMonths": 6, "ordinaryDeadline": "2020-06-30", "covidApplied": false, "effectiveDeadline": "2020-06-30", "timely": false, "leanStatus": "viol"},
+    {"id": "DL19", "label": "Invalid non-leap date 2023-02-29 rejected", "decisionDate": "2023-02-29", "serviceDate": "2023-03-01", "lodgingDate": "2023-04-01", "valid": false},
+    {"id": "DL20", "label": "Inverted chronology service before decision rejected", "decisionDate": "2022-05-10", "serviceDate": "2022-05-01", "lodgingDate": "2022-07-01", "valid": false}
+  ],
+  "closedAims": [
+    {"id": "nationalSecurity", "art8": true, "art9": false, "art10": true, "art11": true, "p4Art2Sec3": true},
+    {"id": "territorialIntegrity", "art8": false, "art9": false, "art10": true, "art11": false, "p4Art2Sec3": false},
+    {"id": "publicSafety", "art8": true, "art9": true, "art10": true, "art11": true, "p4Art2Sec3": true},
+    {"id": "economicWellBeing", "art8": true, "art9": false, "art10": false, "art11": false, "p4Art2Sec3": false},
+    {"id": "preventionOfDisorderOrCrime", "art8": true, "art9": false, "art10": true, "art11": true, "p4Art2Sec3": false},
+    {"id": "preventionOfCrime", "art8": true, "art9": false, "art10": true, "art11": true, "p4Art2Sec3": true},
+    {"id": "protectionOfPublicOrder", "art8": false, "art9": true, "art10": false, "art11": false, "p4Art2Sec3": false},
+    {"id": "maintenanceOfOrdrePublic", "art8": false, "art9": false, "art10": false, "art11": false, "p4Art2Sec3": true},
+    {"id": "healthOrMorals", "art8": true, "art9": true, "art10": true, "art11": true, "p4Art2Sec3": true},
+    {"id": "rightsAndFreedomsOfOthers", "art8": true, "art9": true, "art10": false, "art11": true, "p4Art2Sec3": true},
+    {"id": "reputationOrRightsOfOthers", "art8": false, "art9": false, "art10": true, "art11": false, "p4Art2Sec3": false},
+    {"id": "confidentialInfo", "art8": false, "art9": false, "art10": true, "art11": false, "p4Art2Sec3": false},
+    {"id": "judicialAuthority", "art8": false, "art9": false, "art10": true, "art11": false, "p4Art2Sec3": false}
+  ]
+}

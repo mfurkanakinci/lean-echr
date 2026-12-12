@@ -22,6 +22,9 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Kernel-rejected negative controls | `24 / 24` (`NC01`–`NC24`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional treaty & Rules of Court checks | `45 / 45` (`ECHR-A01`–`ECHR-A45`) | `python3 tools/verify_treaty_anchors.py --check` |
 | Formal Blueprint matrix nodes | `10 / 10` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
+| Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
+| Lean–TypeScript golden parity (Level 2) | `85 / 85` assertions (20 deadlines + 65 aims) | `node tools/verify_golden.mjs` |
+| HUDOC external ECtHR benchmark cases | `24 / 24` verified across all 9 modules (`M1`–`M9`) | `node tools/verify_external_cases.mjs` |
 | Cataloged Convention & Protocol articles | `57` (`21` textual cross-refs, `2` doctrinal links) | `cd lean && lake exe echr` |
 
 ## Architecture
