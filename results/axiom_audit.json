@@ -1,0 +1,121 @@
+{
+  "auditedDate": "2026-12-12",
+  "leanToolchain": "leanprover/lean4:v4.36.0",
+  "totalModules": 13,
+  "totalPublicTheorems": 723,
+  "universalTheorems": 534,
+  "concreteCaseTheorems": 189,
+  "zeroAxiomTheorems": 49,
+  "layerCounts": {
+    "core_kernel": 71,
+    "corpus_and_structure": 6,
+    "reasoning": 646
+  },
+  "axiomHistogram": {
+    "Classical.choice": 157,
+    "Quot.sound": 188,
+    "propext": 674
+  },
+  "allowedAxioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "forbiddenTokenHits": [],
+  "disallowedAxioms": [],
+  "missingAxiomOutputs": [],
+  "allClean": true,
+  "modules": [
+    {
+      "module": "Echr.Core.Corpus",
+      "layer": "corpus_and_structure",
+      "theoremCount": 6,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Core.Date",
+      "layer": "core_kernel",
+      "theoremCount": 18,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Core.Defeasible",
+      "layer": "core_kernel",
+      "theoremCount": 20,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Core.Verdict",
+      "layer": "core_kernel",
+      "theoremCount": 33,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.AdmissibilityDefeasible",
+      "layer": "reasoning",
+      "theoremCount": 78,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.Article5Defeasible",
+      "layer": "reasoning",
+      "theoremCount": 59,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
+      "layer": "reasoning",
+      "theoremCount": 78,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.Articles2to4Defeasible",
+      "layer": "reasoning",
+      "theoremCount": 61,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.Articles6and7Defeasible",
+      "layer": "reasoning",
+      "theoremCount": 61,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.Articles8to11Defeasible",
+      "layer": "reasoning",
+      "theoremCount": 75,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.DerogationAbuseDefeasible",
+      "layer": "reasoning",
+      "theoremCount": 72,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
+      "layer": "reasoning",
+      "theoremCount": 90,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Reasoning.RemediesExecutionDefeasible",
+      "layer": "reasoning",
+      "theoremCount": 72,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    }
+  ]
+}

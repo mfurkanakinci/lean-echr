@@ -1,0 +1,96 @@
+name: Lean 4 ECHR CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build Lean 4, audit axioms, negative controls & treaty checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache elan toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Install elan and pinned Lean 4 toolchain
+        run: |
+          TOOLCHAIN="$(tr -d '[:space:]' < lean/lean-toolchain)"
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          else
+            "$HOME/.elan/bin/elan" toolchain install "$TOOLCHAIN"
+            "$HOME/.elan/bin/elan" default "$TOOLCHAIN"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Build Lean 4 modules (0 errors, 0 warnings, 0 sorry)
+        working-directory: lean
+        run: |
+          lake build
+          lake exe echr
+
+      - name: Verify full #print axioms audit (all 723 public theorems)
+        run: |
+          python3 tools/audit_axioms.py --check
+
+      - name: Run Lean 4 kernel negative controls (24/24 must reject false legal claims)
+        run: |
+          python3 tools/run_negative_controls.py --check
+
+      - name: Verify bidirectional ECHR treaty & Rules of Court checks (45/45)
+        run: |
+          python3 tools/verify_treaty_anchors.py --check
+
+      - name: Verify formal Blueprint & theorem coverage matrix (zero-drift)
+        run: |
+          python3 tools/build_blueprint.py --check
+
+      - name: Verify public repository hygiene (path & proof checks)
+        run: |
+          python3 -c "
+          import pathlib, re, subprocess, sys
+          files = subprocess.check_output(['git', 'ls-files'], text=True).splitlines()
+          bad = []
+          for f in files:
+              p = pathlib.Path(f)
+              if not p.is_file() or p.suffix in {'.png', '.jpg', '.jpeg', '.ico', '.pdf'}:
+                  continue
+              txt = p.read_text(encoding='utf-8', errors='ignore')
+              if f.startswith('lean/Echr/') and f.endswith('.lean'):
+                  code = re.sub(r'/-.*?-/', '', txt, flags=re.S)
+                  code = '\n'.join(re.sub(r'--.*$', '', ln) for ln in code.splitlines())
+                  code = re.sub(r'\"(?:\\\\.|[^\"\\\\])*\"', '\"\"', code)
+                  if re.search(r'\b(sorry|native_decide|admit)\b', code):
+                      bad.append(f'Forbidden proof token in {f}')
+              if not f.startswith('.github/workflows/') and re.search(r'(?:/home/[a-z0-9_-]+/|/mnt/[a-z0-9_-]+/|/Users/[A-Za-z0-9_-]+/)', txt):
+                  bad.append(f'Local filesystem path in {f}')
+          if bad:
+              print('\n'.join(bad), file=sys.stderr)
+              sys.exit(1)
+          print(f'OK: Public hygiene check passed ({len(files)} tracked files).')
+          "

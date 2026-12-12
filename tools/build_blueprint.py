@@ -1,0 +1,575 @@
+#!/usr/bin/env python3
+"""ECHR Formal Blueprint & Article-to-Theorem Coverage Matrix verifier.
+
+Maps every formalized ECHR layer (Core Kernel & Corpus + 9 Level-3 Defeasible
+Reasoning Modules M1–M9) to Convention/Protocol articles, Rules of Court, key
+Lean 4 theorems, kernel-rejected negative controls (`NC01`–`NC24`), verified
+treaty-text checks (`ECHR-A01`–`ECHR-A45`), and Grand Chamber landmark cases.
+
+Zero-drift invariants verified automatically:
+  1. Every Lean module referenced in the Blueprint exists in `out/axiom_audit.json`
+     with zero `sorry`, zero `native_decide`, and clean standard axioms only.
+  2. 100% of theorem-bearing `Echr.*` modules in `out/axiom_audit.json` are covered.
+  3. Every `keyTheorem` listed in the Blueprint exists as an actual public `theorem`
+     in the comment-stripped Lean 4 source file.
+  4. 100% of negative controls (`NC01`–`NC24`) in `out/negative_controls.json` are
+     mapped and verified as kernel-rejected.
+  5. 100% of treaty-text checks (`ECHR-A01`–`ECHR-A45`) in `out/treaty_anchors.json`
+     are mapped and verified.
+  6. `--check` mode compares generated Blueprint against committed `out/blueprint.json`
+     (ignoring `generatedDate`) and exits non-zero on any drift.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if (SCRIPT_DIR / "lean").exists():
+    REPO_ROOT = SCRIPT_DIR
+    OUT_DIR = REPO_ROOT / "out"
+else:
+    REPO_ROOT = SCRIPT_DIR.parent
+    OUT_DIR = REPO_ROOT / "results"
+LEAN_DIR = REPO_ROOT / "lean"
+
+
+def strip_lean_comments(src: str) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(src)
+    block = 0
+    in_str = False
+    while i < n:
+        if block > 0:
+            if src[i : i + 2] == "/-":
+                block += 1
+                i += 2
+            elif src[i : i + 2] == "-/":
+                block -= 1
+                i += 2
+            else:
+                if src[i] == "\n":
+                    out.append("\n")
+                i += 1
+            continue
+        if in_str:
+            out.append(src[i])
+            if src[i] == "\\" and i + 1 < n:
+                out.append(src[i + 1])
+                i += 2
+            elif src[i] == '"':
+                in_str = False
+                i += 1
+            else:
+                i += 1
+            continue
+        if src[i : i + 2] == "/-":
+            block = 1
+            i += 2
+            continue
+        if src[i : i + 2] == "--":
+            while i < n and src[i] != "\n":
+                i += 1
+            continue
+        if src[i] == '"':
+            in_str = True
+        out.append(src[i])
+        i += 1
+    return "".join(out)
+
+
+def extract_public_theorems(module_name: str) -> set[str]:
+    rel_path = Path(*module_name.split(".")).with_suffix(".lean")
+    lean_path = LEAN_DIR / rel_path
+    if not lean_path.exists():
+        return set()
+    code = strip_lean_comments(lean_path.read_text(encoding="utf-8"))
+    found: set[str] = set()
+    pat = re.compile(
+        r"^\s*(?:@\[[^\]]*\]\s*)*(?:(private|protected)\s+)?theorem\s+([\w.']+)\b",
+        re.M,
+    )
+    for m in pat.finditer(code):
+        if m.group(1) == "private":
+            continue
+        found.add(m.group(2))
+    return found
+
+
+BLUEPRINT_NODES: list[dict[str, Any]] = [
+    {
+        "id": "bp-core",
+        "code": "Core",
+        "level": "L1-L2",
+        "category": "core_kernel",
+        "titleEn": "Core Kernel: Dates, Four-Valued Verdicts, Dung Semantics & Treaty Corpus",
+        "titleTr": "Cekirdek Katman: Takvim, Dort Degerli Karar, Dung Semantigi ve Korpus",
+        "summaryEn": "Zero-Mathlib foundation providing checked Gregorian deadline arithmetic, proof-carrying 4-valued Verdict & associative TracedVerdict calculi, polynomial memoized Dung grounded semantics with a universal fixpoint proof, strongly-typed three-stage interference evaluation, and the 57-article ECHR/Protocol corpus.",
+        "summaryTr": "Mathlib bagimliligi olmadan dogrulanmis Gregoryen sure hesabi, ispat tasiyan dort degerli karar ve izli birlesim kalkulusu, genel sabit nokta ispatli polinom Dung semantigi, guclu tipli uc asamali mudahale degerlendiricisi ve 57 maddelik AIHS/Protokol korpusu.",
+        "provisions": [
+            "ECHR Arts. 1–59 (selected catalog)",
+            "Protocols Nos. 1, 4, 6, 7, 12, 13, 16",
+            "P15 Art. 8 § 3 cutoff (2022-02-01)",
+        ],
+        "landmarkCases": [
+            "Sabri Gunes v. Turkey [GC]",
+            "Merabishvili v. Georgia [GC]",
+            "Nolan and K. v. Russia",
+        ],
+        "leanModules": [
+            "Echr.Core.Date",
+            "Echr.Core.Verdict",
+            "Echr.Core.Defeasible",
+            "Echr.Core.Corpus",
+        ],
+        "keyTheorems": [
+            ("Echr.Core.Date", "addMonths_preserves_valid"),
+            ("Echr.Core.Date", "b5_invalid_dates_rejected_by_checked_arithmetic"),
+            ("Echr.Core.Verdict", "traced_or_status_assoc"),
+            ("Echr.Core.Verdict", "b3_traced_or_preserves_reasons_on_viol_undet_conf_counterexample"),
+            ("Echr.Core.Verdict", "b9_checked_constructors_reject_blank_strings"),
+            ("Echr.Core.Defeasible", "stepGrounded_computeGrounded_fixpoint"),
+            ("Echr.Core.Defeasible", "b4_fifty_node_chain_and_twenty_node_cycle_grounded"),
+            ("Echr.Core.Defeasible", "b7_unregistered_attacker_ignored"),
+            ("Echr.Core.Defeasible", "typedThreeStage_merabishvili_legitimate_predominant_sat"),
+            ("Echr.Core.Corpus", "corpus_all_crossrefs_resolve"),
+            ("Echr.Core.Corpus", "b6_explicit_textual_vs_doctrinal_crossrefs"),
+            ("Echr.Core.Corpus", "b8_derogation_separated_from_exceptions_and_paragraphs"),
+        ],
+        "negativeControls": [],
+        "treatyAnchors": ["ECHR-A44", "ECHR-A45"],
+        "dependsOn": [],
+    },
+    {
+        "id": "bp-m1",
+        "code": "M1",
+        "level": "L3",
+        "category": "jurisdiction_and_competence",
+        "titleEn": "Jurisdiction, State Attribution, Territorial & Temporal Competence",
+        "titleTr": "Yargi Yetkisi, Devlete Isnat, Yer ve Zaman Bakimindan Yetki",
+        "summaryEn": "16-reading defeasible formalization of Art. 1 territorial and extraterritorial jurisdiction (ECA, SAA, diplomatic, procedural link), active hostilities, Art. 32 referral channels, Art. 56 overseas extension (including ancillary protocols), Art. 57 reservations, Art. 58 denunciation, Silih/Janowiec temporal scope, and Bosphorus presumption.",
+        "summaryTr": "16 okumali AIHS m. 1 ulkesel ve ulke disi yargi yetkisi, aktif catisma siniri, m. 32 basvuru kanallari, m. 56 denizasiri genisletme, m. 57 cekinceleri, m. 58 fesih, Silih/Janowiec zaman siniri ve Bosphorus karinesi.",
+        "provisions": ["Art. 1", "Art. 32", "Art. 33", "Art. 34", "Art. 47", "Art. 56", "Art. 57", "Art. 58", "P16 Art. 1"],
+        "landmarkCases": [
+            "Assanidze v. Georgia [GC]",
+            "Loizidou v. Turkey",
+            "Ilascu v. Moldova and Russia [GC]",
+            "Al-Skeini v. UK [GC]",
+            "Georgia v. Russia (II) [GC]",
+            "Ukraine and the Netherlands v. Russia [GC]",
+            "Bosphorus v. Ireland [GC]",
+            "Quark Fishing Ltd v. UK",
+            "Guzelyurtlu v. Cyprus and Turkey [GC]",
+            "Ukraine v. Russia (re Crimea) [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.JurisdictionAttributionDefeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.JurisdictionAttributionDefeasible", "allJurisdictionReadings_length"),
+            ("Echr.Reasoning.JurisdictionAttributionDefeasible", "evalFullCompetence_monotone"),
+            ("Echr.Reasoning.JurisdictionAttributionDefeasible", "r3_1_art18_never_accepts_any_absolute_right"),
+            ("Echr.Reasoning.JurisdictionAttributionDefeasible", "r3_2_art56_checks_ancillary_protocol_territorial_extension"),
+            ("Echr.Reasoning.JurisdictionAttributionDefeasible", "r4_1_interState_art33_art18_rejects_absolute_rights_and_accepts_restrictable"),
+        ],
+        "negativeControls": ["NC01", "NC02"],
+        "treatyAnchors": ["ECHR-A01", "ECHR-A02", "ECHR-A03", "ECHR-A04", "ECHR-A05"],
+        "dependsOn": ["bp-core"],
+    },
+    {
+        "id": "bp-m2",
+        "code": "M2",
+        "level": "L3",
+        "category": "admissibility_and_procedure",
+        "titleEn": "Admissibility Criteria, 4/6-Month Time Limit, COVID Extensions & Rule 47",
+        "titleTr": "Kabul Edilebilirlik, 4/6 Ay Suresi, Salgin Uzatmalari ve Ictuzuk m. 47",
+        "summaryEn": "16-reading formalization of Art. 34 victim status and hindrance, Art. 35 § 1 exhaustion and 4-month/6-month time limit (distinguishing Orhan decision vs service dates, Saakashvili/Kryuk/Hajili COVID-19 extensions, Varnava continuing situations), Art. 35 §§ 2–3 bars, significant disadvantage safeguards, and Rule 47 reform.",
+        "summaryTr": "16 okumali m. 34 magdur statusu, m. 35 § 1 ic hukuk yollarinin tuketilmesi, Protokol 15 dort/alti ay suresi (Orhan karar/teblig ayrimi ve Kryuk/Hajili salgin uzatmalari), onemli zarar koruma kayitlari ve Ictuzuk m. 47 denetimi.",
+        "provisions": ["Art. 34", "Art. 35 §§ 1–4", "P14 Art. 20 § 2", "P15 Art. 8 § 3", "Rule 47"],
+        "landmarkCases": [
+            "Sabri Gunes v. Turkey [GC]",
+            "Orhan v. Turkey",
+            "Saakashvili v. Georgia",
+            "Kryuk v. Ukraine",
+            "Hajili v. Azerbaijan",
+            "Varnava and Others v. Turkey [GC]",
+            "Vuckovic and Others v. Serbia [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.AdmissibilityDefeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.AdmissibilityDefeasible", "admissibility_reading_count_is_16"),
+            ("Echr.Reasoning.AdmissibilityDefeasible", "regimeMonths_pre_p15_is_six"),
+            ("Echr.Reasoning.AdmissibilityDefeasible", "art35_3b_grounded_bridge"),
+            ("Echr.Reasoning.AdmissibilityDefeasible", "rule47_pre_2014_no_notice_no_duplicate_violation_codes"),
+        ],
+        "negativeControls": ["NC03", "NC04", "NC05"],
+        "treatyAnchors": ["ECHR-A06", "ECHR-A07", "ECHR-A08", "ECHR-A09"],
+        "dependsOn": ["bp-core"],
+    },
+    {
+        "id": "bp-m3",
+        "code": "M3",
+        "level": "L3",
+        "category": "derogation_and_abuse",
+        "titleEn": "Emergency Derogation, Political Activity of Aliens, Abuse & Ulterior Purpose",
+        "titleTr": "Olaganustu Hal Askiya Alma, Yabancilar, Kotuye Kullanma ve Gizli Amac",
+        "summaryEn": "16-reading formalization of Art. 15 emergency derogation and absolute non-derogable core (Art. 15 § 2, P6, P7-4, P13), Art. 16 aliens' political activity (Perincek/Piermont), Art. 17 guillotine vs interpretive aid, and Art. 18 predominant ulterior purpose (Merabishvili, Navalnyy, Selahattin Demirtas No. 2).",
+        "summaryTr": "16 okumali m. 15 olaganustu hal askiya alma ve askiya alinamaz cekirdek, m. 16 yabancilarin siyasal faaliyeti, m. 17 hakkin kotuye kullanilmasi ve m. 18 baskin gizli amac (Merabishvili, Demirtas No. 2).",
+        "provisions": ["Art. 15 §§ 1–3", "Art. 16", "Art. 17", "Art. 18", "P6 Art. 3", "P7 Art. 4 § 3", "P13 Art. 2"],
+        "landmarkCases": [
+            "Lawless v. Ireland (No. 3)",
+            "A. and Others v. UK [GC]",
+            "Mehmet Hasan Altan v. Turkey",
+            "Perincek v. Switzerland [GC]",
+            "Piermont v. France",
+            "Merabishvili v. Georgia [GC]",
+            "Selahattin Demirtas v. Turkey (No. 2) [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.DerogationAbuseDefeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.DerogationAbuseDefeasible", "allDerogationAbuseReadings_count"),
+            ("Echr.Reasoning.DerogationAbuseDefeasible", "case_merabishvili_v_georgia_gc_predominant_ulterior_purpose"),
+            ("Echr.Reasoning.DerogationAbuseDefeasible", "case_selahattin_demirtas_no2_v_turkey_gc_art18"),
+            ("Echr.Reasoning.DerogationAbuseDefeasible", "case_art2_lawful_act_of_war_vs_unlawful_killing_and_execution"),
+        ],
+        "negativeControls": ["NC06", "NC07", "NC08"],
+        "treatyAnchors": ["ECHR-A10", "ECHR-A11", "ECHR-A12", "ECHR-A13", "ECHR-A14"],
+        "dependsOn": ["bp-core"],
+    },
+    {
+        "id": "bp-m4",
+        "code": "M4",
+        "level": "L3",
+        "category": "remedies_and_execution",
+        "titleEn": "Interim Measures, Strike-Out, Just Satisfaction, Grand Chamber, Execution & P16",
+        "titleTr": "Ihtiyati Tedbir, Kayittan Dusurme, Adil Tazmin, Buyuk Daire, Infaz ve P16",
+        "summaryEn": "16-reading formalization of Rule 39 interim measures (Mamatkulov), Art. 37 / Rule 43 § 5 restoration (Jeronovics), Art. 41 / Rule 60 just satisfaction (Nagmetov), Art. 30 / Rule 72 relinquishment (P15 transitional objection), Art. 43 3-month referral, Art. 46 / Rule 61 pilot judgments and infringement proceedings (Ilgar Mammadov), and Protocol 16 Rules 92–94.",
+        "summaryTr": "16 okumali Ictuzuk m. 39 ihtiyati tedbir, m. 37 yeniden listeye alma, m. 41/Ictuzuk m. 60 adil tazmin, m. 30/Ictuzuk m. 72 Buyuk Daire feragati, m. 43 uc aylik basvuru, m. 46/Ictuzuk m. 61 pilot karar ve ihlal sureci ile Protokol 16.",
+        "provisions": ["Art. 30", "Art. 37", "Art. 39", "Art. 41", "Art. 43", "Art. 46 §§ 1–5", "P15 Art. 8 § 2", "P16", "Rules 39, 43, 60, 61, 72, 92–94"],
+        "landmarkCases": [
+            "Mamatkulov and Askarov v. Turkey [GC]",
+            "Jeronovics v. Latvia [GC]",
+            "Nagmetov v. Russia [GC]",
+            "Broniowski v. Poland [GC]",
+            "Ilgar Mammadov v. Azerbaijan (Art. 46 § 4) [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.RemediesExecutionDefeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.RemediesExecutionDefeasible", "remedies_reading_space_has_16_points"),
+            ("Echr.Reasoning.RemediesExecutionDefeasible", "rule39_noncompliance_without_impossibility_breaches_art34_all_readings"),
+            ("Echr.Reasoning.RemediesExecutionDefeasible", "protocol16_admissible_request_pending_or_refused_by_panel"),
+            ("Echr.Reasoning.RemediesExecutionDefeasible", "protocol16_withdrawal_discontinues_proceedings"),
+        ],
+        "negativeControls": ["NC09", "NC10"],
+        "treatyAnchors": ["ECHR-A15", "ECHR-A16", "ECHR-A17", "ECHR-A18", "ECHR-A19", "ECHR-A20", "ECHR-A21"],
+        "dependsOn": ["bp-core"],
+    },
+    {
+        "id": "bp-m5",
+        "code": "M5",
+        "level": "L3",
+        "category": "absolute_core_rights",
+        "titleEn": "Right to Life, Prohibition of Torture, Slavery & Death Penalty Protocols",
+        "titleTr": "Yasam Hakki, Iskence Yasagi, Kolelik ve Olum Cezasi Protokolleri",
+        "summaryEn": "16-reading formalization of Art. 2 lethal force (closed § 2 list, McCann planning, Osman preventive duty, Makaratzis/Mustafa Tunc procedural investigation), Art. 3 absolute prohibition (Bouyid, Gafgen, Soering/Saadi non-refoulement), Art. 4 slavery/forced labour/trafficking (Rantsev, S.M. v. Croatia), and Protocols 6 & 13 (Ocalan, Al-Saadoon).",
+        "summaryTr": "16 okumali m. 2 oldurucu guc ve pozitif/usuli yukumlulukler, m. 3 mutlak iskence ve geri gonderme yasagi (Bouyid, Gafgen, Soering/Saadi), m. 4 kolelik/insan ticareti (Rantsev, S.M.) ve Protokol 6/13 olum cezasi rejimi.",
+        "provisions": ["Art. 2 §§ 1–2", "Art. 3", "Art. 4 §§ 1–3", "P6 Arts. 1–3", "P13 Arts. 1–2"],
+        "landmarkCases": [
+            "McCann and Others v. UK [GC]",
+            "Osman v. UK [GC]",
+            "Makaratzis v. Greece [GC]",
+            "Mustafa Tunc and Fecire Tunc v. Turkey [GC]",
+            "Ocalan v. Turkey [GC]",
+            "Al-Saadoon and Mufdhi v. UK",
+            "Gafgen v. Germany [GC]",
+            "Bouyid v. Belgium [GC]",
+            "Saadi v. Italy [GC]",
+            "S.M. v. Croatia [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.Articles2to4Defeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.Articles2to4Defeasible", "allReadings_count_is_16"),
+            ("Echr.Reasoning.Articles2to4Defeasible", "art2_protocol13_bars_death_penalty_all_circumstances"),
+            ("Echr.Reasoning.Articles2to4Defeasible", "absolute_strength_outranks_exceptions_and_derogations"),
+            ("Echr.Reasoning.Articles2to4Defeasible", "dung_art2_mccann_reinstatement_matches_evaluator"),
+        ],
+        "negativeControls": ["NC11", "NC12", "NC13"],
+        "treatyAnchors": ["ECHR-A22", "ECHR-A23", "ECHR-A24", "ECHR-A25", "ECHR-A26"],
+        "dependsOn": ["bp-core"],
+    },
+    {
+        "id": "bp-m6",
+        "code": "M6",
+        "level": "L3",
+        "category": "liberty_and_security",
+        "titleEn": "Right to Liberty and Security (Article 5 §§ 1–5)",
+        "titleTr": "Ozgurluk ve Guvenlik Hakki (Madde 5 §§ 1–5)",
+        "summaryEn": "16-reading formalization of Guzzardi/Austin liberty-deprivation threshold, Art. 5 § 1(a)–(f) exhaustive grounds (including S., V. and A. v. Denmark preventive detention & early release), Art. 5 § 2 prompt reasons, Art. 5 § 3 prompt judicial officer review (Brogan 4-day ceiling, Rigopoulos, Medvedyev), Art. 5 § 4 habeas corpus, Art. 5 § 5 compensation, and scoped Art. 15 derogation (Alparslan Altan).",
+        "summaryTr": "16 okumali Guzzardi/Austin ozgurlukten yoksun birakma esigi, m. 5 § 1(a)-(f) sinirli tutma sebepleri, m. 5 § 2 bilgilendirme, m. 5 § 3 hakim onune cikarilma ve makul sure, m. 5 § 4-5 denetim ve tazminat ile olaganustu hal sinirlari.",
+        "provisions": ["Art. 5 §§ 1–5", "Art. 15 (scoped)", "Art. 18 (temporal shift)"],
+        "landmarkCases": [
+            "Guzzardi v. Italy",
+            "Austin and Others v. UK [GC]",
+            "S., V. and A. v. Denmark [GC]",
+            "Brogan and Others v. UK",
+            "Medvedyev and Others v. France [GC]",
+            "Alparslan Altan v. Turkey",
+            "Merabishvili v. Georgia [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.Article5Defeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.Article5Defeasible", "allReadings_count_is_16"),
+            ("Echr.Reasoning.Article5Defeasible", "corpus_art5_limited_closed_and_derogable"),
+            ("Echr.Reasoning.Article5Defeasible", "art18_temporal_shift_to_ulterior_predominant_always_violates"),
+            ("Echr.Reasoning.Article5Defeasible", "evalArticle5_dual_derogation_no_duplicate_formal_notice"),
+        ],
+        "negativeControls": ["NC14", "NC15"],
+        "treatyAnchors": ["ECHR-A27", "ECHR-A28", "ECHR-A29"],
+        "dependsOn": ["bp-core"],
+    },
+    {
+        "id": "bp-m7",
+        "code": "M7",
+        "level": "L3",
+        "category": "fair_trial_and_legality",
+        "titleEn": "Right to a Fair Trial & No Punishment Without Law (Articles 6 & 7)",
+        "titleTr": "Adil Yargilanma Hakki ve Kanunsuz Ceza Olmaz (Madde 6 ve 7)",
+        "summaryEn": "16-reading formalization of Art. 6 § 1 civil/criminal limbs (Vilho Eskelinen, Engel criteria), Guðmundur Andri Astradsson 3-step tribunal-established-by-law test, Art. 6 § 2 presumption of innocence including post-acquittal Allen protection, Art. 6 § 3 Salduz/Ibrahim/Beuze counsel & Al-Khawaja/Schatschaschwili witness rights, and Art. 7 non-retroactivity, lex mitior (Scoppola No. 2, Maktouf, Del Rio Prada), and Kononov/Vasiliauskas.",
+        "summaryTr": "16 okumali m. 6 § 1 medeni/cezai kapsam (Eskelinen, Engel), Astradsson kanunla kurulmus mahkeme testi, m. 6 § 2 masumiyet karinesi (Allen), m. 6 § 3 Salduz/Ibrahim/Beuze ve tanik sorgulama ile m. 7 lehe kanun (Scoppola No. 2) ve geriye yurumezlik.",
+        "provisions": ["Art. 6 §§ 1–3", "Art. 7 §§ 1–2"],
+        "landmarkCases": [
+            "Engel and Others v. the Netherlands",
+            "Vilho Eskelinen v. Finland [GC]",
+            "Astradsson v. Iceland [GC]",
+            "Allen v. UK [GC]",
+            "Salduz v. Turkey [GC]",
+            "Ibrahim and Others v. UK [GC]",
+            "Beuze v. Belgium [GC]",
+            "Scoppola v. Italy (No. 2) [GC]",
+            "Del Rio Prada v. Spain [GC]",
+            "Kononov v. Latvia [GC]",
+            "Vasiliauskas v. Lithuania [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.Articles6and7Defeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.Articles6and7Defeasible", "allReadings_count_is_16"),
+            ("Echr.Reasoning.Articles6and7Defeasible", "art6_publicity_closed_list_exact"),
+            ("Echr.Reasoning.Articles6and7Defeasible", "landmark_del_rio_prada_v_spain_gc"),
+            ("Echr.Reasoning.Articles6and7Defeasible", "landmark_vasiliauskas_v_lithuania_gc"),
+        ],
+        "negativeControls": ["NC16", "NC17", "NC18"],
+        "treatyAnchors": ["ECHR-A30", "ECHR-A31", "ECHR-A32"],
+        "dependsOn": ["bp-core"],
+    },
+    {
+        "id": "bp-m8",
+        "code": "M8",
+        "level": "L3",
+        "category": "qualified_rights",
+        "titleEn": "Qualified Rights & Exhaustive Legitimate-Aim Lists (Articles 8–11)",
+        "titleTr": "Nitelikli Haklar ve Kapali Mesru Amac Listeleri (Madde 8–11)",
+        "summaryEn": "16-reading formalization of Arts. 8–11 with exact cross-article closed legitimate-aim asymmetries (Art. 9 § 2 excluding national security per Nolan and K.; Art. 8 § 2 unique economic well-being), Roman Zakharov vs Big Brother Watch surveillance regimes, Art. 9 absolute forum internum, Art. 10 press/source protection & Art. 17 gate, Von Hannover/Axel Springer horizontal balancing, and Art. 11 § 2 special-status review (Demir and Baykara).",
+        "summaryTr": "16 okumali m. 8–11 kapali mesru amac asimetrileri (Nolan and K.), hedefli ve toplu gozetim guvenceleri (Zakharov, Big Brother Watch), m. 9 mutlak ic inanc alani, m. 10 basin ve m. 17 suzgeci, yatay hak catismasi ve m. 11 § 2 ozel statu denetimi.",
+        "provisions": ["Art. 8 §§ 1–2", "Art. 9 §§ 1–2", "Art. 10 §§ 1–2", "Art. 11 §§ 1–2", "Art. 17", "Art. 18"],
+        "landmarkCases": [
+            "Roman Zakharov v. Russia [GC]",
+            "Big Brother Watch v. UK [GC]",
+            "Nolan and K. v. Russia",
+            "S.A.S. v. France [GC]",
+            "Goodwin v. UK [GC]",
+            "Von Hannover v. Germany (No. 2) [GC]",
+            "Perincek v. Switzerland [GC]",
+            "Demir and Baykara v. Turkey [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.Articles8to11Defeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.Articles8to11Defeasible", "readings_count_is_16"),
+            ("Echr.Reasoning.Articles8to11Defeasible", "cross_article_national_security_asymmetry"),
+            ("Echr.Reasoning.Articles8to11Defeasible", "cross_article_economic_well_being_asymmetry"),
+            ("Echr.Reasoning.Articles8to11Defeasible", "art9_forum_internum_vs_externum_asymmetry"),
+            ("Echr.Reasoning.Articles8to11Defeasible", "horizontal_conflict_conf_dominates_conjunction"),
+        ],
+        "negativeControls": ["NC19", "NC20", "NC21"],
+        "treatyAnchors": ["ECHR-A33", "ECHR-A34", "ECHR-A35", "ECHR-A36"],
+        "dependsOn": ["bp-core"],
+    },
+    {
+        "id": "bp-m9",
+        "code": "M9",
+        "level": "L3",
+        "category": "remedy_equality_and_protocols",
+        "titleEn": "Marriage, Effective Remedy, Non-Discrimination & Protocols 1, 4, 7, 12",
+        "titleTr": "Evlenme, Etkili Basvuru, Ayrimcilik Yasagi ve Protokoller 1, 4, 7, 12",
+        "summaryEn": "16-reading formalization of Art. 12 marriage essence, Art. 13 arguable claim & automatic suspensive remedy (De Souza Ribeiro, M.S.S.), Art. 14 vs P12 Art. 1 (Sejdic and Finci), P1 Arts. 1–3 (Sporrong, James, Hirst No. 2), P4 Arts. 1–4 (Garib § 3 vs § 4, N.D. and N.T.), and P7 Arts. 1–5 (post-expulsion § 2 safeguards, Zolotukhin / A and B v. Norway non-derogable ne bis in idem).",
+        "summaryTr": "16 okumali m. 12 evlenme hakki, m. 13 etkili basvuru ve durdurucu etki, m. 14 ve P12 ayrimcilik yasagi, P1 mulkiyet/egitim/secim, P4 serbest dolasim ve toplu sinir disi yasagi ile P7 usuli guvenceler ve ne bis in idem.",
+        "provisions": ["Art. 12", "Art. 13", "Art. 14", "P1 Arts. 1–3", "P4 Arts. 1–4", "P7 Arts. 1–5", "P12 Art. 1"],
+        "landmarkCases": [
+            "M.S.S. v. Belgium and Greece [GC]",
+            "De Souza Ribeiro v. France [GC]",
+            "Sejdic and Finci v. Bosnia and Herzegovina [GC]",
+            "Sporrong and Lonnroth v. Sweden",
+            "Hirst v. UK (No. 2) [GC]",
+            "Garib v. the Netherlands [GC]",
+            "N.D. and N.T. v. Spain [GC]",
+            "Sergey Zolotukhin v. Russia [GC]",
+            "A and B v. Norway [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.Articles13_14_ProtocolsDefeasible"],
+        "keyTheorems": [
+            ("Echr.Reasoning.Articles13_14_ProtocolsDefeasible", "allReadings_count_is_16"),
+            ("Echr.Reasoning.Articles13_14_ProtocolsDefeasible", "protocol_binding_not_ratified_is_sat"),
+            ("Echr.Reasoning.Articles13_14_ProtocolsDefeasible", "p7_art4_non_derogable_under_art15"),
+            ("Echr.Reasoning.Articles13_14_ProtocolsDefeasible", "sergey_zolotukhin_v_russia_gc"),
+            ("Echr.Reasoning.Articles13_14_ProtocolsDefeasible", "a_and_b_v_norway_gc_reading_divergence"),
+        ],
+        "negativeControls": ["NC22", "NC23", "NC24"],
+        "treatyAnchors": ["ECHR-A37", "ECHR-A38", "ECHR-A39", "ECHR-A40", "ECHR-A41", "ECHR-A42", "ECHR-A43"],
+        "dependsOn": ["bp-core"],
+    },
+]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Verify against committed out/blueprint.json.")
+    args = parser.parse_args()
+
+    axiom_path = OUT_DIR / "axiom_audit.json"
+    nc_path = OUT_DIR / "negative_controls.json"
+    anchor_path = OUT_DIR / "treaty_anchors.json"
+    for p in (axiom_path, nc_path, anchor_path):
+        if not p.exists():
+            print(f"ERROR: Required input {p} is missing. Run audit scripts first.", file=sys.stderr)
+            return 1
+
+    axiom_data = json.loads(axiom_path.read_text(encoding="utf-8"))
+    nc_data = json.loads(nc_path.read_text(encoding="utf-8"))
+    anchor_data = json.loads(anchor_path.read_text(encoding="utf-8"))
+
+    mod_map = {m["module"]: m for m in axiom_data["modules"]}
+    nc_map = {c["id"]: c for c in nc_data["controls"]}
+    anchor_map = {a["id"]: a for a in anchor_data["checks"]}
+
+    errors: list[str] = []
+    covered_modules: set[str] = set()
+    covered_ncs: set[str] = set()
+    covered_anchors: set[str] = set()
+    theorem_cache: dict[str, set[str]] = {}
+
+    enriched_nodes: list[dict[str, Any]] = []
+    for node in BLUEPRINT_NODES:
+        thm_total = 0
+        all_clean = True
+        for mod in node["leanModules"]:
+            covered_modules.add(mod)
+            if mod not in mod_map:
+                errors.append(f"{node['id']}: module {mod} missing from axiom_audit.json")
+                all_clean = False
+                continue
+            info = mod_map[mod]
+            thm_total += info["theoremCount"]
+            if not (info["zeroSorry"] and info["cleanAxioms"]):
+                errors.append(f"{node['id']}: module {mod} failed axiom/sorry cleanliness")
+                all_clean = False
+
+        key_thms_out = []
+        for mod, thm in node["keyTheorems"]:
+            if mod not in theorem_cache:
+                theorem_cache[mod] = extract_public_theorems(mod)
+            exists = thm in theorem_cache[mod]
+            if not exists:
+                errors.append(f"{node['id']}: keyTheorem {mod}.{thm} not found as public theorem")
+            key_thms_out.append({"module": mod, "theorem": thm, "verified": exists})
+
+        for nc_id in node["negativeControls"]:
+            covered_ncs.add(nc_id)
+            if nc_id not in nc_map or not nc_map[nc_id]["kernelRejected"]:
+                errors.append(f"{node['id']}: negative control {nc_id} missing or not kernel-rejected")
+
+        for a_id in node["treatyAnchors"]:
+            covered_anchors.add(a_id)
+            if a_id not in anchor_map or not anchor_map[a_id]["verified"]:
+                errors.append(f"{node['id']}: treaty anchor {a_id} missing or unverified")
+
+        enriched_nodes.append(
+            {
+                **{k: v for k, v in node.items() if k != "keyTheorems"},
+                "theoremCount": thm_total,
+                "axiomClean": all_clean,
+                "keyTheorems": key_thms_out,
+            }
+        )
+
+    # 100% module, NC, and anchor coverage checks
+    for mod in mod_map:
+        if mod not in covered_modules:
+            errors.append(f"Uncovered Lean module in axiom_audit.json: {mod}")
+    for nc_id in nc_map:
+        if nc_id not in covered_ncs:
+            errors.append(f"Uncovered negative control in negative_controls.json: {nc_id}")
+    for a_id in anchor_map:
+        if a_id not in covered_anchors:
+            errors.append(f"Uncovered treaty text check in treaty_anchors.json: {a_id}")
+
+    payload: dict[str, Any] = {
+        "generatedDate": date.today().isoformat(),
+        "leanToolchain": axiom_data["leanToolchain"],
+        "summary": {
+            "totalNodes": len(enriched_nodes),
+            "totalModules": len(covered_modules),
+            "reasoningModules": sum(1 for n in enriched_nodes if n["level"] == "L3"),
+            "totalPublicTheorems": axiom_data["totalPublicTheorems"],
+            "universalTheorems": axiom_data["universalTheorems"],
+            "concreteCaseTheorems": axiom_data["concreteCaseTheorems"],
+            "zeroAxiomTheorems": axiom_data["zeroAxiomTheorems"],
+            "totalNegativeControls": len(covered_ncs),
+            "totalTreatyAnchors": len(covered_anchors),
+            "allClean": (not errors) and axiom_data["allClean"] and nc_data["allRejectedCleanly"] and anchor_data["allVerified"],
+        },
+        "nodes": enriched_nodes,
+    }
+
+    out_file = OUT_DIR / "blueprint.json"
+    if errors:
+        print("ERROR: Blueprint verification failed:", file=sys.stderr)
+        for e in errors:
+            print("  -", e, file=sys.stderr)
+        return 1
+
+    if args.check:
+        if not out_file.exists():
+            print(f"ERROR: {out_file} missing in --check mode.", file=sys.stderr)
+            return 1
+        committed = json.loads(out_file.read_text(encoding="utf-8"))
+        c1 = {k: v for k, v in committed.items() if k != "generatedDate"}
+        c2 = {k: v for k, v in payload.items() if k != "generatedDate"}
+        if c1 != c2:
+            print("ERROR: blueprint.json drifted from current Lean/audit artifacts.", file=sys.stderr)
+            return 1
+        print(
+            f"OK: Blueprint verified ({payload['summary']['totalNodes']} nodes, "
+            f"{payload['summary']['totalModules']} modules, "
+            f"{payload['summary']['totalPublicTheorems']} theorems, "
+            f"{payload['summary']['totalNegativeControls']} NCs, "
+            f"{payload['summary']['totalTreatyAnchors']} treaty checks, 0 drift)."
+        )
+        return 0
+
+    out_file.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(
+        f"Blueprint built: {payload['summary']['totalNodes']} nodes, "
+        f"{payload['summary']['totalModules']} modules, "
+        f"{payload['summary']['totalPublicTheorems']} public theorems, "
+        f"{payload['summary']['totalNegativeControls']} negative controls, "
+        f"{payload['summary']['totalTreatyAnchors']} treaty checks."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

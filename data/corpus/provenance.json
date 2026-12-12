@@ -1,0 +1,35 @@
+{
+  "generatedDate": "2026-12-12",
+  "sources": [
+    {
+      "id": "convention_eng",
+      "title": "European Convention on Human Rights (as amended by Protocols Nos. 11, 14 and 15; supplemented by Protocols Nos. 1, 4, 6, 7, 12, 13 and 16)",
+      "authority": "Council of Europe / European Court of Human Rights",
+      "language": "en",
+      "authentic": true,
+      "url": "https://www.echr.coe.int/documents/d/echr/convention_eng",
+      "pdfSha256": "f4608f7ed2d505debc85866f02290cf1e1c386eb1a605833bd6a3ee4ffb3febe",
+      "textFile": "convention_eng.txt"
+    },
+    {
+      "id": "convention_tur",
+      "title": "Avrupa Insan Haklari Sozlesmesi (11, 14 ve 15 No.lu Protokollerle degistirilmis; 1, 4, 6, 7, 12, 13 ve 16 No.lu Protokollerle tamamlanmis)",
+      "authority": "Council of Europe / European Court of Human Rights",
+      "language": "tr",
+      "authentic": false,
+      "url": "https://www.echr.coe.int/documents/d/echr/convention_tur",
+      "pdfSha256": "711ce5e1cd102ffcfbcffb1f1e931ede879bcbf7f058ad2ff141491a5bc61035",
+      "textFile": "convention_tur.txt"
+    },
+    {
+      "id": "rules_court_eng",
+      "title": "Rules of Court (edition entering into force on 15 September 2025)",
+      "authority": "Registry of the European Court of Human Rights",
+      "language": "en",
+      "authentic": true,
+      "url": "https://www.echr.coe.int/documents/d/echr/rules_court_eng",
+      "pdfSha256": "af18006ea1bb9d3e3705e2f481a9433570636a72ed1201aa00a58c735381d2f1",
+      "textFile": "rules_court_eng.txt"
+    }
+  ]
+}

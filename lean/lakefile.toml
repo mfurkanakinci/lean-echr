@@ -1,0 +1,10 @@
+name = "echr"
+version = "0.1.0"
+defaultTargets = ["Echr", "echr"]
+
+[[lean_lib]]
+name = "Echr"
+
+[[lean_exe]]
+name = "echr"
+root = "Main"

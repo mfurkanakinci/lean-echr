@@ -1,0 +1,224 @@
+{
+  "verifiedDate": "2026-12-12",
+  "totalControls": 24,
+  "rejectedByKernel": 24,
+  "allRejectedCleanly": true,
+  "controls": [
+    {
+      "id": "NC01",
+      "file": "lean/NegativeControls/NC01_Art1TerritorialNoExtraterritorialControl.lean",
+      "provision": "ECHR Art. 1 — Extraterritorial Jurisdiction",
+      "falseClaim": "Falsely claims that a State exercising effective control over an area abroad lies outside Art. 1 jurisdiction under the canonical Al-Skeini reading.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC01_Art1TerritorialNoExtraterritorialControl.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC02",
+      "file": "lean/NegativeControls/NC02_Art1ActiveHostilitiesCoercedSat.lean",
+      "provision": "ECHR Art. 1 — Active Hostilities & Open Texture",
+      "falseClaim": "Falsely claims that non-custodial extraterritorial military operations during active hostilities in a context of chaos (with undetermined effective control) are coerced to `.sat` Art. 1 jurisdiction under either the canonical Strasbourg (`Georgia v. Russia (II)`) reading or the broadest control-based reading.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC02_Art1ActiveHostilitiesCoercedSat.lean:17:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC03",
+      "file": "lean/NegativeControls/NC03_Art35Protocol15AllowsSixMonthsPost2022.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC03_Art35Protocol15AllowsSixMonthsPost2022.lean:22:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC04",
+      "file": "lean/NegativeControls/NC04_Art35SignificantDisadvantageIgnoresRespectSafeguard.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC04_Art35SignificantDisadvantageIgnoresRespectSafeguard.lean:25:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC05",
+      "file": "lean/NegativeControls/NC05_Art35UnexhaustedEffectiveRemedyAdmissible.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC05_Art35UnexhaustedEffectiveRemedyAdmissible.lean:29:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC06",
+      "file": "lean/NegativeControls/NC06_Art15DerogatesFromArt3Torture.lean",
+      "provision": "ECHR Art. 15 § 2 — Art. 3 Prohibition of Torture Non-Derogable",
+      "falseClaim": "Deliberately FALSE legal claim: in time of war or public emergency threatening the life of the nation, with strict exigency, international law consistency, and prompt notification to the Secretary General of the Council of Europe, a High Contracting Party may validly derogate under Article 15 from Article 3 (prohibition of torture).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC06_Art15DerogatesFromArt3Torture.lean:29:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC07",
+      "file": "lean/NegativeControls/NC07_Art15DerogatesFromP7Art4NeBisInIdem.lean",
+      "provision": "ECHR Protocol No. 7 Art. 4 § 3 — Ne Bis In Idem Non-Derogable",
+      "falseClaim": "Deliberately FALSE legal claim: during a war or public emergency threatening the life of the nation, with strict exigency and prompt Secretary General notification, a High Contracting Party may validly derogate under Article 15 from Protocol No. 7 Article 4 (right not to be tried or punished twice).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC07_Art15DerogatesFromP7Art4NeBisInIdem.lean:29:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC08",
+      "file": "lean/NegativeControls/NC08_Art18PredominantUlteriorPurposeCompliant.lean",
+      "provision": "ECHR Art. 18 — Predominant Ulterior Purpose Prohibition",
+      "falseClaim": "Deliberately FALSE legal claim: under Merabishvili v. Georgia [GC], a restriction on Article 5 liberty pursuing a plurality of purposes where the ulterior political purpose is predominant is nonetheless compliant with Article 18 because a Convention-prescribed purpose was also present and Article 5 taken alone was not breached.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC08_Art18PredominantUlteriorPurposeCompliant.lean:21:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC09",
+      "file": "lean/NegativeControls/NC09_Rule39NonComplianceSatisfiesArt34.lean",
+      "provision": "ECHR Art. 34 + Rule 39",
+      "falseClaim": "Deliberately FALSE legal claim: a respondent State that fails to comply with a timely notified Rule 39 interim measure without proving objective impossibility and all reasonable steps still satisfies Art. 34 (*Mamatkulov and Askarov v. Turkey* [GC]; *Paladi v. Moldova* [GC]).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC09_Rule39NonComplianceSatisfiesArt34.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC10",
+      "file": "lean/NegativeControls/NC10_Art43ReferralAfterThreeMonthsTimely.lean",
+      "provision": "ECHR Art. 43 § 1 + Rule 73 § 1",
+      "falseClaim": "Deliberately FALSE legal claim: a Grand Chamber referral request lodged on 2024-04-16 against a Chamber judgment delivered on 2024-01-15 (one day after the exact three-month statutory deadline of 2024-04-15) is timely (`.sat`).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC10_Art43ReferralAfterThreeMonthsTimely.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC11",
+      "file": "lean/NegativeControls/NC11_Art3NationalSecurityJustifiesTorture.lean",
+      "provision": "ECHR Art. 3 — Chahal / Saadi v. Italy [GC] / Gäfgen v. Germany [GC]",
+      "falseClaim": "Deliberately FALSE legal claim: national security threat, counter-terrorism urgency, applicant dangerousness, proportionality balancing, and an Article 15 emergency plea justify state-attributed torture under Article 3 (yielding `.sat` instead of `.viol`).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC11_Art3NationalSecurityJustifiesTorture.lean:27:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC12",
+      "file": "lean/NegativeControls/NC12_Art2LethalForceOutsideArt2_2ClosedList.lean",
+      "provision": "ECHR Art. 2 § 2 — Exhaustive Closed List",
+      "falseClaim": "Deliberately FALSE legal claim: intentional lethal state force deployed for property protection alone (outside the exhaustive closed list of Art. 2 § 2(a)-(c)) is compliant with Article 2 (`.sat`) because the action was lawfully authorised, planned, and deemed absolutely necessary.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC12_Art2LethalForceOutsideArt2_2ClosedList.lean:25:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC13",
+      "file": "lean/NegativeControls/NC13_Art4SlaveryJustifiedByEmergencyExemption.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC13_Art4SlaveryJustifiedByEmergencyExemption.lean:26:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC14",
+      "file": "lean/NegativeControls/NC14_Art5PreventiveDetentionOutsideClosedList.lean",
+      "provision": "ECHR Art. 5 § 1 Exhaustive Closed List",
+      "falseClaim": "Deliberately FALSE legal claim: executive preventive detention outside the exhaustive Art. 5 § 1(a)-(f) closed list (without any Art. 15 derogation) complies with Article 5 § 1 (`.sat`).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC14_Art5PreventiveDetentionOutsideClosedList.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC15",
+      "file": "lean/NegativeControls/NC15_Art5_3ProsecutorSubstitutesForJudge.lean",
+      "provision": "ECHR Art. 5 § 3 Judicial Officer Independence",
+      "falseClaim": "Deliberately FALSE legal claim: a public prosecutor who may later prosecute an Art. 5 § 1(c) detainee substitutes for an independent judge or judicial officer under Article 5 § 3 (*Huber v. Switzerland*, *Schiesser*).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC15_Art5_3ProsecutorSubstitutesForJudge.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC16",
+      "file": "lean/NegativeControls/NC16_Art7RetroactiveHeavierPenaltyCompliant.lean",
+      "provision": "ECHR Art. 7 § 1, Art. 15 § 2",
+      "falseClaim": "Deliberately FALSE legal claim: imposing a retroactively heavier penalty (180 months) than the maximum penalty applicable at the time the criminal offence was committed (120 months) — even when a State invokes an Art. 15 state-of-emergency derogation — is compliant (`.sat`) under Article 7 ECHR.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC16_Art7RetroactiveHeavierPenaltyCompliant.lean:24:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC17",
+      "file": "lean/NegativeControls/NC17_Art6TribunalNotEstablishedByLawCompliant.lean",
+      "provision": "ECHR Art. 6 § 1, Gudmundur Andri Astradsson v. Iceland [GC]",
+      "falseClaim": "Deliberately FALSE legal claim: a judicial panel constituted through a manifest breach of a fundamental domestic judicial-appointment rule, without effective domestic court review and redress of the Convention issue (*Ástráðsson* three-step threshold fully met), satisfies Art. 6 § 1 \"tribunal established by law\" (`.sat`).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC17_Art6TribunalNotEstablishedByLawCompliant.lean:20:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC18",
+      "file": "lean/NegativeControls/NC18_Art7LexMitiorIgnoredUnderScoppola.lean",
+      "provision": "ECHR Art. 7 § 1, Scoppola v. Italy No. 2 [GC]",
+      "falseClaim": "Deliberately FALSE legal claim: under the canonical *Scoppola v. Italy (no. 2)* [GC] reading (`r_canonical`), ignoring a milder criminal law enacted between commission of the offence and final judgment (imposing 600 scale units instead of the intervening milder 360-unit penalty) satisfies Article 7 § 1 (`.sat`).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC18_Art7LexMitiorIgnoredUnderScoppola.lean:25:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC19",
+      "file": "lean/NegativeControls/NC19_Art9ForumInternumLimitedByProportionality.lean",
+      "provision": "ECHR Art. 9 § 1 — Forum Internum Absoluteness",
+      "falseClaim": "Deliberately FALSE legal claim: State coercion of an individual's forum internum (holding or changing thought, conscience, or religion) can be justified as compliant (.sat) under Art. 9 § 2 when prescribed by law, pursuing public safety, and proportionate. Under Art. 9 § 1 (Kokkinakis v. Greece; Ivanova v. Bulgaria), forum internum is strictly absolute and Art. 9 § 2 limitations never apply.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC19_Art9ForumInternumLimitedByProportionality.lean:30:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC20",
+      "file": "lean/NegativeControls/NC20_Art9_2NationalSecurityLegitimateAim.lean",
+      "provision": "ECHR Art. 9 § 2 — Nolan and K. v. Russia",
+      "falseClaim": "Deliberately FALSE legal claim: \"national security\" is a permitted legitimate aim under Art. 9 § 2 allowing a State to justify a restriction on manifesting religion or beliefs (forum externum) as compliant (.sat). Unlike Arts. 8 § 2, 10 § 2, and 11 § 2, Art. 9 § 2 deliberately omits \"national security\" (Nolan and K. v. Russia, § 73).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC20_Art9_2NationalSecurityLegitimateAim.lean:29:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC21",
+      "file": "lean/NegativeControls/NC21_Art10EconomicWellBeingLegitimateAim.lean",
+      "provision": "ECHR Art. 10 § 2 — Exhaustive Legitimate Aim List",
+      "falseClaim": "Deliberately FALSE legal claim: \"the economic well-being of the country\" is a legitimate aim under Art. 10 § 2 permitting a restriction on freedom of expression to be found compliant (.sat). \"The economic well-being of the country\" appears exclusively in Art. 8 § 2 and is omitted from Art. 10 § 2 (as well as Arts. 9 § 2 and 11 § 2).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC21_Art10EconomicWellBeingLegitimateAim.lean:30:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC22",
+      "file": "lean/NegativeControls/NC22_Art14StandaloneWithoutAmbit.lean",
+      "provision": "ECHR Art. 14",
+      "falseClaim": "Deliberately FALSE legal claim: Article 14 produces a standalone violation (`.viol`) even when the challenged measure falls completely outside the ambit of any Convention or ratified Protocol right (`withinConventionAmbit = .no`).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC22_Art14StandaloneWithoutAmbit.lean:27:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC23",
+      "file": "lean/NegativeControls/NC23_P4Art4CollectiveExpulsionJustifiedByPublicOrder.lean",
+      "provision": "ECHR Protocol 4 Art. 4",
+      "falseClaim": "Deliberately FALSE legal claim: a collective expulsion of aliens without genuine individualised examination (and without own-culpable-conduct defeat) can be justified as `.sat` by invoking public order, migration pressure, and proportionality.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC23_P4Art4CollectiveExpulsionJustifiedByPublicOrder.lean:27:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC24",
+      "file": "lean/NegativeControls/NC24_P7Art4DuplicateFinalProsecutionNoCloseConnection.lean",
+      "provision": "ECHR Protocol 7 Art. 4",
+      "falseClaim": "Deliberately FALSE legal claim: a duplicate criminal prosecution for substantially the same facts after a final acquittal/conviction, with neither P7 Art. 4 § 2 reopening nor an A and B v. Norway close connection in substance and time, can be justified as `.sat` via different domestic legal classification or Art. 15 derogation.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC24_P7Art4DuplicateFinalProsecutionNoCloseConnection.lean:29:2: error: Tactic `decide` proved that the proposition"
+    }
+  ]
+}

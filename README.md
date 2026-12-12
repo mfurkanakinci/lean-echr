@@ -1,0 +1,84 @@
+# lean-echr
+
+[![Lean 4 CI](https://github.com/mfurkanakinci/lean-echr/actions/workflows/ci.yml/badge.svg)](https://github.com/mfurkanakinci/lean-echr/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0-informational.svg)](lean/lean-toolchain)
+
+Machine-checked Lean 4 formalization and multi-reading defeasible legal reasoning library for the **European Convention on Human Rights (ECHR)**, **Protocols Nos. 1, 4, 6, 7, 12, 13, and 16**, and the **ECtHR Rules of Court** (edition entering into force 15 September 2025).
+
+Interactive web explorer (Turkish and English): **[echr.mfurkan.dev](https://echr.mfurkan.dev/)**
+Companion Turkish legislation formalization: **[mfurkanakinci/lean-turkish-law](https://github.com/mfurkanakinci/lean-turkish-law)**
+
+## Verified Snapshot
+
+Every metric below is mechanically checked in GitHub Actions CI on every push and pull request:
+
+| Metric | Verified Value | Gate |
+|---|---:|---|
+| Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build` |
+| Formalized modules | `13` (`4` core + `9` Level-3 reasoning) | `results/axiom_audit.json` |
+| Public axiom-clean theorems | `723` (`534` universal, `49` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
+| Kernel-rejected negative controls | `24 / 24` (`NC01`–`NC24`) | `python3 tools/run_negative_controls.py --check` |
+| Bidirectional treaty & Rules of Court checks | `45 / 45` (`ECHR-A01`–`ECHR-A45`) | `python3 tools/verify_treaty_anchors.py --check` |
+| Formal Blueprint matrix nodes | `10 / 10` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
+| Cataloged Convention & Protocol articles | `57` (`21` textual cross-refs, `2` doctrinal links) | `cd lean && lake exe echr` |
+
+## Architecture
+
+- **Zero Mathlib, standard kernel axioms only.** Every public theorem is audited via `#print axioms` and uses only standard Lean foundations (`propext`, `Quot.sound`, `Classical.choice`).
+- **Four-valued verdict calculus (`Echr.Core.Verdict`).** Distinguishes `sat` (compliant), `viol` (violation), `undet` (undetermined), and `conf` (unresolved horizontal normative collision). Explicitly separates missing facts (`missingFact`) from Strasbourg evaluative open texture (`openTexture`) and preserves full chronological reason traces across strictly associative conjunction and disjunction.
+- **Defeasible & multi-reading reasoning (`Echr.Core.Defeasible` + `Echr.Reasoning.*`).**
+  - Polynomial memoized Dung grounded-extension engine with a universally proven finite-graph fixpoint theorem (`stepGrounded_computeGrounded_fixpoint`).
+  - Each of the 9 reasoning modules (`M1`–`M9`) exposes a 16-point interpretive reading space encoding documented Strasbourg doctrinal axes (e.g., *Bankovic* vs *Al-Skeini*, *Georgia v. Russia (II)* vs *Ukraine and the Netherlands v. Russia*, *Scoppola No. 2* *lex mitior*, *Zolotukhin* vs *A and B v. Norway*, *Roman Zakharov* vs *Big Brother Watch*).
+  - Core treaty invariants (such as Art. 15 § 2 non-derogable rights, Art. 9 § 2 exclusion of national security per *Nolan and K.*, Art. 3 non-refoulement, or Art. 5 § 3 prompt judicial review) are proven across **all 16 readings**, while genuine interpretive divergence is surfaced explicitly.
+- **Official Council of Europe corpus (`data/corpus/`).** Consolidated English authentic text (`convention_eng.txt`), Turkish official translation (`convention_tur.txt`), and ECtHR Rules of Court (`rules_court_eng.txt`) with SHA-256 provenance recorded in [`data/corpus/provenance.json`](data/corpus/provenance.json).
+
+## Module Map
+
+| Node | Module | Scope | Public Theorems | Negative Controls |
+|---|---|---|---:|---|
+| Core | `Echr.Core.Date` | Checked Gregorian calendar arithmetic, P15 4-month cutoff (`2022-02-01`), COVID-19 windows | 18 | — |
+| Core | `Echr.Core.Verdict` | 4-valued `Verdict`, `WellFormedFields`, associative `TracedVerdict`, non-blank guards | 33 | — |
+| Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
+| Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, paragraph derogability | 6 | — |
+| M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Silih*/*Janowiec*, *Quark Fishing* | 90 | `NC01`–`NC02` |
+| M2 | `Echr.Reasoning.AdmissibilityDefeasible` | Arts. 34–35, 4/6-month rule (*Orhan*), COVID extensions (*Saakashvili*/*Kryuk*/*Hajili*), Rule 47 | 78 | `NC03`–`NC05` |
+| M3 | `Echr.Reasoning.DerogationAbuseDefeasible` | Arts. 15–18, non-derogable hard core, *Perincek*/*Piermont*, *Merabishvili*/*Demirtas No. 2* | 72 | `NC06`–`NC08` |
+| M4 | `Echr.Reasoning.RemediesExecutionDefeasible` | Rule 39, Art. 37 / Rule 43, Art. 41 / Rule 60, Art. 30 / Rule 72, Art. 43, Art. 46 / Rule 61, P16 | 72 | `NC09`–`NC10` |
+| M5 | `Echr.Reasoning.Articles2to4Defeasible` | Arts. 2, 3, 4, Protocols 6 & 13 (*McCann*, *Osman*, *Bouyid*, *Gafgen*, *Saadi*, *Ocalan*, *S.M.*) | 61 | `NC11`–`NC13` |
+| M6 | `Echr.Reasoning.Article5Defeasible` | Art. 5 §§ 1–5 (*Guzzardi*, *Austin*, *S., V. and A.*, *Brogan*, *Medvedyev*, *Alparslan Altan*) | 59 | `NC14`–`NC15` |
+| M7 | `Echr.Reasoning.Articles6and7Defeasible` | Arts. 6 & 7 (*Engel*, *Eskelinen*, *Astradsson*, *Allen*, *Salduz*/*Beuze*, *Scoppola No. 2*, *Kononov*) | 61 | `NC16`–`NC18` |
+| M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), horizontal balancing | 75 | `NC19`–`NC21` |
+| M9 | `Echr.Reasoning.Articles13_14_ProtocolsDefeasible` | Arts. 12–14 & Protocols 1, 4, 7, 12 (*M.S.S.*, *Sejdic*, *Garib*, *N.D. and N.T.*, *Zolotukhin*, *A and B*) | 78 | `NC22`–`NC24` |
+
+## Quick Verification
+
+```bash
+cd lean
+lake build
+lake exe echr
+cd ..
+python3 tools/audit_axioms.py --check
+python3 tools/run_negative_controls.py --check
+python3 tools/verify_treaty_anchors.py --check
+python3 tools/build_blueprint.py --check
+```
+
+For step-by-step instructions and artifact details, see [REPRODUCE.md](REPRODUCE.md).
+
+## Repository Layout
+
+```text
+lean-echr/
+├── .github/workflows/ci.yml      # Full Lean 4 + axiom + NC + treaty-text + Blueprint CI
+├── data/corpus/                  # Official Council of Europe texts + SHA-256 provenance
+├── lean/                         # Lean 4.36.0 library (Echr/Core, Echr/Reasoning, NegativeControls)
+├── results/                      # Committed zero-drift JSON audit & Blueprint artifacts
+├── tools/                        # Independent Python verification scripts (--check CI gates)
+├── CITATION.cff
+├── LICENSE
+├── README.md
+├── REPRODUCE.md
+└── SECURITY.md
+```
