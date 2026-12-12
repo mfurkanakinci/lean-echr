@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or its Lean 4 formalizations of the European Convention on Human Rights, please cite it as below."
 title: "lean-echr: Formal Verification and Defeasible Legal Reasoning for the European Convention on Human Rights in Lean 4"
 type: software
-version: "0.1.0"
+version: "0.1.1"
 date-released: "2026-12-12"
 authors:
   - family-names: "Akinci"
@@ -23,9 +23,10 @@ abstract: >-
   Zero-Mathlib formal verification and multi-reading defeasible legal reasoning for the
   European Convention on Human Rights (ECHR), Protocols Nos. 1, 4, 6, 7, 12, 13, and 16,
   and the ECtHR Rules of Court in Lean 4 (v4.36.0). Includes a proof-carrying four-valued
-  verdict calculus, polynomial memoized Dung grounded semantics with a universal fixpoint
-  theorem, 13 modules (4 core + 9 Level-3 reasoning modules with 16-point Strasbourg
-  interpretive reading spaces), 725 axiom-clean public theorems, 25 kernel-rejected
-  negative controls, 45 bidirectional treaty-text checks against official Council of
-  Europe consolidated texts, 85 Lean-TypeScript parity vectors, and a 100-case
-  independent pan-European HUDOC benchmark.
+  verdict calculus with objective-only judicial-discretion locks (evalObjectiveOnly),
+  date-derived optional Protocol bindingness, polynomial memoized Dung grounded semantics
+  with a universal fixpoint theorem, 13 modules (4 core + 9 Level-3 reasoning modules with
+  16-point Strasbourg interpretive reading spaces), 742 axiom-clean public theorems, 26
+  kernel-rejected negative controls, 45 bidirectional treaty-text checks against official
+  Council of Europe consolidated texts, 1,092 compiled interactive decision-table verdicts,
+  85 Lean-TypeScript parity vectors, and a 100-case independent pan-European HUDOC benchmark.
