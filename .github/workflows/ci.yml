@@ -59,11 +59,11 @@ jobs:
           lake build
           lake exe echr
 
-      - name: Verify full #print axioms audit (all 723 public theorems)
+      - name: Verify full #print axioms audit (all 725 public theorems)
         run: |
           python3 tools/audit_axioms.py --check
 
-      - name: Run Lean 4 kernel negative controls (24/24 must reject false legal claims)
+      - name: Run Lean 4 kernel negative controls (25/25 must reject false legal claims)
         run: |
           python3 tools/run_negative_controls.py --check
 
@@ -108,9 +108,13 @@ jobs:
         run: |
           node tools/verify_golden.mjs
 
-      - name: Verify 24 HUDOC external ECtHR benchmark cases across M1-M9
+      - name: Verify 24 HUDOC-verified ECtHR scenarios across M1-M9
         run: |
           node tools/verify_external_cases.mjs
+
+      - name: Verify 30-case independent HUDOC pilot against live Lean 4 executable & empirical invariants
+        run: |
+          node tools/verify_independent_pilot_30.mjs --check-lean
 
       - name: Verify public repository hygiene (path & proof checks)
         run: |

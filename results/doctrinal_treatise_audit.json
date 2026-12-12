@@ -1,0 +1,77 @@
+{
+  "version": "2026-12-12.2",
+  "editionsAudited": [
+    {
+      "id": "SCHABAS-2015",
+      "citation": "William A. Schabas, The European Convention on Human Rights: A Commentary (1st ed., Oxford University Press, 2015).",
+      "stalenessCaveatTr": "2015 baskısı Protokol 15 yürürlüğünü ve 2015 sonrası Büyük Daire kararlarını içermez. her doktrinel tespit 2026 resmi Avrupa Konseyi rehberleri ve güncel HUDOC kararlarıyla doğrulandı.",
+      "stalenessCaveatEn": "The 2015 first edition predates Protocol No. 15 entry into force and post-2015 Grand Chamber judgments; every doctrinal point was cross-checked against 2026 official CoE guides and live HUDOC rulings."
+    },
+    {
+      "id": "HOW-2009",
+      "citation": "David Harris, Michael O'Boyle & Colin Warbrick, Law of the European Convention on Human Rights (2nd ed., Oxford University Press, 2009).",
+      "stalenessCaveatTr": "2009 ikinci baskısı tarihsel arka plan, hazırlık çalışmaları ve klasik çekirdek doktrin için kullanıldı. güncel içtihat için 2026 resmi rehberleri esas alındı.",
+      "stalenessCaveatEn": "The 2009 second edition was used for travaux preparatoires, historical context, and classical core doctrine; current law was verified against 2026 official CoE guides."
+    },
+    {
+      "id": "SPANO-2017",
+      "citation": "Robert Spano, 'Intermediary Liability for Online User Comments under the European Convention on Human Rights' (2017) 17 Human Rights Law Review 665.",
+      "stalenessCaveatTr": "Delfi AS [BD] sonrası çevrimiçi aracı sorumluluğu dengesi için kullanıldı. 2026 Madde 10 resmi rehberiyle doğrulandı.",
+      "stalenessCaveatEn": "Consulted for post-Delfi AS online intermediary liability balancing and cross-checked with the 2026 official Art. 10 Guide."
+    }
+  ],
+  "findingsAndModelActions": [
+    {
+      "id": "DOC-01",
+      "moduleCode": "M1",
+      "provision": "Art. 57",
+      "status": "implemented_in_lean",
+      "treatiseAnchors": [
+        "Schabas (2015), pp. 964-975 (Belilos/severability)",
+        "Harris, O'Boyle & Warbrick (2009), Reservations"
+      ],
+      "currentAuthority": "Belilos v. Switzerland [Plenary] (001-57434), §§ 49-60; Loizidou v. Turkey [GC] (001-57920), §§ 90-98.",
+      "actionTakenTr": "Art57ReservationInput varsayılanları güvenli .unknown yapıldı. Belilos § 49 özünde çekince nitelemesi ve olay tarihinde yürürlükte olma / geri alınmama koşulları M1'e işlendi ve NC25 negatif kontrolü eklendi.",
+      "actionTakenEn": "Converted Art57ReservationInput defaults to safe .unknown; added Belilos § 49 substantive characterisation and temporal non-withdrawal prongs to M1 with kernel-rejected negative control NC25."
+    },
+    {
+      "id": "DOC-02",
+      "moduleCode": "M2",
+      "provision": "Art. 34",
+      "status": "documented_scope_boundary",
+      "treatiseAnchors": [
+        "Schabas (2015), p. 863 (actio popularis)",
+        "Harris, O'Boyle & Warbrick (2009), pp. 845-847"
+      ],
+      "currentAuthority": "Verein KlimaSeniorinnen Schweiz and Others v. Switzerland [GC] (001-233206, 2024), §§ 495-503.",
+      "actionTakenTr": "Klasik actio popularis yasağı M2'de korundu. 2024 iklim değişikliği dernek temsil istisnası P30-07 pilotunda açık kapsam sınırı olarak işaretlendi.",
+      "actionTakenEn": "Retained classical actio popularis prohibition in M2 while marking the 2024 climate-change association standing exception as an explicit scope boundary in P30-07."
+    },
+    {
+      "id": "DOC-03",
+      "moduleCode": "M8",
+      "provision": "Art. 9",
+      "status": "documented_scope_boundary",
+      "treatiseAnchors": [
+        "Schabas (2015), Art. 9",
+        "2026 CoE Guide on Art. 9"
+      ],
+      "currentAuthority": "Izzettin Dogan and Others v. Turkey [GC] (001-162697, 2016), §§ 106-135.",
+      "actionTakenTr": "Dini kamusal hizmet statüsünün tarafsız tanınmasına ilişkin pozitif yükümlülük dalı P30-27 pilotunda açık gelecek geliştirme hedefi olarak kaydedildi.",
+      "actionTakenEn": "Documented the positive duty of neutral institutional recognition of minority religious public-service status as a future M8 extension target in P30-27."
+    },
+    {
+      "id": "DOC-04",
+      "moduleCode": "M9",
+      "provision": "Art. 14",
+      "status": "documented_scope_boundary",
+      "treatiseAnchors": [
+        "Schabas (2015), pp. 564-572 (D.H. indirect discrimination)",
+        "Harris, O'Boyle & Warbrick (2009), pp. 632-638"
+      ],
+      "currentAuthority": "D.H. and Others v. the Czech Republic [GC] (001-83256, 2007), §§ 184-209.",
+      "actionTakenTr": "İstatistiksel dolaylı ayrımcılıkta ispat yükünün devlete geçişi mekanizması P30-29 pilotunda ayrı M9 genişleme adayı olarak işaretlendi.",
+      "actionTakenEn": "Flagged statistical prima-facie indirect-discrimination burden shifting (D.H. and Others) as a dedicated future M9 extension in P30-29."
+    }
+  ]
+}

@@ -1338,32 +1338,50 @@ def instrumentAllowsReservations : Instrument → Bool
   | .protocol16 => false
   | _ => true
 
-/-- Full Art. 57 §§ 1–2 reservation validity input (replaces raw boolean flag, B2). -/
+/-- Full Art. 57 §§ 1–2 reservation validity input (replaces raw boolean flag, B2;
+    safe `.unknown` defaults prevent unpopulated data from stripping competence;
+    explicitly models *Belilos* [Plenary] § 49 substantive characterisation and
+    temporal force / non-withdrawal). -/
 structure Art57ReservationInput where
+  /-- *Belilos v. Switzerland* [Plenary] § 49: does the declaration operate as a
+      reservation in substance (excluding or modifying the legal effect of a
+      provision) regardless of its domestic label? -/
+  qualifiesAsReservationInSubstance       : TriBool := .unknown
+  /-- Temporal validity: was the reservation still in force and not withdrawn at
+      the date of the impugned act/event? -/
+  inForceAndNotWithdrawnAtEventDate       : TriBool := .unknown
   /-- Does the reservation cover the specific invoked provision? -/
-  coversInvokedProvision                  : TriBool := .yes
+  coversInvokedProvision                  : TriBool := .unknown
   /-- Art. 57 § 1: is the reservation of a general character (prohibited)? -/
-  isOfGeneralCharacter                    : TriBool := .no
+  isOfGeneralCharacter                    : TriBool := .unknown
   /-- Art. 57 § 1: relates to a particular provision & a specific incompatible
       domestic law then in force in the State's territory? -/
-  relatesToSpecificIncompatibleLawInForce : TriBool := .yes
+  relatesToSpecificIncompatibleLawInForce : TriBool := .unknown
   /-- Art. 57 § 1: made when signing or depositing the instrument of ratification? -/
-  madeAtSignatureOrRatification           : TriBool := .yes
+  madeAtSignatureOrRatification           : TriBool := .unknown
   /-- Art. 57 § 2: contains a brief statement of the law concerned? -/
-  containsBriefStatementOfLaw             : TriBool := .yes
+  containsBriefStatementOfLaw             : TriBool := .unknown
   deriving DecidableEq, Repr
 
-/-- Evaluate whether a lodged reservation is VALID under Art. 57 §§ 1–2 and
-    protocol reservation prohibitions (P6 Art. 4, P13 Art. 3, P16 Art. 9).
-    - `.sat`   = reservation is VALID (and therefore excludes *ratione materiae*).
-    - `.viol`  = reservation is INVALID / severable (*Belilos* / *Loizidou*) and
-                 does NOT bar Court jurisdiction.
+/-- Evaluate whether a lodged reservation is VALID under Art. 57 §§ 1–2,
+    *Belilos* § 49 substantive characterisation, temporal force / non-withdrawal,
+    and protocol reservation prohibitions (P6 Art. 4, P13 Art. 3, P16 Art. 9).
+    - `.sat`   = reservation is VALID and in force (therefore excludes *ratione materiae*).
+    - `.viol`  = declaration is not a reservation in substance, has been withdrawn,
+                 is prohibited by protocol, or is INVALID / severable (*Belilos* § 60 /
+                 *Loizidou* § 93) and does NOT bar Court jurisdiction.
     - `.undet` = validity is unresolved (`.openTexture` for evaluative prongs;
-                 `.missingFact` for historical timing/law-in-force facts). -/
+                 `.missingFact` for historical timing, withdrawal, or law-in-force facts). -/
 def evalArt57ReservationValidity (inst : Instrument) (res : Art57ReservationInput) : Verdict :=
   if !instrumentAllowsReservations inst then
     Verdict.mkViol "art57:reservations_prohibited_by_protocol"
   else
+    let vQualifies := Verdict.requireEvaluative res.qualifiesAsReservationInSubstance
+      "art57:declaration_not_reservation_in_substance"
+      (.custom "art57_belilos_characterisation_assessment")
+    let vInForce := Verdict.requireFact res.inForceAndNotWithdrawnAtEventDate
+      "art57:reservation_withdrawn_or_not_in_force"
+      "art57:reservation_in_force_at_event_date_fact"
     let vCovers := Verdict.requireEvaluative res.coversInvokedProvision
       "art57:reservation_does_not_cover_provision"
       (.custom "art57_reservation_validity_assessment")
@@ -1381,7 +1399,7 @@ def evalArt57ReservationValidity (inst : Instrument) (res : Art57ReservationInpu
     let vStatement := Verdict.requireEvaluative res.containsBriefStatementOfLaw
       "art57_2:missing_brief_statement_of_law"
       (.custom "art57_reservation_validity_assessment")
-    dedupVerdict (Verdict.allOf [vCovers, vNotGeneral, vSpecificLaw, vTiming, vStatement])
+    dedupVerdict (Verdict.allOf [vQualifies, vInForce, vCovers, vNotGeneral, vSpecificLaw, vTiming, vStatement])
 
 /-- Input for competence *ratione materiae*, grounded in `Echr.Core.Corpus`. -/
 structure RationeMateriaeInput where
@@ -1812,6 +1830,8 @@ private theorem evalArt57ReservationValidity_ne_conf (inst : Instrument)
     simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     rw [dedupVerdict_status]
     simp only [Verdict.allOf]
+    apply verdict_and_ne_conf (requireEvaluative_ne_conf _ _ _)
+    apply verdict_and_ne_conf (requireFact_ne_conf _ _ _)
     apply verdict_and_ne_conf (requireEvaluative_ne_conf _ _ _)
     apply verdict_and_ne_conf
     · cases res.isOfGeneralCharacter <;>
@@ -2997,6 +3017,8 @@ theorem belilos_invalid_general_reservation_is_severable_and_preserves_jurisdict
     simp only [instrumentAllowsReservations, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hgen]
     rw [dedupVerdict_status]
     simp only [Verdict.allOf, verdict_and_status]
+    cases res.qualifiesAsReservationInSubstance <;>
+    cases res.inForceAndNotWithdrawnAtEventDate <;>
     cases res.coversInvokedProvision <;>
     cases res.relatesToSpecificIncompatibleLawInForce <;>
     cases res.madeAtSignatureOrRatification <;>
@@ -4231,5 +4253,71 @@ theorem r4_1_interState_art33_art18_rejects_absolute_rights_and_accepts_restrict
         ancillaryUnderlyingArticleCode := some "Art.3" }
     }).status = .sat := by
   decide
+
+/-- Safe `.unknown` defaults on `Art57ReservationInput`: an unpopulated `{}`
+    reservation record NEVER silently passes as a valid reservation (`.sat`) and
+    NEVER bars *ratione materiae* competence (`.viol`), preserving both missing
+    historical facts and evaluative open texture. -/
+theorem default_art57_reservation_input_never_valid_and_never_bars_jurisdiction :
+    let vVal := evalArt57ReservationValidity .convention ({} : Art57ReservationInput)
+    let vMat := evalRationeMateriae {} {
+      invokedArticleCode := "Art.6"
+      ratifiedInstruments := [.convention]
+      withinProtectedRightScope := .yes
+      art57Reservation := some ({} : Art57ReservationInput)
+    }
+    vVal.status = .undet ∧
+    vVal.hasMissingFact = true ∧
+    vVal.hasOpenTexture = true ∧
+    vMat.status = .undet ∧
+    vMat.status ≠ .viol := by
+  decide
+
+/-- *Belilos v. Switzerland* [Plenary] § 49 substantive characterisation and
+    temporal non-withdrawal: a declaration that does not operate as a reservation
+    in substance, or a reservation withdrawn / not in force on the event date,
+    NEVER bars Court competence *ratione materiae* (`.sat`). -/
+theorem belilos_characterisation_and_withdrawn_reservation_preserve_jurisdiction
+    (res : Art57ReservationInput)
+    (hnon : res.qualifiesAsReservationInSubstance = .no ∨
+            res.inForceAndNotWithdrawnAtEventDate = .no) :
+    (evalArt57ReservationValidity .convention res).status = .viol ∧
+    (evalRationeMateriae {} {
+      invokedArticleCode := "Art.6"
+      ratifiedInstruments := [.convention]
+      withinProtectedRightScope := .yes
+      art57Reservation := some res
+    }).status = .sat := by
+  have hval : (evalArt57ReservationValidity .convention res).status = .viol := by
+    unfold evalArt57ReservationValidity
+    simp only [instrumentAllowsReservations, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    rw [dedupVerdict_status]
+    simp only [Verdict.allOf, verdict_and_status]
+    rcases hnon with hq | hw
+    · simp only [hq]
+      cases res.inForceAndNotWithdrawnAtEventDate <;>
+      cases res.coversInvokedProvision <;>
+      cases res.isOfGeneralCharacter <;>
+      cases res.relatesToSpecificIncompatibleLawInForce <;>
+      cases res.madeAtSignatureOrRatification <;>
+      cases res.containsBriefStatementOfLaw <;>
+      rfl
+    · simp only [hw]
+      cases res.qualifiesAsReservationInSubstance <;>
+      cases res.coversInvokedProvision <;>
+      cases res.isOfGeneralCharacter <;>
+      cases res.relatesToSpecificIncompatibleLawInForce <;>
+      cases res.madeAtSignatureOrRatification <;>
+      cases res.containsBriefStatementOfLaw <;>
+      rfl
+  refine ⟨hval, ?_⟩
+  have hlook : lookupArticle "Art.6" =
+      some ⟨.convention, 6, "Art.6", "Right to a fair trial", "Adil yargilanma hakki",
+            .proceduralFairness, .derogableUnderArt15⟩ := by
+    decide
+  unfold evalRationeMateriae
+  simp only [hlook, canBeInvokedAsArt34Right, canBeInvokedAsStandaloneArt34Right,
+             isStandaloneSubstantiveRight, Verdict.requireEvaluative, hval]
+  simp [Verdict.allOf, Verdict.mkSat, Verdict.and, StatusTag.and, dedupVerdict_status]
 
 end Echr.Reasoning.JurisdictionAttributionDefeasible

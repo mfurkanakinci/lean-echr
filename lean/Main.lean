@@ -335,7 +335,7 @@ def buildAtlasJson : String :=
   let cKryuk := caseJson
     "kryuk-ukraine" "M2" "Echr.Reasoning.AdmissibilityDefeasible" "Art. 35 § 1" "kryuk_v_ukraine_start_in_covid_window_gets_three_months"
     "Kryuk / Ukrayna" "Kryuk v. Ukraine"
-    "AİHM · Başvuru No. 49203/20 · 2025" "ECtHR · App. No. 49203/20 · 2025"
+    "AİHM · Başvuru No. 50474/20 & 50480/20 · 2026" "ECtHR · App. Nos. 50474/20 & 50480/20 · 2026"
     "23 Nisan 2020 başlangıçlı sürede Saakashvili kümülatif 3 ay uzatması başvuruyu süresinde (.sat) kılarken, karşı-olgusal 2 aylık okuma süre aşımı (.viol) üretir."
     "With start date 23 April 2020, cumulative 3-month Saakashvili extension keeps the 31 Oct 2020 application timely (.sat), whereas the counterfactual 2-month reading rejects it (.viol)."
     0 4 "Saakashvili +3 ay" "Saakashvili +3 months" "Karşı-olgusal +2 ay" "Counterfactual +2 months"
@@ -776,6 +776,352 @@ def buildGoldenJson : String :=
   "  ]\n" ++
   "}"
 
+-- ============================================================================
+-- 3. Independent 30-Case HUDOC Pilot Evaluator (`lake exe echr pilot30`)
+-- ============================================================================
+
+private def pilotRowJson
+    (pilotId hudocItemId moduleCode provision evaluationMode : String)
+    (canonicalIdx : Nat) (vs : List Verdict) : String :=
+  let satN := vs.countP (fun v => v.status == .sat)
+  let violN := vs.countP (fun v => v.status == .viol)
+  let undetN := vs.countP (fun v => v.status == .undet)
+  let confN := vs.countP (fun v => v.status == .conf)
+  let invariant := (satN == vs.length) || (violN == vs.length) || (undetN == vs.length) || (confN == vs.length)
+  let canonV := vs.getD canonicalIdx Verdict.mkSat
+  "    {" ++
+    "\"pilotId\": " ++ jsonStr pilotId ++ ", " ++
+    "\"hudocItemId\": " ++ jsonStr hudocItemId ++ ", " ++
+    "\"moduleCode\": " ++ jsonStr moduleCode ++ ", " ++
+    "\"provision\": " ++ jsonStr provision ++ ", " ++
+    "\"evaluationMode\": " ++ jsonStr evaluationMode ++ ", " ++
+    "\"readingsEvaluated\": " ++ toString vs.length ++ ", " ++
+    "\"canonicalStatus\": " ++ jsonStr (statusStr canonV.status) ++ ", " ++
+    "\"invariant\": " ++ jsonBool invariant ++ ", " ++
+    "\"counts\": {\"sat\": " ++ toString satN ++ ", \"viol\": " ++ toString violN ++
+      ", \"undet\": " ++ toString undetN ++ ", \"conf\": " ++ toString confN ++ "}, " ++
+    "\"canonicalViolations\": " ++ jsonStrList canonV.violations ++ ", " ++
+    "\"canonicalUncertain\": " ++ jsonStrList (canonV.uncertain.map uncertainStr) ++
+  "}"
+
+def buildPilot30Json : String :=
+  let m1Rs := Echr.Reasoning.JurisdictionAttributionDefeasible.allJurisdictionReadings
+  let m2Rs := Echr.Reasoning.AdmissibilityDefeasible.allReadings
+  let m3Rs := Echr.Reasoning.DerogationAbuseDefeasible.allDerogationAbuseReadings
+  let m4Rs := Echr.Reasoning.RemediesExecutionDefeasible.allReadings
+  let m5Rs := Echr.Reasoning.Articles2to4Defeasible.allReadings
+  let m6Rs := Echr.Reasoning.Article5Defeasible.allReadings
+  let m7Rs := Echr.Reasoning.Articles6and7Defeasible.allReadings
+  let m8Rs := Echr.Reasoning.Articles8to11Defeasible.allReadings
+  let m9Rs := Echr.Reasoning.Articles13_14_ProtocolsDefeasible.allReadings
+
+  -- P30-01 Belilos v. Switzerland [Plenary] (Art. 57 invalid general reservation -> reading-independent direct eval: Court retains competence .sat)
+  let p01 := pilotRowJson "P30-01" "001-57434" "M1" "Art. 57" "reading_independent_direct" 0
+    [Echr.Reasoning.JurisdictionAttributionDefeasible.evalRationeMateriae {} {
+      invokedArticleCode := "Art.6"
+      ratifiedInstruments := [.convention]
+      withinProtectedRightScope := .yes
+      art57Reservation := some {
+        qualifiesAsReservationInSubstance := .yes
+        inForceAndNotWithdrawnAtEventDate := .yes
+        coversInvokedProvision := .yes
+        isOfGeneralCharacter := .yes
+        relatesToSpecificIncompatibleLawInForce := .yes
+        madeAtSignatureOrRatification := .yes
+        containsBriefStatementOfLaw := .no
+      }
+    }]
+
+  -- P30-02 Bosphorus v. Ireland [GC] (reading-parametric 16 readings)
+  let p02 := pilotRowJson "P30-02" "001-69564" "M1" "Art. 1 (Bosphorus)" "reading_parametric_16" 15
+    (m1Rs.map fun r => Echr.Reasoning.JurisdictionAttributionDefeasible.evalBosphorusScrutiny r {
+      strictIoMembershipObligation := true
+      stateHadDiscretion := .no
+      ioSupervisoryMachineryFullyDeployed := .yes
+      ioEquivalentProtection := .yes
+      manifestDeficiency := .no
+    })
+
+  -- P30-03 Guzelyurtlu v. Cyprus and Turkey [GC] (Art. 2 procedural link via investigation + special features -> .sat)
+  let p03 := pilotRowJson "P30-03" "001-189781" "M1" "Art. 1 (procedural link)" "reading_parametric_16" 8
+    (m1Rs.map fun r => Echr.Reasoning.JurisdictionAttributionDefeasible.evalArt1Jurisdiction r {
+      location := .extraterritorial
+      art2Or3ProceduralClaim := true
+      domesticInvestigationOpened := .yes
+      guzelyurtluSpecialFeatures := .yes
+    })
+
+  -- P30-04 Duarte Agostinho v. Portugal and 32 Others [GC] (2024: extraterritorial climate claim against non-territorial States -> .viol no jurisdiction)
+  let p04 := pilotRowJson "P30-04" "001-233261" "M1" "Art. 1" "reading_parametric_16" 8
+    (m1Rs.map fun r => Echr.Reasoning.JurisdictionAttributionDefeasible.evalArt1Jurisdiction r {
+      location := .extraterritorial
+      withinEspaceJuridique := true
+    })
+
+  -- P30-05 Akdivar and Others v. Turkey [GC] (Art. 35 § 1 special circumstances dispensation -> .sat admissible)
+  let p05 := pilotRowJson "P30-05" "001-58062" "M2" "Art. 35 § 1" "reading_parametric_16" 0
+    (m2Rs.map fun r => Echr.Reasoning.AdmissibilityDefeasible.evalExhaustion r {
+      effectiveRemedyExists := .yes
+      structurallyIneffective := .no
+      specialCircumstancesDispensation := .yes
+      exhaustedInSubstance := .no
+      compliedWithFormalRules := .no
+    })
+
+  -- P30-06 Varnava and Others v. Turkey [GC] (continuing disappearance, due diligence exercised -> .sat)
+  let p06 := pilotRowJson "P30-06" "001-94162" "M2" "Art. 35 § 1 (continuing)" "reading_parametric_16" 0
+    (m2Rs.map fun r => Echr.Reasoning.AdmissibilityDefeasible.evalTimeLimit r {
+      continuingSituation := .yes
+      dueDiligenceRequired := true
+      dueDiligenceExercised := .yes
+      applicationDate := ⟨1990, 1, 25⟩
+      examinationDate := ⟨2009, 9, 18⟩
+    })
+
+  -- P30-08 A. and Others v. UK [GC] (Art. 15 discriminatory detention of non-nationals -> .viol)
+  let p08 := pilotRowJson "P30-08" "001-91403" "M3" "Art. 15" "reading_parametric_16" 0
+    (m3Rs.map fun r => (Echr.Reasoning.DerogationAbuseDefeasible.evalArt15Derogation r {
+      targetRight := .art5Liberty
+      publicEmergencyThreateningNation := .yes
+      isTimeOfWar := .no
+      deathsFromLawfulActsOfWarIHL := .no
+      involvesDeathPenalty := .no
+      strictlyRequiredByExigencies := .no
+      unjustifiablyDiscriminatory := .yes
+      consistentWithOtherIntlLaw := .yes
+      noticeToSecretaryGeneral := .promptAndComplete
+    }).verdict)
+
+  -- P30-09 Selahattin Demirtas v. Turkey (No. 2) [GC] (Art. 18 + Art. 5 predominant ulterior political purpose -> .viol)
+  let p09 := pilotRowJson "P30-09" "001-207173" "M3" "Art. 18 + Art. 5" "reading_parametric_16" 0
+    (m3Rs.map fun r => (Echr.Reasoning.DerogationAbuseDefeasible.evalArt18UlteriorPurpose r {
+      underlyingRight := some .art5Liberty
+      restrictionImposed := .yes
+      underlyingRightBreachedAlone := .yes
+      purposeProfile := .pluralityUlteriorPredominant
+    }).verdict)
+
+  -- P30-10 Kavala v. Turkey (Art. 18 + Art. 5 § 1(c) solely ulterior political purpose -> .viol)
+  let p10 := pilotRowJson "P30-10" "001-199515" "M3" "Art. 18 + Art. 5" "reading_parametric_16" 0
+    (m3Rs.map fun r => (Echr.Reasoning.DerogationAbuseDefeasible.evalArt18UlteriorPurpose r {
+      underlyingRight := some .art5Liberty
+      restrictionImposed := .yes
+      underlyingRightBreachedAlone := .yes
+      purposeProfile := .singleUlteriorPurpose
+    }).verdict)
+
+  -- P30-11 Broniowski v. Poland [GC] (Rule 61 pilot judgment structural systemic defect -> reading-independent direct eval .sat)
+  let p11 := pilotRowJson "P30-11" "001-61828" "M4" "Art. 46 · Rule 61" "reading_independent_direct" 0
+    [Echr.Reasoning.RemediesExecutionDefeasible.evalRule61PilotJudgment
+      Echr.Reasoning.RemediesExecutionDefeasible.broniowskiPilotCase]
+
+  -- P30-12 Jeronovics v. Latvia [GC] (Art. 37 § 2 restoration denied -> reading-independent direct eval .viol)
+  let p12 := pilotRowJson "P30-12" "001-165032" "M4" "Art. 37 § 2" "reading_independent_direct" 0
+    [Echr.Reasoning.RemediesExecutionDefeasible.evalArt37Restoration
+      Echr.Reasoning.RemediesExecutionDefeasible.jeronovicsRestorationCase]
+
+  -- P30-13 Ilgar Mammadov v. Azerbaijan [GC] (Art. 46 § 4 infringement -> .viol)
+  let p13 := pilotRowJson "P30-13" "001-193543" "M4" "Art. 46 § 4" "reading_parametric_16" 0
+    (m4Rs.map fun r => Echr.Reasoning.RemediesExecutionDefeasible.evalArt46_4Infringement r
+      Echr.Reasoning.RemediesExecutionDefeasible.ilgarMammadovExecution)
+
+  -- P30-14 Bouyid v. Belgium [GC] (police slap in custody -> diverges between standard threshold and Bouyid strict dignity)
+  let p14 := pilotRowJson "P30-14" "001-157670" "M5" "Art. 3" "reading_parametric_16" 2
+    (m5Rs.map fun r => Echr.Reasoning.Articles2to4Defeasible.evalArt3Substantive r {
+      treatmentClass := .belowMinimumSeverity
+      stateAttribution := .yes
+      inStateCustodyOrPoliceControl := .yes
+      unnecessaryPhysicalForceByStateAgent := .yes
+    })
+
+  -- P30-15 Oneryildiz v. Turkey [GC] (known real & immediate lethal methane risk -> reading-independent direct eval .viol)
+  let p15 := pilotRowJson "P30-15" "001-67614" "M5" "Art. 2 (Osman duty)" "reading_independent_direct" 0
+    [Echr.Reasoning.Articles2to4Defeasible.evalArt2OsmanPreventiveDuty {
+      realAndImmediateRiskToLife := .yes
+      authoritiesKnewOrOughtToHaveKnown := .yes
+      reasonableMeasuresTaken := .no
+      imposesDisproportionateBurden := .no
+    }]
+
+  -- P30-16 S.M. v. Croatia [GC] (§§ 324-346: underlying conduct not conclusively established -> .unknown; procedural failure -> .viol)
+  let p16 := pilotRowJson "P30-16" "001-203503" "M5" "Art. 4 (procedural)" "reading_parametric_16" 1
+    (m5Rs.map fun r => Echr.Reasoning.Articles2to4Defeasible.evalArt4 r {
+      substantive := {
+        conduct := .forcedProstitutionOrExploitation
+        conductFactuallyEstablished := .unknown
+        directStatePerpetrationOrComplicity := .no
+        privateActorConduct := .yes
+      }
+      traffickingPositive := {
+        adequateLegislativeCriminalisation := .yes
+        realAndImmediateRiskToIndividual := .no
+        authoritiesKnewOrOughtToHaveKnown := .no
+        operationalProtectionMeasuresTaken := .yes
+        credibleSuspicionOrArguableClaim := .yes
+        effectiveOfficialInvestigation := .no
+      }
+    })
+
+  -- P30-17 Soering v. UK [Plenary] (proposed extradition to real Art. 3 death-row risk -> reading-independent direct eval .viol)
+  let p17 := pilotRowJson "P30-17" "001-57619" "M5" "Art. 3 (non-refoulement)" "reading_independent_direct" 0
+    [Echr.Reasoning.Articles2to4Defeasible.evalArt3NonRefoulement {
+      removalOrExtraditionContemplated := .yes
+      removalStatus := .proposedPendingExecution
+      substantialGroundsRealRiskArt3 := .yes
+    }]
+
+  -- P30-18 Guzzardi v. Italy [Plenary] (island confinement without Art. 5 § 1(a)-(f) ground -> .viol)
+  let p18 := pilotRowJson "P30-18" "001-57498" "M6" "Art. 5 § 1" "reading_parametric_16" 0
+    (m6Rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_1 r {
+      measure := .clearDeprivation
+      validConsent := .no
+      ground := .outsideClosedList "preventive_island_confinement"
+      lawfulness := Echr.Reasoning.Article5Defeasible.fullyLawfulArt5_1
+      art5_2 := Echr.Reasoning.Article5Defeasible.compliantArt5_2
+      art5_3 := Echr.Reasoning.Article5Defeasible.mckayCase.art5_3
+      art5_4 := Echr.Reasoning.Article5Defeasible.compliantArt5_4
+      art5_5 := Echr.Reasoning.Article5Defeasible.compliantArt5_5
+    })
+
+  -- P30-19 Medvedyev and Others v. France [GC] (high-seas detention without accessible/foreseeable legal basis -> Art. 5 § 1 .viol)
+  let p19 := pilotRowJson "P30-19" "001-97979" "M6" "Art. 5 § 1" "reading_parametric_16" 0
+    (m6Rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArt5_1 r {
+      measure := .clearDeprivation
+      validConsent := .no
+      ground := Echr.Reasoning.Article5Defeasible.mckayCase.ground
+      lawfulness := { Echr.Reasoning.Article5Defeasible.fullyLawfulArt5_1 with
+        procedurePrescribedByLaw := .no
+        qualityOfLawForeseeable := .no }
+      art5_2 := Echr.Reasoning.Article5Defeasible.compliantArt5_2
+      art5_3 := Echr.Reasoning.Article5Defeasible.mckayCase.art5_3
+      art5_4 := Echr.Reasoning.Article5Defeasible.compliantArt5_4
+      art5_5 := Echr.Reasoning.Article5Defeasible.compliantArt5_5
+    })
+
+  -- P30-20 Buzadji v. Moldova [GC] (remand on reasonable suspicion alone without relevant & sufficient reasons -> .viol)
+  let p20 := pilotRowJson "P30-20" "001-164928" "M6" "Art. 5 § 3" "reading_parametric_16" 0
+    (m6Rs.map fun r => Echr.Reasoning.Article5Defeasible.evalArticle5 r
+      Echr.Reasoning.Article5Defeasible.buzadjiCase)
+
+  -- P30-21 Ibrahim and Others v. UK [GC] (urgent compelling public-safety reasons delaying lawyer for applicants 1-3, overall fairness preserved -> .sat)
+  let p21 := pilotRowJson "P30-21" "001-166680" "M7" "Art. 6 §§ 1, 3(c)" "reading_parametric_16" 0
+    (m7Rs.map fun r => Echr.Reasoning.Articles6and7Defeasible.evalArt6OverallFairnessAndLawyer r {
+      privilegeAgainstSelfIncrimination := .yes
+      lawyerAccessRestricted := .yes
+      compellingReasonsForRestriction := .yes
+      irretrievablePrejudiceCaused := .no
+      strictScrutinyStateDemonstratedOverallFairness := .yes
+      overallFairnessAssessed := .yes
+    })
+
+  -- P30-22 Yuksel Yalcinkaya v. Turkiye [GC] (2023: unforeseeable automatic presumption under Art. 7 § 1 -> .viol)
+  let p22 := pilotRowJson "P30-22" "001-227636" "M7" "Art. 7 § 1" "reading_parametric_16" 0
+    (m7Rs.map fun r => Echr.Reasoning.Articles6and7Defeasible.evalArt7 r {
+      criminalConvictionOrPenaltyImposed := .yes
+      offenceDefinedByNationalOrIntlLawAtCommission := .yes
+      offenceAccessibleAndForeseeableAtCommission := .no
+      retroactiveExtensionByAnalogy := .yes
+      penaltyApplicableAtCommission := 75
+      penaltyImposed := 75
+    })
+
+  -- P30-23 Gudmundur Andri Astradsson v. Iceland [GC] (manifest breach of fundamental appointment rule without domestic redress -> .viol)
+  let p23 := pilotRowJson "P30-23" "001-206582" "M7" "Art. 6 § 1 (tribunal by law)" "reading_parametric_16" 0
+    (m7Rs.map fun r => Echr.Reasoning.Articles6and7Defeasible.evalArt6TribunalEstablishedByLaw r {
+      statutoryLegalBasisExists := .yes
+      manifestBreachOfDomesticLaw := .yes
+      compatibleWithObjectAndPurposeArt6 := .no
+      breachPertainsToFundamentalRule := .yes
+      effectiveDomesticReviewAndRedress := .no
+    })
+
+  -- P30-24 Big Brother Watch v. UK [GC] (2021: bulk interception lacking end-to-end safeguards -> .viol)
+  let p24 := pilotRowJson "P30-24" "001-210077" "M8" "Art. 8 (bulk interception)" "reading_parametric_16" 8
+    (m8Rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt8 r {
+      limb := .correspondence
+      obligationKind := .negativeInterference
+      withinProtectedScope := .yes
+      interferenceOrStateFailure := .yes
+      domesticLegalBasis := .yes
+      lawAccessibleAndForeseeable := .yes
+      surveillanceProfile := .bulkInterception
+      bulkEndToEndSafeguards := .no
+      invokedAim := .nationalSecurity
+      aimFactuallyGenuine := .yes
+      pressingSocialNeed := .yes
+      proportionateOrFairBalance := .yes
+    })
+
+  -- P30-25 Demir and Baykara v. Turkey [GC] (§ 107: municipal civil servants are NOT "administration of the State")
+  let p25 := pilotRowJson "P30-25" "001-89558" "M8" "Art. 11" "reading_parametric_16" 1
+    (m8Rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt11 r {
+      activityKind := .tradeUnionAndCollectiveBargaining
+      specialCategory := .ordinaryCivilian
+      destroysEssenceOfRight := true
+      interference := .yes
+      domesticLegalBasis := .yes
+      lawAccessibleAndForeseeable := .yes
+      invokedAim := .preventionOfDisorderOrCrime
+      aimFactuallyGenuine := .yes
+      pressingSocialNeed := .no
+      proportionateMeasure := .no
+    })
+
+  -- P30-26 Delfi AS v. Estonia [GC] (intermediary liability for manifestly unlawful third-party hate speech -> .sat)
+  let p26 := pilotRowJson "P30-26" "001-155105" "M8" "Art. 10 (intermediary)" "reading_parametric_16" 0
+    (m8Rs.map fun r => Echr.Reasoning.Articles8to11Defeasible.evalArt10 r {
+      speechCategory := .intermediaryPlatformLiability {
+        contextManifestlyUnlawfulHateOrViolence := .yes
+        intermediaryPreventiveMeasuresInsufficient := .yes
+        actualAuthorLiabilityUnfeasible := .yes
+        sanctionModerateNotChilling := .yes
+      }
+      interference := .yes
+      domesticLegalBasis := .yes
+      lawAccessibleAndForeseeable := .yes
+      invokedAim := .protectionOfReputationOrRightsOfOthers
+      aimFactuallyGenuine := .yes
+      pressingSocialNeed := .yes
+      proportionateMeasure := .yes
+      publicWatchdogCompellingReasonsShown := .unknown
+    })
+
+  -- P30-28 Kudla v. Poland [GC] (arguable Art. 6 length-of-proceedings claim with no effective remedy -> reading-independent direct eval .viol)
+  let p28 := pilotRowJson "P30-28" "001-58920" "M9" "Art. 13" "reading_independent_direct" 0
+    [Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalArt13 {
+      arguableConventionClaim := .yes
+      substantiveViolationEstablished := .yes
+      remedyEffectiveInLaw := .no
+      remedyEffectiveInPractice := .no
+      capableOfProvidingRedress := .no
+    }]
+
+  -- P30-30 N.D. and N.T. v. Spain [GC] (Melilla border pushback with genuine lawful entry access + own culpable conduct -> splits 8 vs 8)
+  let p30 := pilotRowJson "P30-30" "001-201353" "M9" "P4 Art. 4" "reading_parametric_16" 0
+    (m9Rs.map fun r => Echr.Reasoning.Articles13_14_ProtocolsDefeasible.evalP4Art4 r {
+      protocolBinding := .boundAtRelevantDate
+      isAlien := .yes
+      stateJurisdictionExercised := .yes
+      expulsionOrPushbackOccurred := .yes
+      collectiveMeasureOrGroupNexus := .yes
+      genuineIndividualisedExamination := .no
+      genuineEffectiveAccessToLawfulEntry := .yes
+      noCogentReasonsAttributableToStatePreventingLegalEntry := .yes
+      lackOfIndividualDecisionDueToOwnCulpableConduct := .yes
+    })
+
+  let rows := [
+    p01, p02, p03, p04, p05, p06, p08, p09, p10, p11, p12, p13,
+    p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p28, p30
+  ]
+  "{\n" ++
+  "  \"source\": \"lake exe echr pilot30\",\n" ++
+  "  \"inScopeEvaluatedCases\": " ++ toString rows.length ++ ",\n" ++
+  "  \"results\": [\n" ++
+  String.intercalate ",\n" rows ++ "\n" ++
+  "  ]\n" ++
+  "}"
+
 end Echr.Export
 
 def main (args : List String) : IO Unit := do
@@ -784,6 +1130,8 @@ def main (args : List String) : IO Unit := do
     IO.println Echr.Export.buildAtlasJson
   | ["golden"] =>
     IO.println Echr.Export.buildGoldenJson
+  | ["pilot30"] =>
+    IO.println Echr.Export.buildPilot30Json
   | _ =>
     let chain50 := computeGrounded (makeChainNodes 50) (makeChainEdges 50)
     let cycle20 := computeGrounded (makeChainNodes 20) (makeCycleEdges 20)

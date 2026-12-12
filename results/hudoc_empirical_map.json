@@ -1,0 +1,519 @@
+{
+  "version": "2026-12-12.2",
+  "epistemologicalNoteTr": "Bu veri dosyası yalnız ampirik HUDOC istatistiklerini içerir. Lean 4 biçimsel ispat katmanından kesin olarak ayrıdır. karar sıklığı hukuki geçerlilik ölçütü değildir.",
+  "epistemologicalNoteEn": "This file contains empirical HUDOC statistics only, strictly separated from the Lean 4 formal deduction layer; case frequency is never a criterion of legal validity.",
+  "historicalSnapshot": {
+    "windowStart": "1960-11-14",
+    "windowEnd": "2021-02-25",
+    "totalArchivedDocuments": 68708,
+    "documentPopulations": {
+      "former_commission_decisions": 10263,
+      "ecthr_admissibility_decisions": 34883,
+      "ecthr_judgments": 23562,
+      "ecthr_judgments_fra": 8449,
+      "ecthr_judgments_eng": 15113,
+      "grand_chamber_or_plenary_judgments": 582,
+      "grand_chamber_judgments": 478
+    },
+    "coverageCaveats": [
+      "HUDOC tek hakim kararlarını yayımlamaz ve Komite kararlarını ancak Nisan 2010'dan itibaren içerir.",
+      "İhlal dağılımları yalnızca 23.562 AİHM hükmü (15.113 İngilizce + 8.449 Fransızca) üzerinden hesaplanır. 34.883 kabul edilebilirlik kararı ve 10.263 eski Komisyon kararı payda dışındadır.",
+      "Çok maddeli hüküm fıkraları (16.785 hüküm) madde dizisiyle konum eşleştirmesi yapılmadan iki dilli (EN/FR) tümce ayrıştırıcısıyla işlenmiştir."
+    ],
+    "coverageCaveatsEn": [
+      "HUDOC omits single-judge inadmissibility decisions and includes Committee decisions only from April 2010 onward.",
+      "Violation distributions are computed strictly on the 23,562 ECtHR judgments (15,113 English + 8,449 French), excluding 34,883 admissibility decisions and 10,263 former Commission decisions.",
+      "Multi-clause conclusions (16,785 judgments) are parsed clause-by-clause with a bilingual (EN/FR) parser rather than positional pairing with the article list."
+    ],
+    "judgmentDenominatorStats": {
+      "judgments_with_conclusion": 23323,
+      "multi_clause_conclusion_judgments": 16785,
+      "judgments_with_parsed_merits_outcome": 21637,
+      "judgments_with_at_least_one_violation": 19760,
+      "turkey_judgments": 3761,
+      "turkey_judgments_with_violation": 3314,
+      "multi_application_judgments": 2350,
+      "judgments_without_conclusion": 239,
+      "judgments_procedural_or_just_satisfaction_only": 1925,
+      "judgments_with_no_violation_only": 1877,
+      "turkey_judgments_no_violation_only": 96,
+      "multi_respondent_judgments": 80
+    },
+    "grandChamberBackbone": {
+      "totalGrandChamberJudgments": 478,
+      "withPopulatedSclField": 470,
+      "topCitedPrecedentsWithinGrandChamber": [
+        {
+          "caseName": "K. and T. v. Finland",
+          "citingGrandChamberJudgments": 57
+        },
+        {
+          "caseName": "Broniowski v. Poland",
+          "citingGrandChamberJudgments": 44
+        },
+        {
+          "caseName": "Beyeler v. Italy",
+          "citingGrandChamberJudgments": 40
+        },
+        {
+          "caseName": "Ireland v. the United Kingdom",
+          "citingGrandChamberJudgments": 39
+        },
+        {
+          "caseName": "Selmouni v. France",
+          "citingGrandChamberJudgments": 37
+        },
+        {
+          "caseName": "Akdivar and Others v. Turkey",
+          "citingGrandChamberJudgments": 36
+        },
+        {
+          "caseName": "Amuur v. France",
+          "citingGrandChamberJudgments": 36
+        },
+        {
+          "caseName": "Stec and Others v. the United Kingdom",
+          "citingGrandChamberJudgments": 34
+        },
+        {
+          "caseName": "Labita v. Italy",
+          "citingGrandChamberJudgments": 34
+        },
+        {
+          "caseName": "Kudla v. Poland",
+          "citingGrandChamberJudgments": 32
+        },
+        {
+          "caseName": "James and Others v. the United Kingdom",
+          "citingGrandChamberJudgments": 29
+        },
+        {
+          "caseName": "Engel and Others v. the Netherlands",
+          "citingGrandChamberJudgments": 29
+        },
+        {
+          "caseName": "Iatridis v. Greece",
+          "citingGrandChamberJudgments": 29
+        },
+        {
+          "caseName": "Soering v. the United Kingdom",
+          "citingGrandChamberJudgments": 29
+        },
+        {
+          "caseName": "Cyprus v. Turkey",
+          "citingGrandChamberJudgments": 28
+        },
+        {
+          "caseName": "Scordino v. Italy",
+          "citingGrandChamberJudgments": 28
+        },
+        {
+          "caseName": "Öcalan v. Turkey",
+          "citingGrandChamberJudgments": 28
+        },
+        {
+          "caseName": "D.H. and Others v. the Czech Republic",
+          "citingGrandChamberJudgments": 28
+        },
+        {
+          "caseName": "Christine Goodwin v. the United Kingdom",
+          "citingGrandChamberJudgments": 28
+        },
+        {
+          "caseName": "Golder v. the United Kingdom",
+          "citingGrandChamberJudgments": 28
+        },
+        {
+          "caseName": "Pretty v. the United Kingdom",
+          "citingGrandChamberJudgments": 27
+        },
+        {
+          "caseName": "Ilascu and Others v. Moldova and Russia",
+          "citingGrandChamberJudgments": 27
+        },
+        {
+          "caseName": "Chahal v. the United Kingdom",
+          "citingGrandChamberJudgments": 27
+        },
+        {
+          "caseName": "Sejdovic v. Italy",
+          "citingGrandChamberJudgments": 26
+        },
+        {
+          "caseName": "Waite and Kennedy v. Germany",
+          "citingGrandChamberJudgments": 24
+        }
+      ]
+    },
+    "articleDistributions": [
+      {
+        "article": "Art.6",
+        "moduleCode": "M7",
+        "violationJudgments": 11009,
+        "noViolationJudgments": 1232,
+        "totalMeritsEvaluations": 12241,
+        "violationSharePct": 89.9,
+        "turkeyViolationJudgments": 1460,
+        "turkeyNoViolationJudgments": 83,
+        "turkeyShareOfViolationsPct": 13.3
+      },
+      {
+        "article": "P1-Art.1",
+        "moduleCode": "M9",
+        "violationJudgments": 3583,
+        "noViolationJudgments": 310,
+        "totalMeritsEvaluations": 3893,
+        "violationSharePct": 92.0,
+        "turkeyViolationJudgments": 686,
+        "turkeyNoViolationJudgments": 21,
+        "turkeyShareOfViolationsPct": 19.1
+      },
+      {
+        "article": "Art.3",
+        "moduleCode": "M5",
+        "violationJudgments": 2840,
+        "noViolationJudgments": 835,
+        "totalMeritsEvaluations": 3675,
+        "violationSharePct": 77.3,
+        "turkeyViolationJudgments": 412,
+        "turkeyNoViolationJudgments": 165,
+        "turkeyShareOfViolationsPct": 14.5
+      },
+      {
+        "article": "Art.5",
+        "moduleCode": "M6",
+        "violationJudgments": 2769,
+        "noViolationJudgments": 571,
+        "totalMeritsEvaluations": 3340,
+        "violationSharePct": 82.9,
+        "turkeyViolationJudgments": 484,
+        "turkeyNoViolationJudgments": 74,
+        "turkeyShareOfViolationsPct": 17.5
+      },
+      {
+        "article": "Art.13",
+        "moduleCode": "M9",
+        "violationJudgments": 2575,
+        "noViolationJudgments": 275,
+        "totalMeritsEvaluations": 2850,
+        "violationSharePct": 90.4,
+        "turkeyViolationJudgments": 275,
+        "turkeyNoViolationJudgments": 33,
+        "turkeyShareOfViolationsPct": 10.7
+      },
+      {
+        "article": "Art.8",
+        "moduleCode": "M8",
+        "violationJudgments": 1547,
+        "noViolationJudgments": 578,
+        "totalMeritsEvaluations": 2125,
+        "violationSharePct": 72.8,
+        "turkeyViolationJudgments": 139,
+        "turkeyNoViolationJudgments": 45,
+        "turkeyShareOfViolationsPct": 9.0
+      },
+      {
+        "article": "Art.10",
+        "moduleCode": "M8",
+        "violationJudgments": 926,
+        "noViolationJudgments": 224,
+        "totalMeritsEvaluations": 1150,
+        "violationSharePct": 80.5,
+        "turkeyViolationJudgments": 392,
+        "turkeyNoViolationJudgments": 24,
+        "turkeyShareOfViolationsPct": 42.3
+      },
+      {
+        "article": "Art.2",
+        "moduleCode": "M5",
+        "violationJudgments": 902,
+        "noViolationJudgments": 303,
+        "totalMeritsEvaluations": 1205,
+        "violationSharePct": 74.9,
+        "turkeyViolationJudgments": 248,
+        "turkeyNoViolationJudgments": 118,
+        "turkeyShareOfViolationsPct": 27.5
+      },
+      {
+        "article": "Art.11",
+        "moduleCode": "M8",
+        "violationJudgments": 324,
+        "noViolationJudgments": 68,
+        "totalMeritsEvaluations": 392,
+        "violationSharePct": 82.7,
+        "turkeyViolationJudgments": 108,
+        "turkeyNoViolationJudgments": 21,
+        "turkeyShareOfViolationsPct": 33.3
+      },
+      {
+        "article": "Art.14",
+        "moduleCode": "M9",
+        "violationJudgments": 289,
+        "noViolationJudgments": 300,
+        "totalMeritsEvaluations": 589,
+        "violationSharePct": 49.1,
+        "turkeyViolationJudgments": 18,
+        "turkeyNoViolationJudgments": 79,
+        "turkeyShareOfViolationsPct": 6.2
+      },
+      {
+        "article": "Art.34",
+        "moduleCode": "M1",
+        "violationJudgments": 146,
+        "noViolationJudgments": 114,
+        "totalMeritsEvaluations": 260,
+        "violationSharePct": 56.2,
+        "turkeyViolationJudgments": 5,
+        "turkeyNoViolationJudgments": 13,
+        "turkeyShareOfViolationsPct": 3.4
+      },
+      {
+        "article": "P1-Art.3",
+        "moduleCode": "M9",
+        "violationJudgments": 103,
+        "noViolationJudgments": 26,
+        "totalMeritsEvaluations": 129,
+        "violationSharePct": 79.8,
+        "turkeyViolationJudgments": 12,
+        "turkeyNoViolationJudgments": 5,
+        "turkeyShareOfViolationsPct": 11.7
+      },
+      {
+        "article": "Art.9",
+        "moduleCode": "M8",
+        "violationJudgments": 100,
+        "noViolationJudgments": 39,
+        "totalMeritsEvaluations": 139,
+        "violationSharePct": 71.9,
+        "turkeyViolationJudgments": 13,
+        "turkeyNoViolationJudgments": 5,
+        "turkeyShareOfViolationsPct": 13.0
+      },
+      {
+        "article": "P4-Art.2",
+        "moduleCode": "M9",
+        "violationJudgments": 88,
+        "noViolationJudgments": 17,
+        "totalMeritsEvaluations": 105,
+        "violationSharePct": 83.8,
+        "turkeyViolationJudgments": 0,
+        "turkeyNoViolationJudgments": 0,
+        "turkeyShareOfViolationsPct": 0.0
+      },
+      {
+        "article": "Art.7",
+        "moduleCode": "M7",
+        "violationJudgments": 54,
+        "noViolationJudgments": 69,
+        "totalMeritsEvaluations": 123,
+        "violationSharePct": 43.9,
+        "turkeyViolationJudgments": 5,
+        "turkeyNoViolationJudgments": 13,
+        "turkeyShareOfViolationsPct": 9.3
+      },
+      {
+        "article": "Art.38",
+        "moduleCode": "M4",
+        "violationJudgments": 42,
+        "noViolationJudgments": 19,
+        "totalMeritsEvaluations": 61,
+        "violationSharePct": 68.9,
+        "turkeyViolationJudgments": 10,
+        "turkeyNoViolationJudgments": 2,
+        "turkeyShareOfViolationsPct": 23.8
+      },
+      {
+        "article": "P7-Art.4",
+        "moduleCode": "M9",
+        "violationJudgments": 39,
+        "noViolationJudgments": 18,
+        "totalMeritsEvaluations": 57,
+        "violationSharePct": 68.4,
+        "turkeyViolationJudgments": 0,
+        "turkeyNoViolationJudgments": 0,
+        "turkeyShareOfViolationsPct": 0.0
+      },
+      {
+        "article": "P1-Art.2",
+        "moduleCode": "M9",
+        "violationJudgments": 32,
+        "noViolationJudgments": 25,
+        "totalMeritsEvaluations": 57,
+        "violationSharePct": 56.1,
+        "turkeyViolationJudgments": 10,
+        "turkeyNoViolationJudgments": 3,
+        "turkeyShareOfViolationsPct": 31.2
+      }
+    ],
+    "articleCoViolations": [
+      {
+        "articleA": "Art.6",
+        "articleB": "P1-Art.1",
+        "coViolationJudgments": 1772
+      },
+      {
+        "articleA": "Art.13",
+        "articleB": "Art.6",
+        "coViolationJudgments": 1390
+      },
+      {
+        "articleA": "Art.13",
+        "articleB": "Art.3",
+        "coViolationJudgments": 814
+      },
+      {
+        "articleA": "Art.3",
+        "articleB": "Art.5",
+        "coViolationJudgments": 789
+      },
+      {
+        "articleA": "Art.5",
+        "articleB": "Art.6",
+        "coViolationJudgments": 527
+      },
+      {
+        "articleA": "Art.13",
+        "articleB": "Art.5",
+        "coViolationJudgments": 444
+      },
+      {
+        "articleA": "Art.3",
+        "articleB": "Art.6",
+        "coViolationJudgments": 336
+      },
+      {
+        "articleA": "Art.13",
+        "articleB": "Art.2",
+        "coViolationJudgments": 324
+      },
+      {
+        "articleA": "Art.2",
+        "articleB": "Art.3",
+        "coViolationJudgments": 304
+      },
+      {
+        "articleA": "Art.13",
+        "articleB": "Art.8",
+        "coViolationJudgments": 266
+      },
+      {
+        "articleA": "Art.13",
+        "articleB": "P1-Art.1",
+        "coViolationJudgments": 264
+      },
+      {
+        "articleA": "Art.2",
+        "articleB": "Art.5",
+        "coViolationJudgments": 248
+      },
+      {
+        "articleA": "Art.10",
+        "articleB": "Art.6",
+        "coViolationJudgments": 208
+      },
+      {
+        "articleA": "Art.6",
+        "articleB": "Art.8",
+        "coViolationJudgments": 204
+      },
+      {
+        "articleA": "Art.3",
+        "articleB": "Art.8",
+        "coViolationJudgments": 183
+      }
+    ],
+    "topRespondents": [
+      {
+        "respondent": "TUR",
+        "judgments": 3761,
+        "judgmentsWithViolation": 3314,
+        "violationSharePct": 88.1
+      },
+      {
+        "respondent": "RUS",
+        "judgments": 2908,
+        "judgmentsWithViolation": 2736,
+        "violationSharePct": 94.1
+      },
+      {
+        "respondent": "ITA",
+        "judgments": 2428,
+        "judgmentsWithViolation": 1862,
+        "violationSharePct": 76.7
+      },
+      {
+        "respondent": "ROU",
+        "judgments": 1592,
+        "judgmentsWithViolation": 1393,
+        "violationSharePct": 87.5
+      },
+      {
+        "respondent": "UKR",
+        "judgments": 1531,
+        "judgmentsWithViolation": 1494,
+        "violationSharePct": 97.6
+      },
+      {
+        "respondent": "POL",
+        "judgments": 1197,
+        "judgmentsWithViolation": 1009,
+        "violationSharePct": 84.3
+      },
+      {
+        "respondent": "FRA",
+        "judgments": 1051,
+        "judgmentsWithViolation": 751,
+        "violationSharePct": 71.5
+      },
+      {
+        "respondent": "GRC",
+        "judgments": 1050,
+        "judgmentsWithViolation": 933,
+        "violationSharePct": 88.9
+      },
+      {
+        "respondent": "BGR",
+        "judgments": 740,
+        "judgmentsWithViolation": 661,
+        "violationSharePct": 89.3
+      },
+      {
+        "respondent": "HUN",
+        "judgments": 589,
+        "judgmentsWithViolation": 556,
+        "violationSharePct": 94.4
+      },
+      {
+        "respondent": "GBR",
+        "judgments": 557,
+        "judgmentsWithViolation": 324,
+        "violationSharePct": 58.2
+      },
+      {
+        "respondent": "MDA",
+        "judgments": 482,
+        "judgmentsWithViolation": 454,
+        "violationSharePct": 94.2
+      }
+    ],
+    "parserValidation100": {
+      "sampleSize": 100,
+      "seed": 20261212,
+      "languageSplit": {
+        "HEJUD": 60,
+        "HFJUD": 40
+      },
+      "unparsedMeritClausesAcrossAll23562Judgments": 0,
+      "auditMismatches": 0
+    }
+  },
+  "post2021OfficialSupplement": {
+    "windowStart": "2021-02-26",
+    "windowEnd": "2026-12-12",
+    "ecthrJudgmentsEng": 7415,
+    "ecthrJudgmentsFra": 7343,
+    "grandChamberJudgmentsEng": 50,
+    "turkeyJudgmentsEng": 437,
+    "status": "live_hudoc_api_verified"
+  }
+}

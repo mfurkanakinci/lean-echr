@@ -17,15 +17,18 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build` |
 | Formalized modules | `13` (`4` core + `9` Level-3 reasoning) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `723` (`534` universal, `49` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Public axiom-clean theorems | `725` (`536` universal, `49` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
-| Kernel-rejected negative controls | `24 / 24` (`NC01`–`NC24`) | `python3 tools/run_negative_controls.py --check` |
+| Kernel-rejected negative controls | `25 / 25` (`NC01`–`NC25`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional treaty & Rules of Court checks | `45 / 45` (`ECHR-A01`–`ECHR-A45`) | `python3 tools/verify_treaty_anchors.py --check` |
 | Formal Blueprint matrix nodes | `10 / 10` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
 | Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
 | Lean–TypeScript golden parity (Level 2) | `85 / 85` assertions (20 deadlines + 65 aims) | `node tools/verify_golden.mjs` |
-| HUDOC external ECtHR benchmark cases | `24 / 24` verified across all 9 modules (`M1`–`M9`) | `node tools/verify_external_cases.mjs` |
+| HUDOC-verified scenario suite | `24 / 24` unique official HUDOC IDs (`M1`–`M9`) | `node tools/verify_external_cases.mjs` |
+| Independent 30-case HUDOC pilot | `30 / 30` disjoint HUDOC landmarks (`27` Lean × 16 + `3` scope boundaries) | `node tools/verify_independent_pilot_30.mjs --check-lean` |
 | Cataloged Convention & Protocol articles | `57` (`21` textual cross-refs, `2` doctrinal links) | `cd lean && lake exe echr` |
+
+> **Epistemological separation:** Formal Lean 4 proofs (`lean/`, `results/axiom_audit.json`, `results/blueprint.json`, `results/atlas_16.json`) are strictly separated from the companion empirical case-law datasets (`results/hudoc_empirical_map.json` covering 23,562 ECtHR judgments from 1960–2021 + post-2021 live HUDOC counts, and `results/aym_echr_bridge.json` containing anonymized aggregate Turkish Constitutional Court citation statistics). Case frequency is never treated as a criterion of legal validity.
 
 ## Architecture
 
@@ -45,7 +48,7 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Core | `Echr.Core.Verdict` | 4-valued `Verdict`, `WellFormedFields`, associative `TracedVerdict`, non-blank guards | 33 | — |
 | Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
 | Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, paragraph derogability | 6 | — |
-| M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Silih*/*Janowiec*, *Quark Fishing* | 90 | `NC01`–`NC02` |
+| M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Belilos*, *Silih*/*Janowiec*, *Quark Fishing* | 92 | `NC01`–`NC02`, `NC25` |
 | M2 | `Echr.Reasoning.AdmissibilityDefeasible` | Arts. 34–35, 4/6-month rule (*Orhan*), COVID extensions (*Saakashvili*/*Kryuk*/*Hajili*), Rule 47 | 78 | `NC03`–`NC05` |
 | M3 | `Echr.Reasoning.DerogationAbuseDefeasible` | Arts. 15–18, non-derogable hard core, *Perincek*/*Piermont*, *Merabishvili*/*Demirtas No. 2* | 72 | `NC06`–`NC08` |
 | M4 | `Echr.Reasoning.RemediesExecutionDefeasible` | Rule 39, Art. 37 / Rule 43, Art. 41 / Rule 60, Art. 30 / Rule 72, Art. 43, Art. 46 / Rule 61, P16 | 72 | `NC09`–`NC10` |

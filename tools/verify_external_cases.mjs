@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * HUDOC kaynakli 24 bagimsiz AIHM kararini (M1-M9 + sure/kapali amac)
+ * HUDOC kaynakli 24 icthat senaryosunu ve belge kimligi kayitlarini
+ * (M1-M9 + sure/kapali amac) hem resmi HUDOC provenance kaydina,
  * hem TypeScript hesap cekirdegine hem de derlenmis Lean 4 `atlas_16.json`
  * ciktisina karsi deterministik olarak dogrular.
  *
@@ -30,7 +31,15 @@ if (!calcPath) {
 
 const calc = await import(pathToFileURL(calcPath).href);
 const suite = JSON.parse(readFileSync(join(outDir, 'external_legal_cases.json'), 'utf8'));
+const registry = JSON.parse(readFileSync(join(outDir, 'hudoc_provenance_registry.json'), 'utf8'));
 const atlas = JSON.parse(readFileSync(join(outDir, 'atlas_16.json'), 'utf8'));
+
+const VALID_VERIFICATION_TYPES = new Set([
+  'case_reproduction',
+  'pedagogical_scenario',
+  'normative_table_check',
+  'atlas_doctrinal_scenario',
+]);
 
 function assert(cond, msg) {
   if (!cond) {
@@ -42,12 +51,40 @@ function assert(cond, msg) {
 const atlasMap = new Map(atlas.cases.map((c) => [c.id, c]));
 const aimMap = new Map(calc.CLOSED_AIM_MATRIX.map((r) => [r.id, r]));
 const seenModules = new Set();
+const seenHudocIds = new Set();
+const typeCounts = {};
 
 for (const item of suite.cases) {
   assert(
-    typeof item.hudocUrl === 'string' && item.hudocUrl.startsWith('https://hudoc.echr.coe.int/'),
-    `${item.id}: invalid HUDOC URL`,
+    typeof item.hudocItemId === 'string' && /^001-\d+$/.test(item.hudocItemId),
+    `${item.id}: missing or malformed hudocItemId`,
   );
+  assert(!seenHudocIds.has(item.hudocItemId), `${item.id}: duplicate hudocItemId ${item.hudocItemId}`);
+  seenHudocIds.add(item.hudocItemId);
+
+  const reg = registry.documents?.[item.hudocItemId];
+  assert(Boolean(reg), `${item.id}: hudocItemId ${item.hudocItemId} missing from hudoc_provenance_registry.json`);
+  assert(
+    item.hudocUrl === `https://hudoc.echr.coe.int/eng?i=${item.hudocItemId}`,
+    `${item.id}: hudocUrl mismatch (expected ${reg.hudocUrl}, got ${item.hudocUrl})`,
+  );
+  assert(
+    item.appNo === reg.appno,
+    `${item.id}: appNo mismatch against official HUDOC registry (${item.appNo} != ${reg.appno})`,
+  );
+  assert(
+    item.judgmentDate === reg.kpdate,
+    `${item.id}: judgmentDate mismatch against official HUDOC registry (${item.judgmentDate} != ${reg.kpdate})`,
+  );
+  assert(
+    typeof item.sourceParagraphs === 'string' && item.sourceParagraphs.trim().length > 0,
+    `${item.id}: missing sourceParagraphs`,
+  );
+  assert(
+    VALID_VERIFICATION_TYPES.has(item.verificationType),
+    `${item.id}: invalid verificationType ${item.verificationType}`,
+  );
+  typeCounts[item.verificationType] = (typeCounts[item.verificationType] || 0) + 1;
   seenModules.add(item.moduleCode);
 
   if (item.kind === 'deadline') {
@@ -84,10 +121,15 @@ for (const item of suite.cases) {
 }
 
 assert(suite.cases.length === suite.totalCases, 'totalCases count mismatch');
+assert(seenHudocIds.size === suite.uniqueHudocDocuments, 'uniqueHudocDocuments count mismatch');
 for (const mod of ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9']) {
-  assert(seenModules.has(mod), `Missing HUDOC external benchmark coverage for ${mod}`);
+  assert(seenModules.has(mod), `Missing HUDOC benchmark coverage for ${mod}`);
 }
 
+const breakdownStr = Object.entries(typeCounts)
+  .map(([k, v]) => `${k}=${v}`)
+  .join(', ');
+
 console.log(
-  `OK: ${suite.cases.length}/${suite.totalCases} HUDOC external ECtHR benchmark cases verified across all 9 modules (M1-M9).`,
+  `OK: ${suite.cases.length}/${suite.totalCases} HUDOC-verified scenarios (${seenHudocIds.size} unique official HUDOC IDs; ${breakdownStr}) passed across all 9 modules (M1-M9).`,
 );

@@ -5,11 +5,11 @@
     "totalNodes": 10,
     "totalModules": 13,
     "reasoningModules": 9,
-    "totalPublicTheorems": 723,
-    "universalTheorems": 534,
+    "totalPublicTheorems": 725,
+    "universalTheorems": 536,
     "concreteCaseTheorems": 189,
     "zeroAxiomTheorems": 49,
-    "totalNegativeControls": 24,
+    "totalNegativeControls": 25,
     "totalTreatyAnchors": 45,
     "allClean": true
   },
@@ -147,7 +147,8 @@
       ],
       "negativeControls": [
         "NC01",
-        "NC02"
+        "NC02",
+        "NC25"
       ],
       "treatyAnchors": [
         "ECHR-A01",
@@ -159,7 +160,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 90,
+      "theoremCount": 92,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -185,6 +186,16 @@
         {
           "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
           "theorem": "r4_1_interState_art33_art18_rejects_absolute_rights_and_accepts_restrictable",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
+          "theorem": "default_art57_reservation_input_never_valid_and_never_bars_jurisdiction",
+          "verified": true
+        },
+        {
+          "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
+          "theorem": "belilos_characterisation_and_withdrawn_reservation_preserve_jurisdiction",
           "verified": true
         }
       ]

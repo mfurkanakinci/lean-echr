@@ -1,7 +1,7 @@
 {
   "verifiedDate": "2026-12-12",
-  "totalControls": 24,
-  "rejectedByKernel": 24,
+  "totalControls": 25,
+  "rejectedByKernel": 25,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -219,6 +219,15 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC24_P7Art4DuplicateFinalProsecutionNoCloseConnection.lean:29:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC25",
+      "file": "lean/NegativeControls/NC25_Art57EmptyReservationCoercedValid.lean",
+      "provision": "ECHR Art. 57 — Unpopulated Reservation Defaults",
+      "falseClaim": "Falsely claims that an empty/unpopulated `Art57ReservationInput` (`{}`) silently evaluates as a valid Art. 57 reservation (`.sat`) capable of stripping *ratione materiae* jurisdiction.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC25_Art57EmptyReservationCoercedValid.lean:15:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

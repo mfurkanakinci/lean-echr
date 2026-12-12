@@ -1,0 +1,615 @@
+{
+  "version": "2026-12-12.2",
+  "epistemologicalNoteTr": "Bu dosya yalnızca anonimleştirilmiş toplu AYM-AİHM atıf istatistiklerini içerir. Ham AYM karar metni, karar kimliği veya iç sistem bilgisi bulunmaz. 5'ten küçük hücreler yayımlanmaz.",
+  "epistemologicalNoteEn": "This file contains anonymized aggregate Turkish Constitutional Court (AYM) to ECtHR citation statistics only. No raw domestic decision texts, IDs, or internal metadata are included; cells with n < 5 are suppressed.",
+  "coverage": {
+    "totalAymDecisions": 22630,
+    "aymDecisionsWithCitationMetadata": 19320,
+    "aymDecisionsCitingEcthr": 3784,
+    "totalEcthrCitationOccurrences": 21418,
+    "distinctEcthrApplicationNumbersCited": 2965,
+    "matchedApplicationNumbersIn1960to2021Snapshot": 2759,
+    "unmatchedApplicationNumbers": 206,
+    "localSnapshotWindow": "1960-11-14 to 2021-02-25"
+  },
+  "disambiguation": {
+    "totalResolvedToSingleHudocDocument": 20872,
+    "resolvedRatePct": 97.45,
+    "unresolvedMultiDocument": 94,
+    "missingIn1960to2021Snapshot": 452,
+    "byMethod": {
+      "exact_date": 11466,
+      "single_doc": 8652,
+      "year_match": 455,
+      "gc_formation": 140,
+      "missing_in_local": 452,
+      "unresolved_multi": 94,
+      "title_and_judgment_pref": 125,
+      "dec_type": 34
+    },
+    "stratifiedAudit100": {
+      "sampleSize": 100,
+      "seed": 20261212,
+      "strata": {
+        "single": 30,
+        "multi_resolved": 40,
+        "multi_unresolved": 20,
+        "missing": 10
+      },
+      "multiResolvedNearWindowExactMatch": "40/40 (100.0%)",
+      "singleDocCaseMatch": "30/30 (100.0%; includes Art. 44 § 2 finality-date citations)",
+      "paragraphRefPresentInSamplePct": 86.0,
+      "noteTr": "Tekil ve çoklu ayrıştırılmış katmanlarda belge eşleştirme hatası saptanmadı. Ayrıştırılamayan 94 çoklu atıf (%0,44) yanlış eşleştirmeyi önlemek için bilinçli olarak dışarıda bırakıldı.",
+      "noteEn": "No document misattribution was found in the single-doc or multi-resolved audit strata; 94 ambiguous multi-document citations (0.44%) are intentionally kept unresolved to avoid false attribution."
+    }
+  },
+  "citationFunctions": {
+    "counts": {
+      "relevant_law_section": 7633,
+      "party_or_ministry_submission": 2503,
+      "majority_reasoning": 9259,
+      "dissent_or_separate_opinion": 2023
+    },
+    "sharesPct": {
+      "relevant_law_section": 35.6,
+      "party_or_ministry_submission": 11.7,
+      "majority_reasoning": 43.2,
+      "dissent_or_separate_opinion": 9.4
+    },
+    "caveatTr": "Atıfların %21,1'i taraf/Bakanlık görüşünde veya karşıoyda geçmektedir. Bu ayrım yapılmadan ham başvuru numarası sıklığı mahkeme gerekçesi olarak yorumlanmamalıdır.",
+    "caveatEn": "21.1% of citations appear in party/ministry submissions or dissenting/separate opinions; raw application-number counts must not be conflated with majority reasoning."
+  },
+  "moduleDistribution": {
+    "allDisambiguatedCitations": {
+      "M1": 2698,
+      "M2": 6637,
+      "M3": 1014,
+      "M4": 12138,
+      "M5": 5931,
+      "M6": 3370,
+      "M7": 10672,
+      "M8": 8061,
+      "M9": 10157
+    },
+    "reasoningAndRelevantLawOnly": {
+      "M1": 2082,
+      "M2": 5218,
+      "M3": 786,
+      "M4": 9618,
+      "M5": 4912,
+      "M6": 2637,
+      "M7": 8163,
+      "M8": 6455,
+      "M9": 8150
+    }
+  },
+  "topDisambiguatedLandmarks": [
+    {
+      "hudocItemId": "001-57499",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57499",
+      "title": "HANDYSIDE v. THE UNITED KINGDOM",
+      "date": "1976-12-07",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "GBR",
+      "articles": [
+        "10",
+        "10-1",
+        "10-2",
+        "P1-1",
+        "18",
+        "14+P1-1",
+        "14",
+        "14+10"
+      ],
+      "modules": [
+        "M3",
+        "M8",
+        "M9"
+      ],
+      "totalCitations": 182,
+      "reasoningCitations": 146,
+      "distinctAymDecisions": 182,
+      "formation": "Plenary Court"
+    },
+    {
+      "hudocItemId": "001-57496",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57496",
+      "title": "GOLDER v. THE UNITED KINGDOM",
+      "date": "1975-02-21",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "GBR",
+      "articles": [
+        "6",
+        "6-1",
+        "8",
+        "8-2",
+        "8-1",
+        "41"
+      ],
+      "modules": [
+        "M4",
+        "M7",
+        "M8"
+      ],
+      "totalCitations": 173,
+      "reasoningCitations": 144,
+      "distinctAymDecisions": 173,
+      "formation": "Plenary Court"
+    },
+    {
+      "hudocItemId": "001-67614",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-67614",
+      "title": "ÖNERYILDIZ v. TURKEY",
+      "date": "2004-11-30",
+      "doctype": "HEJUD",
+      "isGrandChamber": true,
+      "respondent": "TUR",
+      "articles": [
+        "2",
+        "2-1",
+        "13",
+        "13+2",
+        "13+P1-1",
+        "41",
+        "P1-1",
+        "P1-1-1"
+      ],
+      "modules": [
+        "M4",
+        "M5",
+        "M9"
+      ],
+      "totalCitations": 151,
+      "reasoningCitations": 132,
+      "distinctAymDecisions": 151,
+      "formation": "Grand Chamber"
+    },
+    {
+      "hudocItemId": "001-58559",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-58559",
+      "title": "LABITA v. ITALY",
+      "date": "2000-04-06",
+      "doctype": "HEJUD",
+      "isGrandChamber": true,
+      "respondent": "ITA",
+      "articles": [
+        "3",
+        "5",
+        "5-1",
+        "5-3",
+        "6",
+        "6-3",
+        "8",
+        "8-1"
+      ],
+      "modules": [
+        "M1",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8",
+        "M9"
+      ],
+      "totalCitations": 136,
+      "reasoningCitations": 124,
+      "distinctAymDecisions": 136,
+      "formation": "Grand Chamber"
+    },
+    {
+      "hudocItemId": "001-58287",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-58287",
+      "title": "SELMOUNI v. FRANCE",
+      "date": "1999-07-28",
+      "doctype": "HEJUD",
+      "isGrandChamber": true,
+      "respondent": "FRA",
+      "articles": [
+        "3",
+        "6",
+        "6-1",
+        "35",
+        "35-1",
+        "41"
+      ],
+      "modules": [
+        "M2",
+        "M4",
+        "M5",
+        "M7"
+      ],
+      "totalCitations": 117,
+      "reasoningCitations": 109,
+      "distinctAymDecisions": 117,
+      "formation": "Grand Chamber"
+    },
+    {
+      "hudocItemId": "001-101212",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-101212",
+      "title": "ÖZPINAR c. TURQUIE",
+      "date": "2010-10-19",
+      "doctype": "HFJUD",
+      "isGrandChamber": false,
+      "respondent": "TUR",
+      "articles": [
+        "8",
+        "8-1",
+        "8-2",
+        "13",
+        "13+8",
+        "35",
+        "35-1"
+      ],
+      "modules": [
+        "M2",
+        "M8",
+        "M9"
+      ],
+      "totalCitations": 115,
+      "reasoningCitations": 72,
+      "distinctAymDecisions": 115,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-57577",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57577",
+      "title": "SILVER AND OTHERS v. THE UNITED KINGDOM",
+      "date": "1983-03-25",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "GBR",
+      "articles": [
+        "6",
+        "6-1",
+        "8",
+        "8-1",
+        "8-2",
+        "10",
+        "10-1",
+        "13"
+      ],
+      "modules": [
+        "M7",
+        "M8",
+        "M9"
+      ],
+      "totalCitations": 114,
+      "reasoningCitations": 79,
+      "distinctAymDecisions": 114,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-99015",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-99015",
+      "title": "GÄFGEN v. GERMANY",
+      "date": "2010-06-01",
+      "doctype": "HEJUD",
+      "isGrandChamber": true,
+      "respondent": "DEU",
+      "articles": [
+        "3",
+        "6",
+        "6-1",
+        "6-3",
+        "34",
+        "35",
+        "35-1"
+      ],
+      "modules": [
+        "M1",
+        "M2",
+        "M5",
+        "M7"
+      ],
+      "totalCitations": 112,
+      "reasoningCitations": 103,
+      "distinctAymDecisions": 112,
+      "formation": "Grand Chamber"
+    },
+    {
+      "hudocItemId": "001-70442",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-70442",
+      "title": "HIRST v. THE UNITED KINGDOM (No. 2)",
+      "date": "2005-10-06",
+      "doctype": "HEJUD",
+      "isGrandChamber": true,
+      "respondent": "GBR",
+      "articles": [
+        "10",
+        "10-1",
+        "14+P1-3",
+        "14",
+        "P1-3",
+        "41"
+      ],
+      "modules": [
+        "M4",
+        "M8",
+        "M9"
+      ],
+      "totalCitations": 112,
+      "reasoningCitations": 97,
+      "distinctAymDecisions": 112,
+      "formation": "Grand Chamber"
+    },
+    {
+      "hudocItemId": "001-58123",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-58123",
+      "title": "RANINEN v. FINLAND",
+      "date": "1997-12-16",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "FIN",
+      "articles": [
+        "5",
+        "5-1",
+        "5-2",
+        "3",
+        "8",
+        "8-1",
+        "26",
+        "35"
+      ],
+      "modules": [
+        "M2",
+        "M5",
+        "M6",
+        "M8"
+      ],
+      "totalCitations": 103,
+      "reasoningCitations": 102,
+      "distinctAymDecisions": 103,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-57507",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57507",
+      "title": "JAMES AND OTHERS v. THE UNITED KINGDOM",
+      "date": "1986-02-21",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "GBR",
+      "articles": [
+        "P1-1",
+        "P1-1-1",
+        "14+P1-1",
+        "14",
+        "6",
+        "6-1",
+        "13",
+        "5"
+      ],
+      "modules": [
+        "M6",
+        "M7",
+        "M9"
+      ],
+      "totalCitations": 101,
+      "reasoningCitations": 80,
+      "distinctAymDecisions": 101,
+      "formation": "Plenary Court"
+    },
+    {
+      "hudocItemId": "001-126355",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-126355",
+      "title": "EŞİM v. TURKEY",
+      "date": "2013-09-17",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "TUR",
+      "articles": [
+        "6",
+        "6-1",
+        "41"
+      ],
+      "modules": [
+        "M4",
+        "M7"
+      ],
+      "totalCitations": 101,
+      "reasoningCitations": 77,
+      "distinctAymDecisions": 101,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-105599",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-105599",
+      "title": "AKBAYIR ET AUTRES c. TURQUIE",
+      "date": "2011-06-28",
+      "doctype": "HFDEC",
+      "isGrandChamber": false,
+      "respondent": "TUR",
+      "articles": [
+        "8",
+        "13",
+        "P1-1"
+      ],
+      "modules": [
+        "M8",
+        "M9"
+      ],
+      "totalCitations": 95,
+      "reasoningCitations": 88,
+      "distinctAymDecisions": 95,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-57804",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57804",
+      "title": "COSTELLO-ROBERTS v. THE UNITED KINGDOM",
+      "date": "1993-03-25",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "GBR",
+      "articles": [
+        "3",
+        "8",
+        "8-1",
+        "13"
+      ],
+      "modules": [
+        "M5",
+        "M8",
+        "M9"
+      ],
+      "totalCitations": 94,
+      "reasoningCitations": 93,
+      "distinctAymDecisions": 94,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-58137",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-58137",
+      "title": "EDIFICACIONES MARCH GALLEGO S.A. v. SPAIN",
+      "date": "1998-02-19",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "ESP",
+      "articles": [
+        "6",
+        "6-1"
+      ],
+      "modules": [
+        "M7"
+      ],
+      "totalCitations": 93,
+      "reasoningCitations": 63,
+      "distinctAymDecisions": 93,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-61828",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-61828",
+      "title": "BRONIOWSKI v. POLAND",
+      "date": "2004-06-22",
+      "doctype": "HEJUD",
+      "isGrandChamber": true,
+      "respondent": "POL",
+      "articles": [
+        "35",
+        "35-1",
+        "41",
+        "46",
+        "46-2",
+        "P1-1",
+        "P1-1-1"
+      ],
+      "modules": [
+        "M2",
+        "M4",
+        "M9"
+      ],
+      "totalCitations": 89,
+      "reasoningCitations": 83,
+      "distinctAymDecisions": 89,
+      "formation": "Grand Chamber"
+    },
+    {
+      "hudocItemId": "001-79666",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-79666",
+      "title": "ERDOĞAN YAĞIZ v. TURKEY",
+      "date": "2007-03-06",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "TUR",
+      "articles": [
+        "3",
+        "5",
+        "5-1",
+        "5-2",
+        "8",
+        "8-1",
+        "29",
+        "29-3"
+      ],
+      "modules": [
+        "M2",
+        "M4",
+        "M5",
+        "M6",
+        "M8"
+      ],
+      "totalCitations": 86,
+      "reasoningCitations": 85,
+      "distinctAymDecisions": 86,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-78978",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-78978",
+      "title": "MAMMADOV (JALALOGLU) v. AZERBAIJAN",
+      "date": "2007-01-11",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "AZE",
+      "articles": [
+        "3",
+        "13",
+        "14",
+        "29",
+        "29-3",
+        "35",
+        "35-1",
+        "41"
+      ],
+      "modules": [
+        "M2",
+        "M4",
+        "M5",
+        "M9"
+      ],
+      "totalCitations": 83,
+      "reasoningCitations": 79,
+      "distinctAymDecisions": 83,
+      "formation": "Chamber"
+    },
+    {
+      "hudocItemId": "001-57429",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-57429",
+      "title": "BARBERÀ, MESSEGUÉ AND JABARDO v. SPAIN",
+      "date": "1988-12-06",
+      "doctype": "HEJUD",
+      "isGrandChamber": false,
+      "respondent": "ESP",
+      "articles": [
+        "6",
+        "6-1",
+        "6-2",
+        "6-3",
+        "6-3-d",
+        "6-3-b",
+        "6-3-c"
+      ],
+      "modules": [
+        "M7"
+      ],
+      "totalCitations": 82,
+      "reasoningCitations": 58,
+      "distinctAymDecisions": 82,
+      "formation": "Plenary Court"
+    },
+    {
+      "hudocItemId": "001-97978",
+      "hudocUrl": "https://hudoc.echr.coe.int/eng?i=001-97978",
+      "title": "DEPALLE v. FRANCE",
+      "date": "2010-03-29",
+      "doctype": "HEJUD",
+      "isGrandChamber": true,
+      "respondent": "FRA",
+      "articles": [
+        "P1-1",
+        "P1-1-1",
+        "P1-1-2"
+      ],
+      "modules": [
+        "M9"
+      ],
+      "totalCitations": 81,
+      "reasoningCitations": 73,
+      "distinctAymDecisions": 81,
+      "formation": "Grand Chamber"
+    }
+  ]
+}
