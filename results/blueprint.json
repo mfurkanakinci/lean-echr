@@ -3,13 +3,13 @@
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
     "totalNodes": 11,
-    "totalModules": 16,
+    "totalModules": 17,
     "reasoningModules": 9,
-    "totalPublicTheorems": 787,
-    "universalTheorems": 594,
-    "concreteCaseTheorems": 193,
+    "totalPublicTheorems": 800,
+    "universalTheorems": 606,
+    "concreteCaseTheorems": 194,
     "zeroAxiomTheorems": 52,
-    "totalNegativeControls": 27,
+    "totalNegativeControls": 28,
     "totalTreatyAnchors": 45,
     "allClean": true
   },
@@ -37,16 +37,19 @@
         "Echr.Core.Date",
         "Echr.Core.Verdict",
         "Echr.Core.Partial",
+        "Echr.Core.Authority",
         "Echr.Core.Defeasible",
         "Echr.Core.Corpus"
       ],
-      "negativeControls": [],
+      "negativeControls": [
+        "NC28"
+      ],
       "treatyAnchors": [
         "ECHR-A44",
         "ECHR-A45"
       ],
       "dependsOn": [],
-      "theoremCount": 110,
+      "theoremCount": 123,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -82,6 +85,41 @@
         {
           "module": "Echr.Core.Partial",
           "theorem": "audit_monotone_viol_cannot_be_rescued_by_refinement",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "advisory_opinion_never_legally_binding_override",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "committee_never_supersedes_any_precedent",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "chamber_never_supersedes_supreme_court",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "chamber_split_never_auto_resolves",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "art46_infringement_never_supersedes_chamber_merits",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "anachronistic_formation_date_always_violates",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "evalPrecedentAuthority_monotone_sameApplication",
           "verified": true
         },
         {

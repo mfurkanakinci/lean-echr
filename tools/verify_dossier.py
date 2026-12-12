@@ -8,9 +8,10 @@ Combines:
   2) Layer 2 Compiled Lean 4 Verifier (`lean/.lake/build/bin/echr verify --stdin`)
      covering Vertical A (M3 x M6 x M2 x M4) and Vertical B (M5 x M4 x M9 x M2 + M8).
   3) Layer 1 Exhaustive HUDOC Citation Checker (`data/hudoc_complete_catalog.json.gz`,
-     83,078 official judgments, decisions, and advisory-opinion collection records,
-     1955-2026) with strict single-record joint matching and 3-state semantics:
-     `matched` | `mismatch` | `out_of_coverage`.
+     83,089 official judgments, decisions, and advisory-opinion collection records,
+     1955-2026) with 6-tier `originatingbody` institutional formation hierarchy
+     (`GC`, `PL_COURT`, `CH`, `AO`, `CM`, `COMM`, plus `OT` unclassified), strict
+     single-record joint matching, and authoritative `precedent_authority` enrichment.
 
 Exit codes:
   0 = no contradicted/premature claims and no citation mismatches
@@ -268,19 +269,271 @@ def enrich_protocol_claims(claims: list, treaty_reg: dict) -> list:
     return enriched
 
 
-def evaluate_record_against_citation(rec: dict, cit: dict, all_candidates: list) -> tuple[list[str], list[str]]:
+FORMATION_ALIASES = {
+    "GC": "GC",
+    "GRANDCHAMBER": "GC",
+    "GRAND_CHAMBER": "GC",
+    "PL_COURT": "PL_COURT",
+    "PLENARY_COURT": "PL_COURT",
+    "PLENARYCOURT": "PL_COURT",
+    "CH": "CH",
+    "CHAMBER": "CH",
+    "AO": "AO",
+    "ADVISORY": "AO",
+    "ADVISORY_OPINION": "AO",
+    "ADVISORYOPINION": "AO",
+    "CM": "CM",
+    "COMMITTEE": "CM",
+    "COMM": "COMM",
+    "COMMISSION": "COMM",
+    "OT": "OT",
+    "UNCLASSIFIED": "OT",
+    "UNKNOWN": "OT",
+}
+
+
+def normalize_formation_alias(val: str) -> str:
+    raw = (val or "").strip().upper()
+    return FORMATION_ALIASES.get(raw, raw)
+
+
+def extract_appno_set(app_raw: str) -> set[str]:
+    return {p.strip().rstrip("+").strip() for p in (app_raw or "").split(";") if p.strip()}
+
+
+class SchemaError(ValueError):
+    """Raised when caller JSON violates field-type schema (mapped cleanly to exit 1)."""
+
+
+# The only two Article 46 § 4 infringement judgments ever delivered by the ECtHR Grand Chamber:
+#   - 001-193543: Ilgar Mammadov v. Azerbaijan (Art. 46 § 4, 2019-05-29)
+#   - 001-218516: Kavala v. Türkiye (Art. 46 § 4, 2022-07-11)
+KNOWN_ART46_4_ITEMIDS = {"001-193543", "001-218516"}
+
+
+def parse_strict_opt_str(obj: dict, key: str, allow_int: bool = False) -> str:
+    if key not in obj or obj[key] is None:
+        return ""
+    val = obj[key]
+    if isinstance(val, str):
+        return val.strip()
+    if allow_int and isinstance(val, int) and not isinstance(val, bool):
+        return str(val).strip()
+    raise SchemaError(f"Field '{key}': expected string (got {type(val).__name__})")
+
+
+def parse_strict_bool_flag(obj: dict, key: str) -> bool:
+    """Strictly parse optional boolean flags (`claimedBinding`, `claimedNovelPrecedent`, etc.).
+    Accepts bool, 'true'/'false'/'yes'/'no' strings, and 1/0 integers; rejects anything else (exit 1).
+    Prevents string/int coercion bypasses like `"claimedBinding": "true"` silently reading as False.
+    """
+    if key not in obj or obj[key] is None:
+        return False
+    val = obj[key]
+    if isinstance(val, bool):
+        return val
+    if isinstance(val, int) and val in (0, 1):
+        return bool(val)
+    if isinstance(val, str):
+        lo = val.strip().lower()
+        if lo in ("true", "yes", "1"):
+            return True
+        if lo in ("false", "no", "0", ""):
+            return False
+    raise SchemaError(f"Field '{key}': expected boolean (got {val!r})")
+
+
+def classify_hudoc_doc_kind(rec: dict) -> str:
+    k = rec.get("k") or ""
+    if k == "J":
+        return "judgment"
+    if k == "D":
+        return "decision"
+    if k == "A":
+        tl = (rec.get("t") or "").lower()
+        if "legal summary" in tl or "résumé juridique" in tl or "resume juridique" in tl:
+            return "advisory_legal_summary"
+        if (tl.startswith("decision ") or tl.startswith("décision ")) and "summary" not in tl and "résumé" not in tl:
+            return "advisory_request_decision"
+        return "advisory_opinion_text"
+    return "unknown"
+
+
+def is_non_referral_gc_title(title: str) -> bool:
+    tl = (title or "").lower()
+    return any(
+        kw in tl
+        for kw in (
+            "just satisfaction",
+            "satisfaction équitable",
+            "satisfaction equitable",
+            "article 50",
+            "article 46",
+            "revision",
+            "révision",
+            "interpretation",
+            "interprétation",
+        )
+    )
+
+
+def is_art43_merits_gc_candidate(rec: dict) -> bool:
+    """True only when a Grand Chamber judgment is a plausible Art. 43 merits referral
+    (excludes Art. 46 § 4 infringement judgments, Art. 41/50 just-satisfaction judgments,
+    Rule 79-80 revision/interpretation judgments, and records with empty v+nv)."""
+    if rec.get("f") != "GC" or rec.get("k") != "J":
+        return False
+    if rec["id"] in KNOWN_ART46_4_ITEMIDS:
+        return False
+    v_list = rec.get("v") or []
+    nv_list = rec.get("nv") or []
+    if any(x == "46-4" or x.startswith("46-4") for x in v_list):
+        return False
+    if is_non_referral_gc_title(rec.get("t") or ""):
+        return False
+    if not v_list and not nv_list:
+        return False
+    return True
+
+
+def infer_non_referral_proceeding(c_rec: dict, b_rec: dict | None = None) -> str | None:
+    """Detect definite non-referral same-application proceedings directly from HUDOC metadata.
+    Runs even when only `challengerItemId` is supplied (without `baselineItemId`)."""
+    cid = c_rec["id"]
+    cv = c_rec.get("v") or []
+    ct = (c_rec.get("t") or "").lower()
+    if cid in KNOWN_ART46_4_ITEMIDS or any(x == "46-4" or x.startswith("46-4") for x in cv) or "article 46" in ct:
+        return "art46_4_infringement"
+    if any(kw in ct for kw in ("just satisfaction", "satisfaction équitable", "satisfaction equitable", "article 50")):
+        return "art41_just_satisfaction"
+    if any(kw in ct for kw in ("revision", "révision", "interpretation", "interprétation")):
+        return "revision_or_interpretation"
+    if b_rec is not None and c_rec.get("k") != b_rec.get("k") and {c_rec.get("k"), b_rec.get("k")} == {"D", "J"}:
+        return "admissibility_vs_merits"
+    return None
+
+
+def enrich_precedent_authority_claims(claims: list, by_id: dict) -> list:
+    """Authoritatively bind `precedent_authority` claims referencing HUDOC itemids
+    (`challengerItemId`, `baselineItemId`) to the official 83,089-record HUDOC catalog.
+    Caller-supplied formations, dates, doc kinds, or `sameApplication` flags can NEVER
+    override official HUDOC metadata; conflicts are recorded in `internalContradictions`.
+    Both itemid fields are popped after authoritative resolution before invoking Lean.
+    """
+    enriched = []
+    for c in claims:
+        if not isinstance(c, dict):
+            raise SchemaError("Each entry in 'claims' must be a JSON object")
+        c2 = dict(c)
+        if c2.get("kind") == "precedent_authority":
+            conflicts = list(c2.get("internalContradictions") or [])
+            c_rec = None
+            b_rec = None
+            for role, id_key, form_key, date_key, kind_key in (
+                ("challenger", "challengerItemId", "challengerFormation", "challengerDate", "challengerDocKind"),
+                ("baseline", "baselineItemId", "baselineFormation", "baselineDate", "baselineDocKind"),
+            ):
+                if id_key in c2:
+                    raw_id = c2.pop(id_key)
+                    if not isinstance(raw_id, str) or not raw_id.strip():
+                        conflicts.append(
+                            f"HUDOC:invalid_or_null_{role}_itemid ({raw_id!r}); authoritative HUDOC binding failed"
+                        )
+                        c2[form_key] = "OT"
+                        c2.pop(date_key, None)
+                    else:
+                        iid = raw_id.strip()
+                        if iid not in by_id:
+                            conflicts.append(
+                                f"HUDOC:unknown_{role}_itemid '{iid}' not found in {len(by_id):,}-record HUDOC catalog"
+                            )
+                            c2[form_key] = "OT"
+                            c2.pop(date_key, None)
+                        else:
+                            rec = by_id[iid]
+                            if role == "challenger":
+                                c_rec = rec
+                            else:
+                                b_rec = rec
+                            auth_f = rec.get("f") or "OT"
+                            auth_d = rec.get("d") or ""
+                            auth_dk = classify_hudoc_doc_kind(rec)
+                            user_f_raw = parse_strict_opt_str(c2, form_key)
+                            user_f = normalize_formation_alias(user_f_raw)
+                            if user_f and user_f != auth_f:
+                                conflicts.append(
+                                    f"HUDOC:caller_{form_key} '{user_f_raw}' conflicts with official HUDOC formation '{auth_f}' for {iid}"
+                                )
+                            user_d = parse_strict_opt_str(c2, date_key)
+                            if user_d and auth_d and user_d != auth_d:
+                                conflicts.append(
+                                    f"HUDOC:caller_{date_key} '{user_d}' conflicts with official HUDOC date '{auth_d}' for {iid}"
+                                )
+                            user_dk = parse_strict_opt_str(c2, kind_key).lower()
+                            if user_dk and user_dk != auth_dk:
+                                conflicts.append(
+                                    f"HUDOC:caller_{kind_key} '{user_dk}' conflicts with official HUDOC document kind '{auth_dk}' for {iid}"
+                                )
+                            c2[form_key] = auth_f
+                            c2[kind_key] = auth_dk
+                            if auth_d:
+                                c2[date_key] = auth_d
+                            else:
+                                c2.pop(date_key, None)
+            if c_rec is not None and b_rec is not None:
+                c_apps = extract_appno_set(c_rec.get("a") or "")
+                b_apps = extract_appno_set(b_rec.get("a") or "")
+                if c_apps and b_apps:
+                    auth_same = "yes" if bool(c_apps & b_apps) else "no"
+                    raw_user_same = c2.get("sameApplication")
+                    user_same = None
+                    if raw_user_same is True or (isinstance(raw_user_same, str) and raw_user_same.strip().lower() == "yes"):
+                        user_same = "yes"
+                    elif raw_user_same is False or (isinstance(raw_user_same, str) and raw_user_same.strip().lower() == "no"):
+                        user_same = "no"
+                    if user_same is not None and user_same != auth_same:
+                        conflicts.append(
+                            f"HUDOC:caller_sameApplication '{raw_user_same}' conflicts with official appno comparison '{auth_same}' ({c_rec['id']} vs {b_rec['id']})"
+                        )
+                    c2["sameApplication"] = auth_same
+            # Always enforce challenger non-referral proceeding posture (e.g. Art. 46 § 4
+            # Kavala/Ilgar Mammadov, Art. 41 just satisfaction, revision) even when ONLY
+            # challengerItemId is given without baselineItemId!
+            if c_rec is not None:
+                eff_same = c2.get("sameApplication")
+                is_same_app = eff_same is True or (isinstance(eff_same, str) and eff_same.strip().lower() == "yes")
+                inferred_proc = infer_non_referral_proceeding(c_rec, b_rec)
+                if inferred_proc is not None and (is_same_app or c2.get("sameApplicationProceeding")):
+                    user_proc = parse_strict_opt_str(c2, "sameApplicationProceeding").lower()
+                    if user_proc and user_proc != inferred_proc:
+                        conflicts.append(
+                            f"HUDOC:caller_sameApplicationProceeding '{user_proc}' conflicts with official non-referral proceeding '{inferred_proc}' ({c_rec['id']})"
+                        )
+                    c2["sameApplicationProceeding"] = inferred_proc
+            if conflicts:
+                c2["internalContradictions"] = conflicts
+        enriched.append(c2)
+    return enriched
+
+
+def evaluate_record_against_citation(
+    rec: dict, cit: dict, all_candidates: list, by_appno: dict | None = None
+) -> tuple[list[str], list[str]]:
     """Check ALL supplied citation fields jointly against ONE single HUDOC record."""
     mismatches = []
     notes = []
 
-    appno = (cit.get("appno") or "").strip()
-    case_name = (cit.get("caseName") or "").strip()
-    claimed_formation = (cit.get("claimedFormation") or "").upper().strip()
-    claimed_resp = (cit.get("claimedRespondent") or "").upper().strip()
-    claimed_year = str(cit.get("claimedYear") or "").strip()
-    claimed_kind = (cit.get("claimedKind") or "").upper().strip()
-    claimed_viol = str(cit.get("claimedViolationArticle") or "").strip()
-    claimed_nonviol = str(cit.get("claimedNonViolationArticle") or "").strip()
+    appno = parse_strict_opt_str(cit, "appno")
+    case_name = parse_strict_opt_str(cit, "caseName")
+    claimed_formation = normalize_formation_alias(parse_strict_opt_str(cit, "claimedFormation"))
+    claimed_resp = parse_strict_opt_str(cit, "claimedRespondent").upper()
+    claimed_year = parse_strict_opt_str(cit, "claimedYear", allow_int=True)
+    claimed_kind = parse_strict_opt_str(cit, "claimedKind").upper()
+    claimed_viol = parse_strict_opt_str(cit, "claimedViolationArticle", allow_int=True)
+    claimed_nonviol = parse_strict_opt_str(cit, "claimedNonViolationArticle", allow_int=True)
+    claimed_binding = parse_strict_bool_flag(cit, "claimedBinding")
+    claimed_novel_precedent = parse_strict_bool_flag(cit, "claimedNovelPrecedent")
+    allow_superseded_chamber = parse_strict_bool_flag(cit, "allowSupersededChamber")
 
     if appno:
         rec_apps = [p.strip().rstrip("+").strip() for p in (rec.get("a") or "").split(";") if p.strip()]
@@ -294,20 +547,67 @@ def evaluate_record_against_citation(rec: dict, cit: dict, all_candidates: list)
             f"case_name_mismatch: claimed '{case_name}', HUDOC record {rec['id']} is titled '{rec.get('t')}'."
         )
 
-    gc_judgments = [r for r in all_candidates if r.get("f") == "GC" and r.get("k") == "J"]
-    if claimed_formation == "CH" and gc_judgments:
-        gc = gc_judgments[0]
-        if claimed_year and gc.get("d", "").startswith(claimed_year):
+    # Check both candidate list and same-appno records in HUDOC for a superseding Art. 43
+    # Grand Chamber merits judgment (explicitly excluding Art. 46 § 4 infringement, Art. 41
+    # just-satisfaction, and Rule 79-80 revision/interpretation judgments!).
+    gc_pool = list(all_candidates)
+    if by_appno:
+        for ap in extract_appno_set(rec.get("a") or ""):
+            gc_pool.extend(by_appno.get(ap, []))
+    seen_gc = set()
+    merits_gc_judgments = []
+    for r in gc_pool:
+        if is_art43_merits_gc_candidate(r) and r["id"] not in seen_gc:
+            seen_gc.add(r["id"])
+            merits_gc_judgments.append(r)
+
+    if claimed_formation == "CH" and merits_gc_judgments and rec.get("k") == "J":
+        gc = sorted(merits_gc_judgments, key=lambda x: x.get("d", ""), reverse=True)[0]
+        if rec.get("f") == "GC" or (claimed_year and gc.get("d", "").startswith(claimed_year)):
             mismatches.append(
                 f"formation_mismatch: {gc['t']} ({gc['d']}, {gc['id']}) is a Grand Chamber (GC) judgment, not Chamber (CH)."
             )
-        elif not claimed_year or claimed_year < gc.get("d", "")[:4]:
+        elif not allow_superseded_chamber and (
+            (rec.get("d") and gc.get("d", "") > rec.get("d", ""))
+            or (not claimed_year or claimed_year < gc.get("d", "")[:4])
+        ):
             mismatches.append(
-                f"chamber_superseded_by_grand_chamber: Grand Chamber judgment exists for appno {gc['a']} ({gc['d']}, {gc['id']})."
+                f"chamber_superseded_by_grand_chamber: Grand Chamber merits judgment exists for appno {gc['a']} ({gc['d']}, {gc['id']})."
             )
     elif claimed_formation and rec.get("f") != claimed_formation:
         mismatches.append(
             f"formation_mismatch: claimed '{claimed_formation}', HUDOC record {rec['id']} has '{rec.get('f')}'."
+        )
+    elif (
+        not allow_superseded_chamber
+        and rec.get("f") == "CH"
+        and rec.get("k") == "J"
+        and merits_gc_judgments
+    ):
+        # Even when claimedFormation is omitted (or claimedBinding=true), citing a superseded
+        # Chamber judgment by itemid/appno without allowSupersededChamber=true flags supersession!
+        later_gcs = [g for g in merits_gc_judgments if rec.get("d") and g.get("d", "") > rec.get("d", "")]
+        if later_gcs:
+            gc = sorted(later_gcs, key=lambda x: x.get("d", ""), reverse=True)[0]
+            mismatches.append(
+                f"chamber_superseded_by_grand_chamber: Chamber judgment {rec['id']} ({rec.get('d')}) was superseded by Grand Chamber merits judgment {gc['id']} ({gc['d']})."
+            )
+
+    if claimed_binding and rec.get("f") == "AO":
+        mismatches.append(
+            f"advisory_opinion_non_binding_p16_art5: HUDOC record {rec['id']} is an Advisory Opinion collection record (AO); under Protocol No. 16 Art. 5 advisory opinions are not legally binding."
+        )
+    if claimed_binding and rec.get("f") == "COMM":
+        mismatches.append(
+            f"commission_pre_p11_not_binding_court_judgment: HUDOC record {rec['id']} is a pre-Protocol 11 European Commission of Human Rights (COMM) decision, not a binding Court judgment."
+        )
+    if claimed_novel_precedent and rec.get("f") == "CM":
+        mismatches.append(
+            f"committee_wecl_only_art28_1b: HUDOC record {rec['id']} is a 3-judge Committee (CM) ruling confined to Art. 28 § 1(a)-(b) (inadmissibility / WECL); it cannot establish novel precedent."
+        )
+    if claimed_novel_precedent and rec.get("f") == "COMM":
+        mismatches.append(
+            f"commission_pre_p11_not_court_precedent: HUDOC record {rec['id']} is a pre-Protocol 11 European Commission of Human Rights (COMM) decision; it cannot establish binding Court precedent."
         )
 
     if claimed_kind and rec.get("k") != claimed_kind:
@@ -367,10 +667,23 @@ def evaluate_record_against_citation(rec: dict, cit: dict, all_candidates: list)
 
 
 def verify_citation(cit: dict, by_id: dict, by_appno: dict, by_norm_title: dict) -> dict:
-    cit_id = cit.get("citationId", "cit")
-    itemid = (cit.get("itemid") or "").strip()
-    appno = (cit.get("appno") or "").strip()
-    case_name = (cit.get("caseName") or "").strip()
+    if not isinstance(cit, dict):
+        raise SchemaError("Each entry in 'citations' must be a JSON object")
+    cit_id = parse_strict_opt_str(cit, "citationId") or "cit"
+    itemid = parse_strict_opt_str(cit, "itemid")
+    appno = parse_strict_opt_str(cit, "appno")
+    case_name = parse_strict_opt_str(cit, "caseName")
+    # Validate remaining citation fields up front so invalid types fail cleanly with exit 1
+    # even when lookup returns out_of_coverage.
+    parse_strict_opt_str(cit, "claimedFormation")
+    parse_strict_opt_str(cit, "claimedRespondent")
+    parse_strict_opt_str(cit, "claimedYear", allow_int=True)
+    parse_strict_opt_str(cit, "claimedKind")
+    parse_strict_opt_str(cit, "claimedViolationArticle", allow_int=True)
+    parse_strict_opt_str(cit, "claimedNonViolationArticle", allow_int=True)
+    parse_strict_bool_flag(cit, "claimedBinding")
+    parse_strict_bool_flag(cit, "claimedNovelPrecedent")
+    parse_strict_bool_flag(cit, "allowSupersededChamber")
 
     candidates = []
     match_method = "none"
@@ -425,11 +738,11 @@ def verify_citation(cit: dict, by_id: dict, by_appno: dict, by_norm_title: dict)
         }
 
     # Evaluate every candidate jointly on ALL supplied fields; pick the record with fewest mismatches
-    # (preferring Grand Chamber > Chamber > Decision on ties).
-    rank = {"GC": 0, "CH": 1, "CM": 2, "PL": 3, "AO": 4, "OT": 5}
+    # (preferring Grand Chamber > Plenary Court > Chamber > Advisory Opinion > Committee > Commission).
+    rank = {"GC": 0, "PL_COURT": 1, "CH": 2, "AO": 3, "CM": 4, "COMM": 5, "OT": 6}
     scored = []
     for rec in candidates:
-        mm, nt = evaluate_record_against_citation(rec, cit, candidates)
+        mm, nt = evaluate_record_against_citation(rec, cit, candidates, by_appno=by_appno)
         scored.append((len(mm), rank.get(rec.get("f", "OT"), 9), rec, mm, nt))
     scored.sort(key=lambda x: (x[0], x[1], x[2].get("d", "")))
     _, _, primary, mismatches, notes = scored[0]
@@ -470,7 +783,7 @@ def verify_citation(cit: dict, by_id: dict, by_appno: dict, by_norm_title: dict)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="lean-echr v0.2.0 Layer 1 + Layer 2 Neuro-Symbolic Verifier")
+    ap = argparse.ArgumentParser(description="lean-echr v0.2.1 Layer 1 + Layer 2 Neuro-Symbolic Verifier")
     ap.add_argument("--input", help="Path to JSON dossier file")
     ap.add_argument("--stdin", action="store_true", help="Read JSON dossier from stdin")
     args = ap.parse_args()
@@ -485,13 +798,48 @@ def main():
 
     try:
         dossier = json.loads(raw)
+        if not isinstance(dossier, dict):
+            raise SchemaError("Top-level dossier must be a JSON object")
+        raw_claims = dossier.get("claims", [])
+        raw_citations = dossier.get("citations", [])
+        if not isinstance(raw_claims, list):
+            raise SchemaError("Field 'claims' must be a JSON array")
+        if not isinstance(raw_citations, list):
+            raise SchemaError("Field 'citations' must be a JSON array")
+
+        treaty_reg = load_treaty_registry()
+        claims = enrich_protocol_claims(raw_claims, treaty_reg)
+        citations = raw_citations
+
+        needs_hudoc = bool(citations) or any(
+            isinstance(c, dict)
+            and c.get("kind") == "precedent_authority"
+            and ("challengerItemId" in c or "baselineItemId" in c)
+            for c in claims
+        )
+        hudoc_count = None
+        by_id = by_appno = by_norm_title = None
+        if needs_hudoc:
+            recs, by_id, by_appno, by_norm_title = load_hudoc_index()
+            hudoc_count = len(recs)
+            claims = enrich_precedent_authority_claims(claims, by_id)
+        else:
+            manifest_path = os.path.join(ROOT, "results", "hudoc_catalog_manifest.json")
+            if os.path.exists(manifest_path):
+                hudoc_count = json.load(open(manifest_path, "r", encoding="utf-8")).get("totalRecords", 83089)
+            else:
+                hudoc_count = 83089
+
+        citation_results = []
+        if citations:
+            for cit in citations:
+                citation_results.append(verify_citation(cit, by_id, by_appno, by_norm_title))
+    except SchemaError as e:
+        print(f"Schema error: {e}", file=sys.stderr)
+        sys.exit(1)
     except Exception as e:
         print(f"JSON parse error: {e}", file=sys.stderr)
         sys.exit(1)
-
-    treaty_reg = load_treaty_registry()
-    claims = enrich_protocol_claims(dossier.get("claims", []), treaty_reg)
-    citations = dossier.get("citations", [])
 
     lean_payload = json.dumps({"claims": claims}, ensure_ascii=False)
     proc = subprocess.run(
@@ -506,12 +854,6 @@ def main():
 
     lean_report = json.loads(proc.stdout)
 
-    citation_results = []
-    if citations:
-        _, by_id, by_appno, by_norm_title = load_hudoc_index()
-        for cit in citations:
-            citation_results.append(verify_citation(cit, by_id, by_appno, by_norm_title))
-
     cit_mismatches = sum(1 for c in citation_results if c["status"] == "mismatch")
     cit_matched = sum(1 for c in citation_results if c["status"] == "matched")
     cit_ooc = sum(1 for c in citation_results if c["status"] == "out_of_coverage")
@@ -520,12 +862,12 @@ def main():
     input_sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     out = {
-        "schemaVersion": "0.2.0",
+        "schemaVersion": "0.2.1",
         "reproducibility": {
             "inputSha256": input_sha,
             "treatyRegistryVersion": treaty_reg["schemaVersion"],
             "treatyRegistryDate": treaty_reg["generatedDate"],
-            "hudocCatalog": "data/hudoc_complete_catalog.json.gz (83,078 records, 1955-2026)",
+            "hudocCatalog": f"data/hudoc_complete_catalog.json.gz ({hudoc_count:,} records, 1955-2026)",
             "leanBinary": "lean/.lake/build/bin/echr",
         },
         "exitCode": final_exit,

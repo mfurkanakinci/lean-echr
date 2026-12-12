@@ -1,20 +1,20 @@
 {
   "auditedDate": "2026-12-12",
   "leanToolchain": "leanprover/lean4:v4.36.0",
-  "totalModules": 16,
-  "totalPublicTheorems": 787,
-  "universalTheorems": 594,
-  "concreteCaseTheorems": 193,
+  "totalModules": 17,
+  "totalPublicTheorems": 800,
+  "universalTheorems": 606,
+  "concreteCaseTheorems": 194,
   "zeroAxiomTheorems": 52,
   "layerCounts": {
-    "core_kernel": 104,
+    "core_kernel": 117,
     "corpus_and_structure": 6,
     "reasoning": 677
   },
   "axiomHistogram": {
     "Classical.choice": 160,
     "Quot.sound": 191,
-    "propext": 735
+    "propext": 748
   },
   "allowedAxioms": [
     "Classical.choice",
@@ -26,6 +26,13 @@
   "missingAxiomOutputs": [],
   "allClean": true,
   "modules": [
+    {
+      "module": "Echr.Core.Authority",
+      "layer": "core_kernel",
+      "theoremCount": 13,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
     {
       "module": "Echr.Core.Corpus",
       "layer": "corpus_and_structure",

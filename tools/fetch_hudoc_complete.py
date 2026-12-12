@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENDPOINT = "https://hudoc.echr.coe.int/app/query/results"
 SELECT_FIELDS = (
     "itemid,docname,appno,kpdate,respondent,documentcollectionid2,"
-    "doctype,languageisocode,violation,nonviolation,importance,conclusion"
+    "originatingbody,doctype,languageisocode,violation,nonviolation,importance,conclusion"
 )
 MAX_SLICE_SIZE = 1500
 PAGE_SIZE = 500
@@ -84,18 +84,61 @@ def fetch_range(base_query: str, start_date: datetime.date, end_date: datetime.d
     return rows
 
 
-def normalize_formation(col_str: str, doctype: str) -> str:
+# Official HUDOC `originatingbody` codes (verified against hudoc.echr.coe.int):
+#   8               -> GC       (Grand Chamber, Art. 30/31/43, 17 judges)
+#   15              -> PL_COURT (Plenary Court, pre-Protocol 11, 1959-1994)
+#   4,5,6,7,9,23    -> CH       (Chamber, Art. 29, 7 judges; Sections I-V & pre-Section Chamber)
+#   25,26,27,28,29  -> CM       (Committee, Art. 28, 3 judges; Sections I-V WECL Committee)
+#   1,2,3,21        -> COMM     (European Commission of Human Rights, 1955-1998, pre-Protocol 11)
+ORIGINATING_BODY_MAP = {
+    "8": "GC",
+    "15": "PL_COURT",
+    "4": "CH",
+    "5": "CH",
+    "6": "CH",
+    "7": "CH",
+    "9": "CH",
+    "23": "CH",
+    "25": "CM",
+    "26": "CM",
+    "27": "CM",
+    "28": "CM",
+    "29": "CM",
+    "1": "COMM",
+    "2": "COMM",
+    "3": "COMM",
+    "21": "COMM",
+}
+
+
+# Upstream HUDOC date quirk verified from full text:
+# 001-30005 (Nunes Violante c. Portugal) is a post-Protocol 11 Chamber decision dated
+# 24 November 1998 in its own text, misdated 1996-11-24 in HUDOC kpdate metadata.
+POST_P11_MISDATED_CHAMBER_DECISIONS = {"001-30005"}
+
+
+def normalize_formation(col_str: str, doctype: str, originatingbody: str = "", kpdate: str = "", itemid: str = "") -> str:
     c = (col_str or "").upper()
+    dt = (doctype or "").upper()
+    if "ADVISORYOPINIONS" in c or "PRO16" in dt or dt.startswith("ADV"):
+        return "AO"
+    # Before Protocol No. 11 entered into force (1998-11-01), admissibility decisions
+    # (HEDEC/HFDEC) were issued by the European Commission of Human Rights, not the Court
+    # (except upstream misdated post-P11 Chamber decisions such as 001-30005).
+    is_decision = dt in ("HEDEC", "HFDEC") or ("DECISIONS" in c and "JUDGMENTS" not in c)
+    if is_decision and kpdate and kpdate < "1998-11-01" and itemid not in POST_P11_MISDATED_CHAMBER_DECISIONS:
+        return "COMM"
+    ob = (originatingbody or "").strip()
+    if ob in ORIGINATING_BODY_MAP:
+        return ORIGINATING_BODY_MAP[ob]
     if "GRANDCHAMBER" in c or "DECGRANDCHAMBER" in c:
         return "GC"
+    if "DECCOMMISSION" in c or "COMMISSION" in c:
+        return "COMM"
+    if "ADMISSIBILITYCOM" in c or "COMMITTEE" in c:
+        return "CM"
     if "CHAMBER" in c:
         return "CH"
-    if "COMMITTEE" in c:
-        return "CM"
-    if "COMMISSION" in c or "PLENARY" in c:
-        return "PL"
-    if "ADVISORYOPINIONS" in c or "PRO16" in (doctype or "").upper():
-        return "AO"
     return "OT"
 
 
@@ -118,6 +161,7 @@ def clean_row(col: dict) -> dict:
     kpdate = (col.get("kpdate") or "")[:10]
     resp = (col.get("respondent") or "").strip()
     col_str = col.get("documentcollectionid2") or ""
+    ob = col.get("originatingbody") or ""
     doctype = (col.get("doctype") or "").strip()
     lang = (col.get("languageisocode") or "").strip()
     viol = (col.get("violation") or "").strip()
@@ -143,7 +187,7 @@ def clean_row(col: dict) -> dict:
         "d": kpdate,
         "r": resp,
         "k": normalize_kind(doctype, col_str),
-        "f": normalize_formation(col_str, doctype),
+        "f": normalize_formation(col_str, doctype, ob, kpdate, itemid),
         "l": lang,
         "i": imp,
         "v": [x for x in viol.split(";") if x] if viol else [],
@@ -248,11 +292,20 @@ def main():
     adv_opinions = len(adv_recs) - adv_summaries - adv_decisions
 
     manifest = {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "source": "https://hudoc.echr.coe.int/app/query/results",
         "fetchedDate": today.isoformat(),
         "selectionPolicy": "complete_exhaustive_no_cherry_picking",
         "totalRecords": len(records),
+        "formationHierarchy": {
+            "GC": "Grand Chamber (Art. 30, 31, 43 — supreme binding formation, 17 judges)",
+            "PL_COURT": "Plenary Court (1959-1994 pre-Protocol 11 supreme Court formation)",
+            "CH": "Chamber (Art. 29 — 7-judge Chamber; Sections I-V & pre-Section Chamber)",
+            "AO": "Grand Chamber Advisory Opinion collection (Protocol 16 Art. 5 / Art. 47 — non-binding)",
+            "CM": "Committee (Art. 28 — 3-judge Committee, confined to well-established case-law / WECL)",
+            "COMM": "European Commission of Human Rights (1955-1998 pre-Protocol 11 organ)",
+            "OT": "Unclassified in HUDOC originatingbody metadata",
+        },
         "breakdownAdded": {
             "englishJudgments_HEJUD": n_hejud,
             "frenchOnlyJudgments_HFJUD": n_hfjud_only,
@@ -276,8 +329,8 @@ def main():
             "rawSha256": raw_sha,
         },
         "limitations": [
-            "Metadata catalog only: contains official HUDOC itemid, docname, appno, kpdate, respondent, kind (J/D/A), formation (GC/CH/CM/PL/AO), language, importance, article-level violation/nonviolation lists, and disposition tag.",
-            "Does not contain full paragraph text or finality dates; therefore verifies citation existence and coarse metadata consistency (matched / mismatch / out_of_coverage), not paragraph-level doctrinal claims.",
+            "Metadata catalog only: contains official HUDOC itemid, docname, appno, kpdate, respondent, kind (J/D/A), originatingbody-derived formation (GC/PL_COURT/CH/AO/CM/COMM/OT), language, importance, article-level violation/nonviolation lists, and disposition tag.",
+            "Does not contain full paragraph text or finality dates; therefore verifies citation existence and institutional metadata consistency (matched / mismatch / out_of_coverage), not paragraph-level doctrinal claims.",
             "Multi-application joined cases may list multiple semicolon-separated appnos or trailing '+' as stored in HUDOC.",
         ],
     }

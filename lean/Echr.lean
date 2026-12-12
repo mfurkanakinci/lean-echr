@@ -1,6 +1,7 @@
 import Echr.Core.Date
 import Echr.Core.Verdict
 import Echr.Core.Partial
+import Echr.Core.Authority
 import Echr.Core.Defeasible
 import Echr.Core.Corpus
 import Echr.Reasoning.JurisdictionAttributionDefeasible

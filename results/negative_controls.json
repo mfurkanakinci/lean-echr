@@ -1,7 +1,7 @@
 {
   "verifiedDate": "2026-12-12",
-  "totalControls": 27,
-  "rejectedByKernel": 27,
+  "totalControls": 28,
+  "rejectedByKernel": 28,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -246,6 +246,15 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC27_Art15DerogationCannotCureProsecutor.lean:79:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC28",
+      "file": "lean/NegativeControls/NC28_CommitteeOrChamberCannotOverrideGrandChamber.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC28_CommitteeOrChamberCannotOverrideGrandChamber.lean:21:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

@@ -20,6 +20,7 @@ import Lean.Data.Json
 import Echr.Core.Date
 import Echr.Core.Verdict
 import Echr.Core.Partial
+import Echr.Core.Authority
 import Echr.Reasoning.AdmissibilityDefeasible
 import Echr.Reasoning.DerogationAbuseDefeasible
 import Echr.Reasoning.RemediesExecutionDefeasible
@@ -35,6 +36,7 @@ open Lean (Json ToJson toJson)
 open Echr.Core.Date
 open Echr.Core.Verdict
 open Echr.Core.Partial
+open Echr.Core.Authority
 open Echr.Reasoning.AdmissibilityDefeasible
 open Echr.Reasoning.DerogationAbuseDefeasible
 open Echr.Reasoning.RemediesExecutionDefeasible
@@ -202,6 +204,112 @@ def lookupRuleAuthority (code : String) : Option RuleAuthority :=
       verbatimAnchor := "unilateral declaration strike-out does not extinguish a continuing procedural obligation"
       hudocReference := "Jeronovics v. Latvia [GC], §§ 103-118"
       hudocId := "001-165032"
+    }
+  | "Authority:P16_Art5_advisory_opinion_non_binding" =>
+    some {
+      ruleId := "ECHR-P16-ART5-NON-BINDING"
+      article := "Protocol No. 16, Article 5"
+      verbatimAnchor := "Advisory opinions shall not be binding."
+      hudocReference := "Advisory opinion P16-2018-001 (French Court of Cassation, 10 April 2019)"
+      hudocId := "003-6380464-8364383"
+    }
+  | "Authority:Art28_1a_committee_inadmissibility_strikeout_cannot_override" =>
+    some {
+      ruleId := "ECHR-ART28-1A-COMMITTEE-ADMISSIBILITY"
+      article := "Article 28 § 1(a)"
+      verbatimAnchor := "declare it inadmissible or strike it out of its list of cases, where such decision can be taken without further examination"
+      hudocReference := "Article 28 § 1(a) ECHR (Committee inadmissibility/strike-out competence; cannot establish or alter precedent)"
+      hudocId := "001-254124"
+    }
+  | "Authority:Art28_1b_committee_wecl_only_cannot_override" =>
+    some {
+      ruleId := "ECHR-ART28-1B-COMMITTEE-WECL"
+      article := "Article 28 § 1(b)"
+      verbatimAnchor := "already the subject of well-established case-law of the Court"
+      hudocReference := "Article 28 § 1(b) ECHR (as amended by Protocol No. 14); Committee judgment (e.g. K.T. v. Türkiye, 2026) strictly confined to WECL"
+      hudocId := "001-254124"
+    }
+  | "Authority:Art28_2_committee_judgment_final_same_application"
+  | "Authority:Art28_2_committee_judgment_final_no_art43_referral" =>
+    some {
+      ruleId := "ECHR-ART28-2-COMMITTEE-FINALITY"
+      article := "Article 28 § 2 & Article 43 § 1"
+      verbatimAnchor := "Decisions and judgments under paragraph 1 shall be final."
+      hudocReference := "Article 28 § 2 ECHR (Committee rulings are final and excluded from Art. 43 Grand Chamber referral)"
+      hudocId := "001-254124"
+    }
+  | "Authority:Art30_Rule72_2_chamber_must_relinquish_to_grand_chamber"
+  | "Authority:Art30_Rule72_2_chamber_cannot_depart_from_plenary_court" =>
+    some {
+      ruleId := "ECHR-ART30-RULE72-2-RELINQUISHMENT"
+      article := "Article 30 & Rule 72 § 2"
+      verbatimAnchor := "the Chamber shall relinquish jurisdiction in favour of the Grand Chamber"
+      hudocReference := "Soering v. the United Kingdom (Plenary Court) & Demir and Baykara v. Turkey [GC] (Art. 30 / Rule 72 § 2)"
+      hudocId := "001-57619"
+    }
+  | "Authority:Art43_chamber_cannot_overrule_chamber_same_application"
+  | "Authority:Art43_referral_judgment_must_postdate_chamber"
+  | "Authority:Art44_2_chamber_judgment_final_referral_out_of_time" =>
+    some {
+      ruleId := "ECHR-ART43-ART44-GC-REFERRAL-WINDOW"
+      article := "Article 43 § 1 & Article 44 § 2"
+      verbatimAnchor := "Within a period of three months from the date of the judgment of the Chamber, any party to the case may, in exceptional cases, request that the case be referred to the Grand Chamber."
+      hudocReference := "Salduz v. Turkey [GC] (2008) superseding Chamber judgment (2007) within Art. 43 § 1 three-month referral window"
+      hudocId := "001-89893"
+    }
+  | "Authority:Art46_4_infringement_judgment_does_not_supersede_merits"
+  | "Authority:Art41_just_satisfaction_supplements_not_supersedes"
+  | "Authority:Rule79_80_distinct_extraordinary_proceeding"
+  | "Authority:distinct_admissibility_and_merits_stages" =>
+    some {
+      ruleId := "ECHR-ART46-4-NON-REFERRAL-PROCEEDING"
+      article := "Article 46 § 4, Article 41 & Rules 79-80"
+      verbatimAnchor := "If the Court finds a violation of paragraph 1, it shall refer the case to the Committee of Ministers for consideration of the measures to be taken."
+      hudocReference := "Ilgar Mammadov v. Azerbaijan [GC] (Art. 46 § 4, 2019) & Kavala v. Türkiye [GC] (Art. 46 § 4, 2022)"
+      hudocId := "001-193543"
+    }
+  | "Authority:not_primary_judicial_authority" =>
+    some {
+      ruleId := "ECHR-PRIMARY-AUTHORITY-GUARD"
+      article := "Protocol No. 16 Arts. 2 & 5"
+      verbatimAnchor := "A panel of five judges of the Grand Chamber shall decide whether to accept the request for an advisory opinion."
+      hudocReference := "Registry legal summaries and 5-judge panel competence decisions are not primary merits judgments or advisory opinion texts"
+      hudocId := "003-6380464-8364383"
+    }
+  | "Authority:anachronistic_formation_date"
+  | "Authority:anachronistic_challenger_formation_date"
+  | "Authority:anachronistic_baseline_formation_date" =>
+    some {
+      ruleId := "ECHR-INSTITUTIONAL-ERA-BOUNDS"
+      article := "Protocol No. 11 & Convention Establishment"
+      verbatimAnchor := "Protocol No. 11 entered into force on 1 November 1998, replacing the European Commission of Human Rights and pre-1998 Plenary Court."
+      hudocReference := "Protocol No. 11 (ETS No. 155) institutional transition"
+      hudocId := "001-57619"
+    }
+  | "Authority:Art44_1_supreme_judgment_final_same_application" =>
+    some {
+      ruleId := "ECHR-ART44-1-GC-FINALITY"
+      article := "Article 44 § 1"
+      verbatimAnchor := "The judgment of the Grand Chamber shall be final."
+      hudocReference := "Article 44 § 1 ECHR (finality of Grand Chamber judgments)"
+      hudocId := "001-89893"
+    }
+  | "Authority:pre_P11_commission_cannot_override_court" =>
+    some {
+      ruleId := "ECHR-P11-COMMISSION-HIERARCHY"
+      article := "Protocol No. 11 & Article 19"
+      verbatimAnchor := "To ensure the observance of the engagements undertaken by the High Contracting Parties ... there shall be set up a European Court of Human Rights"
+      hudocReference := "Demir and Baykara v. Turkey [GC], §§ 65-68 (post-Protocol 11 Court authority)"
+      hudocId := "001-89558"
+    }
+  | "Authority:earlier_supreme_cannot_override_later_supreme"
+  | "Authority:earlier_supreme_cannot_override_later_advisory_opinion" =>
+    some {
+      ruleId := "ECHR-SUPREME-CHRONOLOGY"
+      article := "Articles 30, 31 & Living-Instrument Evolution"
+      verbatimAnchor := "living instrument which must be interpreted in the light of present-day conditions"
+      hudocReference := "Demir and Baykara v. Turkey [GC], §§ 65-68 & 153-154"
+      hudocId := "001-89558"
     }
   | _ => none
 
@@ -933,6 +1041,104 @@ private def verifyProtocolBinding (claimId : String) (obj : Json) : Except Strin
         return (auditFromVerdict .applicable asserted v ic [] ["deriveProtocolBinding_invalid_denunciation_always_unknown"],
           [("derivedBinding", toJson "binding_unknown")])
 
+private def decodeFormationTier (fieldName : String) (s : String) : Except String FormationTier :=
+  match s.trimAscii.toString.toUpper with
+  | "GC" | "GRANDCHAMBER" | "GRAND_CHAMBER" => .ok .grandChamber
+  | "PL_COURT" | "PLENARY_COURT" | "PLENARYCOURT" => .ok .plenaryCourt
+  | "CH" | "CHAMBER" => .ok .chamber
+  | "AO" | "ADVISORY" | "ADVISORY_OPINION" | "ADVISORYOPINION" => .ok .advisoryOpinion
+  | "CM" | "COMMITTEE" => .ok .committee
+  | "COMM" | "COMMISSION" => .ok .commission
+  | "OT" | "UNCLASSIFIED" | "UNKNOWN" => .ok .unclassified
+  | other => .error s!"Field '{fieldName}': unsupported formation '{other}' (expected GC | PL_COURT | CH | AO | CM | COMM | OT)"
+
+private def decodeDocumentKind (fieldName : String) (s : String) : Except String DocumentKind :=
+  match s.trimAscii.toString.toLower with
+  | "j" | "judgment" => .ok .judgment
+  | "d" | "decision" => .ok .decision
+  | "a" | "advisory_opinion_text" | "advisoryopiniontext" => .ok .advisoryOpinionText
+  | "advisory_request_decision" | "advisoryrequestdecision" => .ok .advisoryRequestDecision
+  | "advisory_legal_summary" | "advisorylegalsummary" => .ok .advisoryLegalSummary
+  | "unknown" | "" => .ok .unknownKind
+  | other => .error s!"Field '{fieldName}': unsupported document kind '{other}'"
+
+private def decodeSameAppProceeding (fieldName : String) (s : String) : Except String SameApplicationProceeding :=
+  match s.trimAscii.toString.toLower with
+  | "art43_referral" | "art43grandchamberreferral" => .ok .art43GrandChamberReferral
+  | "pre_p11_rule51_relinquishment" | "prep11rule51relinquishment" => .ok .preP11Rule51Relinquishment
+  | "art46_4_infringement" | "art46infringement" => .ok .art46Infringement
+  | "art41_just_satisfaction" | "art41justsatisfaction" => .ok .art41JustSatisfaction
+  | "revision_or_interpretation" | "revisionorinterpretation" => .ok .revisionOrInterpretation
+  | "admissibility_vs_merits" | "admissibilityvsmerits" => .ok .admissibilityVsMerits
+  | "unknown" | "" => .ok .unknownProceeding
+  | other => .error s!"Field '{fieldName}': unsupported sameApplicationProceeding '{other}'"
+
+private def verifyPrecedentAuthority (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
+  -- Fail closed on direct CLI invocation if unverified HUDOC itemids are supplied directly to Lean:
+  -- the compiled binary does not embed the 83,089-record HUDOC catalog; callers must route through
+  -- tools/verify_dossier.py so itemids are authoritatively resolved against official HUDOC metadata.
+  match obj.getObjVal? "challengerItemId", obj.getObjVal? "baselineItemId" with
+  | .ok _, _ =>
+    .error s!"Claim '{claimId}': 'challengerItemId' requires authoritative HUDOC lookup via tools/verify_dossier.py (direct Lean binary does not embed the HUDOC catalog)"
+  | _, .ok _ =>
+    .error s!"Claim '{claimId}': 'baselineItemId' requires authoritative HUDOC lookup via tools/verify_dossier.py (direct Lean binary does not embed the HUDOC catalog)"
+  | .error _, .error _ =>
+    let asserted ← decodeAssertedConclusion claimId "precedent_authority" false obj
+    let ic ← getStringList obj "internalContradictions"
+    let challStrOpt ← getOptString obj "challengerFormation"
+    let baseStrOpt ← getOptString obj "baselineFormation"
+    let challTier ←
+      match challStrOpt with
+      | none => .ok .unclassified
+      | some s =>
+        if s.trimAscii.toString.isEmpty then .ok .unclassified
+        else decodeFormationTier "challengerFormation" s
+    let baseTier ←
+      match baseStrOpt with
+      | none => .ok .unclassified
+      | some s =>
+        if s.trimAscii.toString.isEmpty then .ok .unclassified
+        else decodeFormationTier "baselineFormation" s
+    let challDate ← getOptDate obj "challengerDate"
+    let baseDate ← getOptDate obj "baselineDate"
+    let challDocKind ←
+      match ← getOptString obj "challengerDocKind" with
+      | none => .ok .unknownKind
+      | some s => decodeDocumentKind "challengerDocKind" s
+    let baseDocKind ←
+      match ← getOptString obj "baselineDocKind" with
+      | none => .ok .unknownKind
+      | some s => decodeDocumentKind "baselineDocKind" s
+    let sameApp ← getTriBool obj "sameApplication"
+    let sameProc ←
+      match ← getOptString obj "sameApplicationProceeding" with
+      | none => .ok .unknownProceeding
+      | some s => decodeSameAppProceeding "sameApplicationProceeding" s
+    let within3m ← getTriBool obj "art43ReferralWithin3Months"
+    let sameIssue ← getTriBool obj "sameLegalIssue"
+    let inp : PrecedentConflictInput := {
+      challengerFormation := challTier
+      baselineFormation := baseTier
+      challengerDate := challDate
+      baselineDate := baseDate
+      challengerDocKind := challDocKind
+      baselineDocKind := baseDocKind
+      sameApplication := sameApp
+      sameApplicationProceeding := sameProc
+      art43ReferralWithin3Months := within3m
+      sameLegalIssue := sameIssue
+    }
+    let (res, av) := auditPrecedentAuthority asserted inp ic
+    let extra : List (String × Json) := [
+      ("authorityResolution", toJson res.toCode),
+      ("challengerFormation", toJson challTier.toCode),
+      ("baselineFormation", toJson baseTier.toCode),
+      ("challengerDocKind", toJson challDocKind.toCode),
+      ("baselineDocKind", toJson baseDocKind.toCode),
+      ("sameApplicationProceeding", toJson sameProc.toCode)
+    ]
+    return (av, extra)
+
 /-! ### 6. Top-Level Batch Claim Runner -/
 
 /-- Run verification over one JSON claim object. Unknown claim kinds fail cleanly (exit 1). -/
@@ -952,6 +1158,7 @@ def verifySingleClaim (idx : Nat) (j : Json) : Except String (AuditEntailment ×
     | "victim_redress_triangle" => verifyVictimRedressTriangle claimId j
     | "expulsion_rule39_art13" => verifyExpulsionRule39Art13 claimId j
     | "protocol_binding" => verifyProtocolBinding claimId j
+    | "precedent_authority" => verifyPrecedentAuthority claimId j
     | other =>
       .error s!"Claim '{claimId}': unknown claim kind '{other}'"
   return (av.entailment, auditResultToJson claimId kind av extra)
@@ -985,7 +1192,7 @@ def runVerifyJson (rawInput : String) : Except String (UInt32 × String) := do
   let exitCode : UInt32 :=
     if nContradicted > 0 || nPremature > 0 then 2 else 0
   let out := Json.mkObj [
-    ("schemaVersion", toJson "0.2.0"),
+    ("schemaVersion", toJson "0.2.1"),
     ("engine", toJson "lean-echr"),
     ("exitCode", toJson exitCode.toNat),
     ("summary", Json.mkObj [

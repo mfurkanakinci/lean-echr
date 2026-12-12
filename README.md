@@ -9,15 +9,15 @@ Machine-checked Lean 4 formalization, cross-module defeasible reasoning library,
 Interactive web explorer (Turkish and English): **[echr.mfurkan.dev](https://echr.mfurkan.dev/)**
 Companion Turkish legislation formalization: **[mfurkanakinci/lean-turkish-law](https://github.com/mfurkanakinci/lean-turkish-law)**
 
-## Try the Executable Verifier in 10 Seconds (`v0.2.0`)
+## Try the Executable Verifier in 10 Seconds (`v0.2.1`)
 
-`lean-echr` is not only a proof library — it ships a zero-default compiled Lean 4 verifier (`lake exe echr verify`) plus a Layer 1 treaty & exhaustive HUDOC citation orchestrator (`tools/verify_dossier.py`):
+`lean-echr` is not only a proof library — it ships a zero-default compiled Lean 4 verifier (`lake exe echr verify`) with institutional precedent-hierarchy verification (`Echr.Core.Authority`) plus a Layer 1 treaty & exhaustive HUDOC citation orchestrator (`tools/verify_dossier.py`):
 
 ```bash
 cd lean && lake build -- -DwarningAsError=true && cd ..
 
-# Run Layer 1 (46 CoE States + Russia treaty registry + complete 83,078-record HUDOC catalog)
-# + Layer 2 (compiled Lean 4 Vertical A + Vertical B cross-module verifier) on the demo dossier:
+# Run Layer 1 (46 CoE States + Russia treaty registry + complete 83,089-record HUDOC catalog with 6-tier originatingbody hierarchy)
+# + Layer 2 (compiled Lean 4 Vertical A + Vertical B + precedent authority verifier) on the demo dossier:
 python3 tools/verify_dossier.py --input data/demo_verifier_dossier.json
 
 # Or invoke the compiled Lean 4 verifier directly via stdin/file (exit 0 = clean, 2 = legal error/premature, 1 = parse error):
@@ -37,14 +37,14 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Metric | Verified Value | Gate |
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build -- -DwarningAsError=true` |
-| Formalized modules | `16` (`5` core + `10` Level-3/composite + `1` verifier) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `787` (`594` universal, `52` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Formalized modules | `17` (`6` core + `10` Level-3/composite + `1` verifier) | `results/axiom_audit.json` |
+| Public axiom-clean theorems | `800` (`606` universal, `52` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
-| Kernel-rejected negative controls | `27 / 27` (`NC01`–`NC27`) | `python3 tools/run_negative_controls.py --check` |
+| Kernel-rejected negative controls | `28 / 28` (`NC01`–`NC28`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional treaty & Rules of Court checks | `45 / 45` (`ECHR-A01`–`ECHR-A45`) | `python3 tools/verify_treaty_anchors.py --check` |
 | Formal Blueprint matrix nodes | `11 / 11` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
-| v0.2.0 Verifier regression & fault-injection suite | `13 / 13` suites (Layer 1 + Layer 2 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
-| Exhaustive official HUDOC metadata catalog | `83,078` records (`29,507` judgments · `53,501` decisions · `70` advisory-opinion collection records: 24 opinion texts, 14 request/competence decisions, 32 legal summaries in ENG/FRE, `1955-09-23` to `2026-12-10`) | `results/hudoc_catalog_manifest.json` |
+| v0.2.1 Verifier regression & fault-injection suite | `21 / 21` suites (Layer 1 + Layer 2 + 6-tier Authority + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
+| Exhaustive official HUDOC metadata catalog | `83,089` records (`29,507` judgments · `53,512` decisions · `70` advisory-opinion collection records: 24 opinion texts, 14 request/competence decisions, 32 legal summaries in ENG/FRE; 6-tier `originatingbody` hierarchy: `564` GC · `104` Plenary Court 1959–1994 · `42,733` Chamber · `70` AO · `28,295` Committee · `11,302` former Commission 1955–1998 · `21` unclassified, `1955-09-23` to `2026-12-10`) | `results/hudoc_catalog_manifest.json` |
 | Pan-European Treaty Registry | `46` active CoE States + former party `RUS` (`2022-09-16` cessation), fail-closed dates | `data/treaty_registry.json` |
 | Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
 | Compiled interactive decision tables (M5, M6, M8) | `102` input states · `1,092` Lean verdicts | `cd lean && lake exe echr tables` |
@@ -60,7 +60,8 @@ A common first-glance misconception about legal formalization is that it reduces
 1. **Information-order monotonicity & orthogonal `AuditVerdict` (`Echr.Core.Partial`):** Proves universally that refining `.unknown` fields to `.yes`/`.no` can NEVER flip a definite `.sat` to `.viol`/`.undet` or a definite `.viol` to `.sat`/`.undet` (`audit_monotone_viol_cannot_be_rescued_by_refinement`). Separates meta-audit outcomes (`consistent_with_model`, `contradicted`, `premature_conclusion`, `missing_fact`, `requires_judicial_assessment`) from the underlying four-valued `Verdict` and never overclaims `"verified"`.
 2. **Objective-only non-circular locks (`evalArt8/9/10/11ObjectiveOnly`, `evalP1Art1/P1Art3/P4Art2/Protocol12Art1ObjectiveOnly`):** Strip every evaluative judicial-balancing input (`pressingSocialNeed`, `proportionateMeasure`, `fairBalanceAchieved`, `veryWeightyReasons`, *Delfi* factors, and Art. 17 guillotine smuggling) to `.unknown`. Even if a caller passes `proportionateMeasure := .yes` and `pressingSocialNeed := .yes`, Lean's kernel **rejects** forcing `.sat` ([`NC26`](lean/NegativeControls/NC26_Art10ObjectiveOnlyCannotBeForcedSat.lean)) and returns `.undet` (`openTexture`).
 3. **True cross-module non-override theorems (`Echr.Reasoning.Composite`):** Quantifies universally across M3 × M6 (`m3_m6_derogation_cannot_cure_art5_1_no_domestic_law`, `m3_m6_derogation_cannot_substitute_prosecutor_for_judge`, [`NC27`](lean/NegativeControls/NC27_Art15DerogationCannotCureProsecutor.lean)), M2 × M6 × M4 (`art5_5_remedy_availability_does_not_strip_victim_status`, *Scordino* + *Jeronovičs*), and M5 × M4 × M9 × M2 (`rule39_compliance_never_cures_missing_suspensive_art13_remedy`, `cross_module_remedy_contradiction_always_contradicted`).
-4. **Explicit scope & empirical honesty:** Formal Lean 4 proofs (`lean/`, `results/axiom_audit.json`, `results/blueprint.json`) are strictly separated from empirical HUDOC metadata (`data/hudoc_complete_catalog.json.gz`, 83,078 records — metadata only, no full paragraph text; citation checks return `matched` / `mismatch` / `out_of_coverage`). Treaty dates without verified day-level entry-into-force precision are explicitly stored as `null` (`status_only`) and fail closed to `bindingUnknown`.
+4. **Institutional formation hierarchy (`Echr.Core.Authority`):** Formalizes the Convention's six institutional tiers (`Grand Chamber` > pre-1998 `Plenary Court` > `Chamber` > `Committee` [WECL only, Art. 28 § 1(b)] > former `Commission` [1955–1998], plus non-binding Protocol 16 `Advisory Opinion` [P16 Art. 5]). Proves universally that Committees never supersede precedent, Chambers cannot depart from Grand Chamber or Plenary Court without Art. 30 / Rule 72 § 2 relinquishment ([`NC28`](lean/NegativeControls/NC28_CommitteeOrChamberCannotOverrideGrandChamber.lean)), Chamber splits never auto-resolve (`requires_judicial_assessment`), and Protocol 16 opinions are never legally binding overrides.
+5. **Explicit scope & empirical honesty:** Formal Lean 4 proofs (`lean/`, `results/axiom_audit.json`, `results/blueprint.json`) are strictly separated from empirical HUDOC metadata (`data/hudoc_complete_catalog.json.gz`, 83,089 records — metadata only, no full paragraph text; citation checks return `matched` / `mismatch` / `out_of_coverage`). Treaty dates without verified day-level entry-into-force precision are explicitly stored as `null` (`status_only`) and fail closed to `bindingUnknown`.
 
 ## Module Map
 
@@ -69,6 +70,7 @@ A common first-glance misconception about legal formalization is that it reduces
 | Core | `Echr.Core.Date` | Checked Gregorian calendar arithmetic, P15 4-month cutoff (`2022-02-01`), COVID-19 windows | 18 | — |
 | Core | `Echr.Core.Verdict` | 4-valued `Verdict`, `WellFormedFields`, associative `TracedVerdict`, `EvaluativeJudgment`, non-blank guards | 36 | — |
 | Core | `Echr.Core.Partial` | Information-order monotonicity (`TriBool.infoLe`, `StatusTag.infoLe`), orthogonal `AuditVerdict` meta-layer | 30 | — |
+| Core | `Echr.Core.Authority` | 6-tier ECtHR formation hierarchy (`GC`, `PL_COURT`, `CH`, `AO`, `CM`, `COMM`), Art. 28/30/43/44 & P16 Art. 5 | 13 | `NC28` |
 | Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
 | Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, paragraph derogability | 6 | — |
 | M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Belilos*, *Silih*/*Janowiec*, *Quark Fishing* | 92 | `NC01`–`NC02`, `NC25` |
@@ -102,10 +104,10 @@ For step-by-step instructions and artifact details, see [REPRODUCE.md](REPRODUCE
 
 ```text
 lean-echr/
-├── .github/workflows/ci.yml           # Full Lean 4 + axiom + NC + treaty-text + Blueprint + v0.2.0 verifier CI
+├── .github/workflows/ci.yml           # Full Lean 4 + axiom + NC + treaty-text + Blueprint + v0.2.1 verifier CI
 ├── data/
 │   ├── corpus/                        # Official Council of Europe texts + SHA-256 provenance
-│   ├── hudoc_complete_catalog.json.gz # Exhaustive 83,078-record official HUDOC catalog (1955-2026)
+│   ├── hudoc_complete_catalog.json.gz # Exhaustive 83,089-record official HUDOC catalog (6-tier originatingbody, 1955-2026)
 │   ├── treaty_registry.json           # 46 active CoE States + Russia treaty status & verified dates
 │   └── demo_verifier_dossier.json     # End-to-end Layer 1 + Layer 2 verifier demonstration dossier
 ├── lean/                              # Lean 4.36.0 library (Echr/Core, Echr/Reasoning, Echr/Verify, NegativeControls)

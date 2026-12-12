@@ -1,14 +1,23 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "source": "https://hudoc.echr.coe.int/app/query/results",
   "fetchedDate": "2026-12-12",
   "selectionPolicy": "complete_exhaustive_no_cherry_picking",
-  "totalRecords": 83078,
+  "totalRecords": 83089,
+  "formationHierarchy": {
+    "GC": "Grand Chamber (Art. 30, 31, 43 — supreme binding formation, 17 judges)",
+    "PL_COURT": "Plenary Court (1959-1994 pre-Protocol 11 supreme Court formation)",
+    "CH": "Chamber (Art. 29 — 7-judge Chamber; Sections I-V & pre-Section Chamber)",
+    "AO": "Grand Chamber Advisory Opinion collection (Protocol 16 Art. 5 / Art. 47 — non-binding)",
+    "CM": "Committee (Art. 28 — 3-judge Committee, confined to well-established case-law / WECL)",
+    "COMM": "European Commission of Human Rights (1955-1998 pre-Protocol 11 organ)",
+    "OT": "Unclassified in HUDOC originatingbody metadata"
+  },
   "breakdownAdded": {
-    "englishJudgments_HEJUD": 29475,
-    "frenchOnlyJudgments_HFJUD": 32,
-    "englishDecisions_HEDEC": 33762,
-    "frenchOnlyDecisions_HFDEC": 19739,
+    "englishJudgments_HEJUD": 29484,
+    "frenchOnlyJudgments_HFJUD": 23,
+    "englishDecisions_HEDEC": 33749,
+    "frenchOnlyDecisions_HFDEC": 19763,
     "advisoryOpinionCollectionRecords": 70,
     "advisoryOpinionCollectionBreakdown": {
       "opinionTexts_ENG_FRE": 24,
@@ -18,16 +27,17 @@
   },
   "countsByKind": {
     "J": 29507,
-    "D": 53501,
+    "D": 53512,
     "A": 70
   },
   "countsByFormation": {
-    "CM": 7750,
-    "CH": 21229,
-    "OT": 42341,
+    "CM": 28295,
+    "CH": 42733,
     "GC": 564,
     "AO": 70,
-    "PL": 11124
+    "OT": 21,
+    "COMM": 11302,
+    "PL_COURT": 104
   },
   "dateRange": {
     "min": "1955-09-23",
@@ -35,14 +45,15 @@
   },
   "files": {
     "catalogGzip": "data/hudoc_complete_catalog.json.gz",
-    "gzipBytes": 2254981,
-    "rawBytes": 14940808,
-    "gzipSha256": "c99de483111cabf613d906f8356be2ce772ad559a284f3e41c1e805ca3f0ecbc",
-    "rawSha256": "fc2421631740ec4fc1256f1e8f575cfdb56384bac5dc927a87f21fb7ff17db1c"
+    "gzipBytes": 2258461,
+    "rawBytes": 14965546,
+    "gzipSha256": "af5ebd1c163644645b0d0894565abc9fd65fd2689157302988abe488fda0399c",
+    "rawSha256": "b14645b2e25272a4787cde17c6bc1bb29413001424c61ec068ee9cd91786429c"
   },
   "limitations": [
-    "Metadata catalog only: contains official HUDOC itemid, docname, appno, kpdate, respondent, kind (J/D/A), formation (GC/CH/CM/PL/AO), language, importance, article-level violation/nonviolation lists, and disposition tag.",
-    "Does not contain full paragraph text or finality dates; therefore verifies citation existence and coarse metadata consistency (matched / mismatch / out_of_coverage), not paragraph-level doctrinal claims.",
+    "Metadata catalog only: contains official HUDOC itemid, docname, appno, kpdate, respondent, kind (J/D/A), originatingbody-derived formation (GC/PL_COURT/CH/AO/CM/COMM/OT), language, importance, article-level violation/nonviolation lists, and disposition tag.",
+    "Pre-Protocol 11 admissibility decisions (kpdate < 1998-11-01) are normalized to COMM (European Commission of Human Rights), except upstream misdated post-Protocol 11 Chamber decision 001-30005 (Nunes Violante, text dated 24 November 1998).",
+    "Does not contain full paragraph text or finality dates; therefore verifies citation existence and institutional metadata consistency (matched / mismatch / out_of_coverage), not paragraph-level doctrinal claims.",
     "Multi-application joined cases may list multiple semicolon-separated appnos or trailing '+' as stored in HUDOC."
   ]
 }

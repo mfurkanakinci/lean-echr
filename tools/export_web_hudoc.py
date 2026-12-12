@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Export the complete 83,078-record official HUDOC catalog (1955-2026) into
+"""Export the complete 83,089-record official HUDOC catalog (6-tier originatingbody, 1955-2026) into
 web-ready JSON bundles for echr.mfurkan.dev (zero cherry-picking):
-  - hudoc_featured.json       (all GC + Importance 1-2 judgments & decisions)
-  - hudoc_all_judgments.json  (all 29,513 official judgments, 1959-2026)
-  - hudoc_all_decisions.json  (all 53,499 decisions + 70 advisory opinions, 1955-2026)
+  - hudoc_featured.json       (all GC + Plenary Court + AO + Importance 1-2 judgments & Importance 1 decisions)
+  - hudoc_all_judgments.json  (all 29,507 official judgments, 1959-2026)
+  - hudoc_all_decisions.json  (all 53,512 decisions + 70 advisory-opinion collection records = 53,582, 1955-2026)
 """
 import gzip
 import json
@@ -100,7 +100,7 @@ def main():
     decisions = [r for r in all_rows if r["k"] in ("D", "A")]
     featured = [
         r for r in all_rows
-        if r["f"] in ("GC", "AO") or (r["k"] == "J" and r["i"] in (1, 2)) or (r["k"] == "D" and r["i"] == 1)
+        if r["f"] in ("GC", "PL_COURT", "AO") or (r["k"] == "J" and r["i"] in (1, 2)) or (r["k"] == "D" and r["i"] == 1)
     ]
 
     resp_counts = {}
@@ -112,7 +112,7 @@ def main():
     top_resps = [k for k, _ in sorted(resp_counts.items(), key=lambda kv: -kv[1])[:30]]
 
     meta_common = {
-        "version": "2026-12-12.v020",
+        "version": "2026-12-12.v021",
         "selectionPolicy": "complete_exhaustive_no_cherry_picking",
         "dateRange": {"min": "1955-09-23", "max": "2026-12-10"},
         "totalAllRecords": len(all_rows),
@@ -121,7 +121,8 @@ def main():
         "totalAdvisoryOpinions": sum(1 for r in all_rows if r["k"] == "A"),
         "totalFeaturedRecords": len(featured),
         "grandChamberTotal": sum(1 for r in all_rows if r["f"] == "GC"),
-        "plenaryTotal": sum(1 for r in all_rows if r["f"] == "PL"),
+        "plenaryTotal": sum(1 for r in all_rows if r["f"] == "PL_COURT"),
+        "commissionTotal": sum(1 for r in all_rows if r["f"] == "COMM"),
         "importance1And2Total": sum(1 for r in all_rows if r["i"] in (1, 2)),
         "distinctRespondents": len(resp_counts),
         "topRespondents": top_resps,
