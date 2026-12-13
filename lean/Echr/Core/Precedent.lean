@@ -1213,19 +1213,29 @@ def strasbourgDimensionSpecs : List DimensionSpec := [
   { id := "art10_domestic_balancing_quality", article := "Art.10",
     polarity := .higherFavorsState, maxLevel := 3,
     description := "0=none, 1=formalistic, 2=partial engagement, 3=thorough Strasbourg-compliant balancing (Axel Springer [GC])" },
-  -- Article 5 § 3 dimensions
-  { id := "art5_3_custody_duration_band", article := "Art.5§3",
+  -- Article 5 § 3 Limb 1 (Promptness before a judge / judicial officer — Brogan, Aquilina, McKay, Medvedyev)
+  { id := "art5_3_initial_custody_hours_band", article := "Art.5§3-promptness",
     polarity := .higherFavorsApplicant, maxLevel := 3,
-    description := "0=<=24h, 1=25-48h, 2=49-96h, 3=>96h or prolonged pre-trial remand (Brogan, McKay [GC], Buzadji [GC])" },
-  { id := "art5_3_individualised_reasons", article := "Art.5§3",
+    description := "0=<=24h, 1=25-48h, 2=49-96h, 3=>96h before first judicial review (Brogan, McKay [GC], Medvedyev [GC])" },
+  { id := "art5_3_judicial_officer_independence", article := "Art.5§3-promptness",
+    polarity := .higherFavorsState, maxLevel := 2,
+    description := "0=executive/prosecutor without independence, 1=judicial officer lacking power to review lawfulness/release, 2=independent judge with full release power (Aquilina [GC], McKay [GC])" },
+  { id := "art5_3_promptness_exceptional_delay_justified", article := "Art.5§3-promptness",
+    polarity := .higherFavorsState, maxLevel := 2,
+    description := "0=no exceptional obstacle, 1=partial logistical difficulty, 2=wholly exceptional material impossibility e.g. high seas (Medvedyev [GC])" },
+  -- Article 5 § 3 Limb 2 (Continued pre-trial remand — Wemhoff, W. v. Switzerland, Labita, Kudla, Chraidi, Idalov, Buzadji)
+  { id := "art5_3_remand_duration_band", article := "Art.5§3-remand",
+    polarity := .higherFavorsApplicant, maxLevel := 3,
+    description := "0=<3 months, 1=3-12 months, 2=1-3 years, 3=>3 years pre-trial detention (Wemhoff, Labita [GC], Buzadji [GC], Idalov [GC])" },
+  { id := "art5_3_individualised_reasons", article := "Art.5§3-remand",
     polarity := .higherFavorsState, maxLevel := 3,
-    description := "0=stereotyped formula, 1=generic gravity-only, 2=concrete initial grounds, 3=updated concrete grounds (Buzadji [GC])" },
-  { id := "art5_3_alternatives_considered", article := "Art.5§3",
+    description := "0=stereotyped/abstract formula, 1=generic gravity-only, 2=concrete initial grounds, 3=continuously updated concrete grounds (W. v. Switzerland, Buzadji [GC])" },
+  { id := "art5_3_alternatives_considered", article := "Art.5§3-remand",
     polarity := .higherFavorsState, maxLevel := 2,
-    description := "0=never considered, 1=pro forma rejection, 2=concrete assessment of bail/supervision (Buzadji [GC], Idalov [GC])" },
-  { id := "art5_3_special_diligence", article := "Art.5§3",
+    description := "0=never considered, 1=pro forma rejection, 2=concrete assessment of bail/supervision (Chraidi, Buzadji [GC], Idalov [GC])" },
+  { id := "art5_3_special_diligence", article := "Art.5§3-remand",
     polarity := .higherFavorsState, maxLevel := 2,
-    description := "0=unexplained prolonged inactivity, 1=mixed delays, 2=continuous active diligence (Labita [GC], Idalov [GC])" }
+    description := "0=unexplained prolonged inactivity, 1=mixed delays, 2=continuous active diligence (Wemhoff, Labita [GC], Chraidi)" }
 ]
 
 /-- Verified Strasbourg Art. 10 & Art. 5 § 3 precedent base (all HUDOC itemids, dates,
@@ -1468,29 +1478,82 @@ def strasbourgPrecedentCases : List PrecedentCase := [
     ],
     paragraphRefs := ["§§ 48-82"] },
 
-  -- 12. Brogan and Others v. UK (Plenary Court, 1988-11-29, 001-57450) — Violation of Art. 5 § 3 (>96h custody without judge)
+  -- 12. Brogan and Others v. UK (Plenary Court, 1988-11-29, 001-57450) — Violation of Art. 5 § 3 Limb 1 (>96h custody without judge)
   { caseId := "BROGAN_1988", hudocItemId := "001-57450",
-    caseName := "Brogan and Others v. the United Kingdom", article := "Art.5§3",
+    caseName := "Brogan and Others v. the United Kingdom", article := "Art.5§3-promptness",
     decisionDate := ⟨1988, 11, 29⟩, formation := .plenaryCourt, holding := .applicant,
     margin := .narrow,
     ratioFactors := [
-      { dimId := "art5_3_custody_duration_band", val := .known 3 }
+      { dimId := "art5_3_initial_custody_hours_band", val := .known 3 }
     ],
     counterFactors := [
-      { dimId := "art5_3_individualised_reasons", val := .known 1 },
-      { dimId := "art5_3_special_diligence", val := .known 1 }
+      { dimId := "art5_3_promptness_exceptional_delay_justified", val := .known 1 }
     ],
     allCaseFacts := [
-      { dimId := "art5_3_custody_duration_band", val := .known 3 },
-      { dimId := "art5_3_individualised_reasons", val := .known 1 },
-      { dimId := "art5_3_alternatives_considered", val := .known 0 },
-      { dimId := "art5_3_special_diligence", val := .known 1 }
+      { dimId := "art5_3_initial_custody_hours_band", val := .known 3 },
+      { dimId := "art5_3_judicial_officer_independence", val := .known 0 },
+      { dimId := "art5_3_promptness_exceptional_delay_justified", val := .known 1 }
     ],
     paragraphRefs := ["§§ 58-62"] },
 
-  -- 13. Wemhoff v. Germany (Chamber, 1968-06-27, 001-57595) — No violation of Art. 5 § 3 (v=[], nv=['5','5-3','6','6-1'])
+  -- 13. Aquilina v. Malta [GC] (1999-04-29, 001-58239) — Violation of Art. 5 § 3 Limb 1 (magistrate lacking release power)
+  { caseId := "AQUILINA_GC_1999", hudocItemId := "001-58239",
+    caseName := "Aquilina v. Malta [GC]", article := "Art.5§3-promptness",
+    decisionDate := ⟨1999, 4, 29⟩, formation := .grandChamber, holding := .applicant,
+    margin := .narrow,
+    ratioFactors := [
+      { dimId := "art5_3_initial_custody_hours_band", val := .known 1 }
+    ],
+    counterFactors := [
+      { dimId := "art5_3_judicial_officer_independence", val := .known 1 }
+    ],
+    allCaseFacts := [
+      { dimId := "art5_3_initial_custody_hours_band", val := .known 1 },
+      { dimId := "art5_3_judicial_officer_independence", val := .known 1 },
+      { dimId := "art5_3_promptness_exceptional_delay_justified", val := .known 0 }
+    ],
+    paragraphRefs := ["§§ 47-55"] },
+
+  -- 14. McKay v. UK [GC] (2006-10-03, 001-77177) — No violation of Art. 5 § 3 Limb 1 (prompt <=48h review before independent judge)
+  { caseId := "MCKAY_GC_2006", hudocItemId := "001-77177",
+    caseName := "McKay v. the United Kingdom [GC]", article := "Art.5§3-promptness",
+    decisionDate := ⟨2006, 10, 3⟩, formation := .grandChamber, holding := .state,
+    margin := .narrow,
+    ratioFactors := [
+      { dimId := "art5_3_judicial_officer_independence", val := .known 2 }
+    ],
+    counterFactors := [
+      { dimId := "art5_3_initial_custody_hours_band", val := .known 1 }
+    ],
+    allCaseFacts := [
+      { dimId := "art5_3_initial_custody_hours_band", val := .known 1 },
+      { dimId := "art5_3_judicial_officer_independence", val := .known 2 },
+      { dimId := "art5_3_promptness_exceptional_delay_justified", val := .known 0 }
+    ],
+    paragraphRefs := ["§§ 30-50"] },
+
+  -- 15. Medvedyev and Others v. France [GC] (2010-03-29, 001-97979) — No violation of Art. 5 § 3 Limb 1 (high-seas material impossibility)
+  { caseId := "MEDVEDYEV_GC_2010", hudocItemId := "001-97979",
+    caseName := "Medvedyev and Others v. France [GC]", article := "Art.5§3-promptness",
+    decisionDate := ⟨2010, 3, 29⟩, formation := .grandChamber, holding := .state,
+    margin := .narrow,
+    ratioFactors := [
+      { dimId := "art5_3_judicial_officer_independence", val := .known 2 },
+      { dimId := "art5_3_promptness_exceptional_delay_justified", val := .known 2 }
+    ],
+    counterFactors := [
+      { dimId := "art5_3_initial_custody_hours_band", val := .known 3 }
+    ],
+    allCaseFacts := [
+      { dimId := "art5_3_initial_custody_hours_band", val := .known 3 },
+      { dimId := "art5_3_judicial_officer_independence", val := .known 2 },
+      { dimId := "art5_3_promptness_exceptional_delay_justified", val := .known 2 }
+    ],
+    paragraphRefs := ["§§ 127-134"] },
+
+  -- 16. Wemhoff v. Germany (Chamber, 1968-06-27, 001-57595) — No violation of Art. 5 § 3 Limb 2 (prolonged remand w/ concrete grounds + diligence)
   { caseId := "WEMHOFF_CH_1968", hudocItemId := "001-57595",
-    caseName := "Wemhoff v. Germany (Chamber)", article := "Art.5§3",
+    caseName := "Wemhoff v. Germany (Chamber)", article := "Art.5§3-remand",
     decisionDate := ⟨1968, 6, 27⟩, formation := .chamber, holding := .state,
     margin := .moderate,
     ratioFactors := [
@@ -1498,45 +1561,65 @@ def strasbourgPrecedentCases : List PrecedentCase := [
       { dimId := "art5_3_special_diligence", val := .known 2 }
     ],
     counterFactors := [
-      { dimId := "art5_3_custody_duration_band", val := .known 3 },
+      { dimId := "art5_3_remand_duration_band", val := .known 3 },
       { dimId := "art5_3_alternatives_considered", val := .known 1 }
     ],
     allCaseFacts := [
-      { dimId := "art5_3_custody_duration_band", val := .known 3 },
+      { dimId := "art5_3_remand_duration_band", val := .known 3 },
       { dimId := "art5_3_individualised_reasons", val := .known 2 },
       { dimId := "art5_3_alternatives_considered", val := .known 1 },
       { dimId := "art5_3_special_diligence", val := .known 2 }
     ],
     paragraphRefs := ["§§ 10-17"] },
 
-  -- 14. McKay v. UK [GC] (2006-10-03, 001-77177) — No violation of Art. 5 § 3 (prompt <=48h review + bail competence)
-  { caseId := "MCKAY_GC_2006", hudocItemId := "001-77177",
-    caseName := "McKay v. the United Kingdom [GC]", article := "Art.5§3",
-    decisionDate := ⟨2006, 10, 3⟩, formation := .grandChamber, holding := .state,
-    margin := .narrow,
+  -- 17. W. v. Switzerland (Chamber, 1993-01-26, 001-57817) — No violation of Art. 5 § 3 Limb 2 (4y complex fraud, updated concrete grounds + diligence)
+  { caseId := "W_CH_1993", hudocItemId := "001-57817",
+    caseName := "W. v. Switzerland (Chamber)", article := "Art.5§3-remand",
+    decisionDate := ⟨1993, 1, 26⟩, formation := .chamber, holding := .state,
+    margin := .moderate,
     ratioFactors := [
-      { dimId := "art5_3_individualised_reasons", val := .known 2 },
-      { dimId := "art5_3_alternatives_considered", val := .known 2 },
+      { dimId := "art5_3_individualised_reasons", val := .known 3 },
       { dimId := "art5_3_special_diligence", val := .known 2 }
     ],
     counterFactors := [
-      { dimId := "art5_3_custody_duration_band", val := .known 1 }
+      { dimId := "art5_3_remand_duration_band", val := .known 3 },
+      { dimId := "art5_3_alternatives_considered", val := .known 1 }
     ],
     allCaseFacts := [
-      { dimId := "art5_3_custody_duration_band", val := .known 1 },
-      { dimId := "art5_3_individualised_reasons", val := .known 2 },
-      { dimId := "art5_3_alternatives_considered", val := .known 2 },
+      { dimId := "art5_3_remand_duration_band", val := .known 3 },
+      { dimId := "art5_3_individualised_reasons", val := .known 3 },
+      { dimId := "art5_3_alternatives_considered", val := .known 1 },
       { dimId := "art5_3_special_diligence", val := .known 2 }
     ],
-    paragraphRefs := ["§§ 30-50"] },
+    paragraphRefs := ["§§ 30-43"] },
 
-  -- 15. Buzadji v. Republic of Moldova [GC] (2016-07-05, 001-164928) — Violation of Art. 5 § 3 (relevant & sufficient reasons required from first remand)
-  { caseId := "BUZADJI_GC_2016", hudocItemId := "001-164928",
-    caseName := "Buzadji v. the Republic of Moldova [GC]", article := "Art.5§3",
-    decisionDate := ⟨2016, 7, 5⟩, formation := .grandChamber, holding := .applicant,
+  -- 18. Labita v. Italy [GC] (2000-04-06, 001-58559) — Violation of Art. 5 § 3 Limb 2 (2y7m detention on stereotyped/abstract grounds)
+  { caseId := "LABITA_GC_2000", hudocItemId := "001-58559",
+    caseName := "Labita v. Italy [GC]", article := "Art.5§3-remand",
+    decisionDate := ⟨2000, 4, 6⟩, formation := .grandChamber, holding := .applicant,
     margin := .narrow,
     ratioFactors := [
-      { dimId := "art5_3_custody_duration_band", val := .known 2 }
+      { dimId := "art5_3_remand_duration_band", val := .known 2 }
+    ],
+    counterFactors := [
+      { dimId := "art5_3_individualised_reasons", val := .known 1 },
+      { dimId := "art5_3_alternatives_considered", val := .known 1 }
+    ],
+    allCaseFacts := [
+      { dimId := "art5_3_remand_duration_band", val := .known 2 },
+      { dimId := "art5_3_individualised_reasons", val := .known 1 },
+      { dimId := "art5_3_alternatives_considered", val := .known 1 },
+      { dimId := "art5_3_special_diligence", val := .known 1 }
+    ],
+    paragraphRefs := ["§§ 152-165"] },
+
+  -- 19. Kudla v. Poland [GC] (2000-10-26, 001-58920) — Violation of Art. 5 § 3 Limb 2 (2y4m detention, repeated generic grounds)
+  { caseId := "KUDLA_GC_2000", hudocItemId := "001-58920",
+    caseName := "Kudla v. Poland [GC]", article := "Art.5§3-remand",
+    decisionDate := ⟨2000, 10, 26⟩, formation := .grandChamber, holding := .applicant,
+    margin := .narrow,
+    ratioFactors := [
+      { dimId := "art5_3_remand_duration_band", val := .known 2 }
     ],
     counterFactors := [
       { dimId := "art5_3_individualised_reasons", val := .known 1 },
@@ -1544,7 +1627,69 @@ def strasbourgPrecedentCases : List PrecedentCase := [
       { dimId := "art5_3_special_diligence", val := .known 1 }
     ],
     allCaseFacts := [
-      { dimId := "art5_3_custody_duration_band", val := .known 2 },
+      { dimId := "art5_3_remand_duration_band", val := .known 2 },
+      { dimId := "art5_3_individualised_reasons", val := .known 1 },
+      { dimId := "art5_3_alternatives_considered", val := .known 1 },
+      { dimId := "art5_3_special_diligence", val := .known 1 }
+    ],
+    paragraphRefs := ["§§ 110-118"] },
+
+  -- 20. Chraidi v. Germany (Chamber, 2006-10-26, 001-77694) — No violation of Art. 5 § 3 Limb 2 (5.5y terrorism trial, updated grounds + alternatives + diligence)
+  { caseId := "CHRAIDI_CH_2006", hudocItemId := "001-77694",
+    caseName := "Chraidi v. Germany (Chamber)", article := "Art.5§3-remand",
+    decisionDate := ⟨2006, 10, 26⟩, formation := .chamber, holding := .state,
+    margin := .moderate,
+    ratioFactors := [
+      { dimId := "art5_3_individualised_reasons", val := .known 3 },
+      { dimId := "art5_3_alternatives_considered", val := .known 2 },
+      { dimId := "art5_3_special_diligence", val := .known 2 }
+    ],
+    counterFactors := [
+      { dimId := "art5_3_remand_duration_band", val := .known 3 }
+    ],
+    allCaseFacts := [
+      { dimId := "art5_3_remand_duration_band", val := .known 3 },
+      { dimId := "art5_3_individualised_reasons", val := .known 3 },
+      { dimId := "art5_3_alternatives_considered", val := .known 2 },
+      { dimId := "art5_3_special_diligence", val := .known 2 }
+    ],
+    paragraphRefs := ["§§ 34-49"] },
+
+  -- 21. Idalov v. Russia [GC] (2012-05-22, 001-110986) — Violation of Art. 5 § 3 Limb 2 (>3y detention on stereotyped formulas, no alternatives)
+  { caseId := "IDALOV_GC_2012", hudocItemId := "001-110986",
+    caseName := "Idalov v. Russia [GC]", article := "Art.5§3-remand",
+    decisionDate := ⟨2012, 5, 22⟩, formation := .grandChamber, holding := .applicant,
+    margin := .narrow,
+    ratioFactors := [
+      { dimId := "art5_3_remand_duration_band", val := .known 3 }
+    ],
+    counterFactors := [
+      { dimId := "art5_3_individualised_reasons", val := .known 0 },
+      { dimId := "art5_3_alternatives_considered", val := .known 0 }
+    ],
+    allCaseFacts := [
+      { dimId := "art5_3_remand_duration_band", val := .known 3 },
+      { dimId := "art5_3_individualised_reasons", val := .known 0 },
+      { dimId := "art5_3_alternatives_considered", val := .known 0 },
+      { dimId := "art5_3_special_diligence", val := .known 1 }
+    ],
+    paragraphRefs := ["§§ 139-149"] },
+
+  -- 22. Buzadji v. Republic of Moldova [GC] (2016-07-05, 001-164928) — Violation of Art. 5 § 3 Limb 2 (10m remand, relevant & sufficient reasons required from first order)
+  { caseId := "BUZADJI_GC_2016", hudocItemId := "001-164928",
+    caseName := "Buzadji v. the Republic of Moldova [GC]", article := "Art.5§3-remand",
+    decisionDate := ⟨2016, 7, 5⟩, formation := .grandChamber, holding := .applicant,
+    margin := .narrow,
+    ratioFactors := [
+      { dimId := "art5_3_remand_duration_band", val := .known 1 }
+    ],
+    counterFactors := [
+      { dimId := "art5_3_individualised_reasons", val := .known 1 },
+      { dimId := "art5_3_alternatives_considered", val := .known 1 },
+      { dimId := "art5_3_special_diligence", val := .known 1 }
+    ],
+    allCaseFacts := [
+      { dimId := "art5_3_remand_duration_band", val := .known 1 },
       { dimId := "art5_3_individualised_reasons", val := .known 1 },
       { dimId := "art5_3_alternatives_considered", val := .known 1 },
       { dimId := "art5_3_special_diligence", val := .known 1 }
@@ -1707,6 +1852,27 @@ theorem witness_spoofed_departure_rejected :
       !isAuthorizedDepartureIn defaultStrasbourgCaseBase.cases spoofArt46 p &&
       !isAuthorizedDepartureIn defaultStrasbourgCaseBase.cases spoofDecision p &&
       !isAuthorizedDepartureIn defaultStrasbourgCaseBase.cases spoofInvented p) = true := by
+  decide
+
+/-- Witness 5 (Art. 5 § 3 Limb Separation): Limb-1 promptness precedent `BROGAN_1988`
+    (`Art.5§3-promptness`) NEVER constrains a Limb-2 prolonged pre-trial detention case
+    (`Art.5§3-remand`), which is instead governed by Limb-2 precedents (`LABITA_GC_2000`,
+    `IDALOV_GC_2012`, `BUZADJI_GC_2016`, `WEMHOFF_CH_1968`). -/
+theorem witness_art53_limb_separation :
+    let qRemand : TargetCase := {
+      article := "Art.5§3-remand",
+      dims := [
+        { dimId := "art5_3_remand_duration_band", val := .known 3 },
+        { dimId := "art5_3_individualised_reasons", val := .known 0 },
+        { dimId := "art5_3_alternatives_considered", val := .known 0 },
+        { dimId := "art5_3_special_diligence", val := .known 1 }
+      ]
+    }
+    let res := evalAt defaultStrasbourgCaseBase ⟨2015, 1, 1⟩ qRemand Verdict.mkSat
+    res.precedentStatus = .constrainedApplicant ∧
+    "BROGAN_1988" ∉ res.supportingApplicant ∧
+    "LABITA_GC_2000" ∈ res.supportingApplicant ∧
+    "IDALOV_GC_2012" ∈ res.supportingApplicant := by
   decide
 
 end Echr.Core.Precedent

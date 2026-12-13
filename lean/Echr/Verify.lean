@@ -2041,8 +2041,14 @@ private def verifyP7Art4NeBisInIdem (claimId : String) (obj : Json) : Except Str
 private def normalizePrecedentArticle (s : String) : Except String String :=
   match s.trimAscii.toString.toLower with
   | "art.10" | "art10" | "article 10" | "10" => .ok "Art.10"
-  | "art.5§3" | "art5_3" | "art.5_3" | "article 5 § 3" | "5-3" => .ok "Art.5§3"
-  | other => .error s!"Field 'article': unsupported precedent_constraint article '{other}' (supported: Art.10, Art.5§3)"
+  | "art.5§3-promptness" | "art5_3_promptness" | "art.5_3_promptness" | "5-3-promptness" | "art5_3_limb1" =>
+    .ok "Art.5§3-promptness"
+  | "art.5§3-remand" | "art5_3_remand" | "art.5_3_remand" | "5-3-remand" | "art5_3_limb2" =>
+    .ok "Art.5§3-remand"
+  | "art.5§3" | "art5_3" | "art.5_3" | "article 5 § 3" | "5-3" =>
+    .error "Field 'article': ambiguous 'Art.5§3' — specify distinct limb 'Art.5§3-promptness' (first limb: promptness before judge) or 'Art.5§3-remand' (second limb: continued pre-trial detention)"
+  | other =>
+    .error s!"Field 'article': unsupported precedent_constraint article '{other}' (supported: Art.10, Art.5§3-promptness, Art.5§3-remand)"
 
 private def decodeDimensionVal (specs : List Echr.Core.Precedent.DimensionSpec) (article : String)
     (dimId : String) (j : Json) : Except String Echr.Core.Precedent.DimAssignment := do
@@ -2139,6 +2145,75 @@ private def pad4 (n : Nat) : String :=
 private def fmtIsoDate (d : SimpleDate) : String :=
   s!"{pad4 d.year}-{pad2 d.month}-{pad2 d.day}"
 
+private def decodeExtraPrecedentCase (specs : List Echr.Core.Precedent.DimensionSpec) (idx : Nat) (j : Json) :
+    Except String Echr.Core.Precedent.PrecedentCase := do
+  let caseId ←
+    match ← getOptString j "caseId" with
+    | some s => if s.isEmpty then .error s!"extraCases[{idx}]: empty caseId" else .ok s
+    | none => .error s!"extraCases[{idx}]: missing caseId"
+  let hudocId := (← getOptString j "hudocItemId").getD ""
+  let caseName := (← getOptString j "caseName").getD caseId
+  let artRaw ←
+    match ← getOptString j "article" with
+    | some s => .ok s
+    | none => .error s!"extraCases[{idx}]: missing article"
+  let article ← normalizePrecedentArticle artRaw
+  let decDate ←
+    match ← getOptDate j "decisionDate" with
+    | some d =>
+      if d.isValid then .ok d else .error s!"extraCases[{idx}]: invalid decisionDate"
+    | none => .error s!"extraCases[{idx}]: missing decisionDate"
+  let formation ←
+    match ← getOptString j "formation" with
+    | some s => decodeFormationTier "formation" s
+    | none => .error s!"extraCases[{idx}]: missing formation"
+  let docKind ←
+    match ← getOptString j "docKind" with
+    | none => .ok .judgment
+    | some s => decodeDocumentKind "docKind" s
+  let holding : Echr.Core.Precedent.Side ←
+    match ← getOptString j "holding" with
+    | some s =>
+      match s.trimAscii.toString.toLower with
+      | "applicant" | "violation" => .ok .applicant
+      | "state" | "no_violation" => .ok .state
+      | other => .error s!"extraCases[{idx}]: unsupported holding '{other}' (expected applicant/state)"
+    | none => .error s!"extraCases[{idx}]: missing holding"
+  let margin : Echr.Core.Defeasible.MarginOfAppreciation ←
+    match ← getOptString j "margin" with
+    | none | some "moderate" => .ok .moderate
+    | some "narrow" => .ok .narrow
+    | some "wide" => .ok .wide
+    | some other => .error s!"extraCases[{idx}]: unsupported margin '{other}'"
+  let ratioFactors : List Echr.Core.Precedent.DimAssignment ←
+    match getOptJson j "ratioFactors" with
+    | some (Json.obj kvs) =>
+      let ds ← kvs.toList.mapM fun (k, v) => decodeDimensionVal specs article k v
+      if ds.any (fun a => match a.val with | .known _ => true | _ => false) then .ok ds
+      else .error s!"extraCases[{idx}]: ratioFactors must contain at least one known dimension"
+    | _ => .error s!"extraCases[{idx}]: missing or non-object ratioFactors"
+  let counterFactors : List Echr.Core.Precedent.DimAssignment ←
+    match getOptJson j "counterFactors" with
+    | none => .ok []
+    | some (Json.obj kvs) =>
+      kvs.toList.mapM fun (k, v) => decodeDimensionVal specs article k v
+    | some _ => .error s!"extraCases[{idx}]: counterFactors must be a JSON object"
+  return {
+    caseId := caseId
+    hudocItemId := hudocId
+    caseName := caseName
+    article := article
+    decisionDate := decDate
+    formation := formation
+    docKind := docKind
+    holding := holding
+    margin := margin
+    ratioFactors := ratioFactors
+    counterFactors := counterFactors
+    allCaseFacts := ratioFactors ++ counterFactors
+    paragraphRefs := []
+  }
+
 private def verifyPrecedentConstraint (claimId : String) (obj : Json) :
     Except String (AuditVerdict × List (String × Json)) := do
   let asserted ← decodeAssertedConclusion claimId "precedent_constraint" false obj
@@ -2156,6 +2231,18 @@ private def verifyPrecedentConstraint (claimId : String) (obj : Json) :
       kvs.toList.mapM fun (k, v) =>
         decodeDimensionVal Echr.Core.Precedent.defaultStrasbourgCaseBase.specs article k v
     | some _ => .error s!"Claim '{claimId}': field 'dimensions' must be a JSON object"
+  let extraCases : List Echr.Core.Precedent.PrecedentCase ←
+    match getOptJson obj "extraCases" with
+    | none => .ok []
+    | some (Json.arr arr) =>
+      let mut out : List Echr.Core.Precedent.PrecedentCase := []
+      let mut k : Nat := 0
+      for item in arr.toList do
+        let c ← decodeExtraPrecedentCase Echr.Core.Precedent.defaultStrasbourgCaseBase.specs k item
+        out := out ++ [c]
+        k := k + 1
+      .ok out
+    | some _ => .error s!"Claim '{claimId}': field 'extraCases' must be a JSON array"
   let extraDeps : List Echr.Core.Precedent.DepartureRecord ←
     match getOptJson obj "extraDepartures" with
     | none => .ok []
@@ -2181,6 +2268,7 @@ private def verifyPrecedentConstraint (claimId : String) (obj : Json) :
     | some other => .error s!"Claim '{claimId}': unsupported baseVerdictStatus '{other}'"
   let cb : Echr.Core.Precedent.CaseBase := {
     Echr.Core.Precedent.defaultStrasbourgCaseBase with
+    cases := Echr.Core.Precedent.defaultStrasbourgCaseBase.cases ++ extraCases
     departures := Echr.Core.Precedent.defaultStrasbourgCaseBase.departures ++ extraDeps
   }
   match qDateOpt with
@@ -2305,7 +2393,7 @@ def runVerifyJson (rawInput : String) : Except String (UInt32 × String) := do
   let exitCode : UInt32 :=
     if nContradicted > 0 || nPremature > 0 then 2 else 0
   let out := Json.mkObj [
-    ("schemaVersion", toJson "0.4.0"),
+    ("schemaVersion", toJson "0.4.1"),
     ("engine", toJson "lean-echr"),
     ("exitCode", toJson exitCode.toNat),
     ("summary", Json.mkObj [

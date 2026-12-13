@@ -1,7 +1,7 @@
 {
   "verifiedDate": "2026-12-13",
-  "totalControls": 33,
-  "rejectedByKernel": 33,
+  "totalControls": 34,
+  "rejectedByKernel": 34,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -300,6 +300,15 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC33_PrecedentChapmanTensionCollapsesToSat.lean:27:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC34",
+      "file": "lean/NegativeControls/NC34_PrecedentArt53LimbCrossMatch.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC34_PrecedentArt53LimbCrossMatch.lean:24:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

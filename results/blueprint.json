@@ -5,11 +5,11 @@
     "totalNodes": 12,
     "totalModules": 18,
     "reasoningModules": 9,
-    "totalPublicTheorems": 821,
+    "totalPublicTheorems": 822,
     "universalTheorems": 623,
-    "concreteCaseTheorems": 198,
+    "concreteCaseTheorems": 199,
     "zeroAxiomTheorems": 52,
-    "totalNegativeControls": 33,
+    "totalNegativeControls": 34,
     "totalTreatyAnchors": 45,
     "allClean": true
   },
@@ -820,8 +820,8 @@
       "category": "precedent_reasoning",
       "titleEn": "Case-Based Precedent Constraint & Temporal Evolution (Horty + Chapman § 70)",
       "titleTr": "Olay Temelli Emsal Kisiti ve Zamansal Evrim (Horty + Chapman § 70)",
-      "summaryEn": "Horty directional dimension/reason model of Strasbourg precedent layered directly on top of Echr.Core.Authority and MarginOfAppreciation scrutiny width. Enforces strict `< t` temporal non-leakage, *a fortiori* monotonicity, zero silent precedent elimination, *Chapman v. UK* [GC] § 70 tension preservation (`.undet` open texture), base-verdict/hard-violation preservation, and Authority-gated Grand Chamber departures across 15 HUDOC-verified Art. 10 & Art. 5 § 3 precedents.",
-      "summaryTr": "Echr.Core.Authority kurumsal hiyerarsisi ve MarginOfAppreciation inceleme genisligi uzerine kurulu Horty yonlu boyut/gerekce modeli. Kesin `< t` zamansal sizintisizlik, *a fortiori* monotonluk, sifir sessiz eleme, *Chapman* [GC] § 70 gerilimi (`.undet`), temel ihlal korumasi ve Authority kapili Buyuk Daire ayrilma kayitlarini 15 HUDOC dogrulamali m. 10 ve m. 5 § 3 emsaliyle birlikte kanitlar.",
+      "summaryEn": "Horty directional dimension/reason model of Strasbourg precedent layered directly on top of Echr.Core.Authority and MarginOfAppreciation scrutiny width. Enforces strict `< t` temporal non-leakage, *a fortiori* monotonicity, zero silent precedent elimination, *Chapman v. UK* [GC] § 70 tension preservation (`.undet` open texture), base-verdict/hard-violation preservation, Art. 5 § 3 Limb-1 promptness vs Limb-2 remand separation (`NC34`), and Authority-gated Grand Chamber departures across 22 HUDOC-verified Art. 10 & Art. 5 § 3 precedents.",
+      "summaryTr": "Echr.Core.Authority kurumsal hiyerarsisi ve MarginOfAppreciation inceleme genisligi uzerine kurulu Horty yonlu boyut/gerekce modeli. Kesin `< t` zamansal sizintisizlik, *a fortiori* monotonluk, sifir sessiz eleme, *Chapman* [GC] § 70 gerilimi (`.undet`), temel ihlal korumasi, m. 5 § 3 1. kol (hakim onune cikarma hizi) ile 2. kol (uzun tutukluluk) ayrimi (`NC34`) ve Authority kapili Buyuk Daire ayrilma kayitlarini 22 HUDOC dogrulamali m. 10 ve m. 5 § 3 emsaliyle birlikte kanitlar.",
       "provisions": [
         "Art. 5 § 3",
         "Art. 10 § 2",
@@ -834,6 +834,8 @@
         "Cumpana and Mazare v. Romania [GC]",
         "Morice v. France [GC]",
         "Delfi AS v. Estonia [GC]",
+        "Brogan and Others v. the United Kingdom",
+        "Labita v. Italy [GC]",
         "Buzadji v. the Republic of Moldova [GC]"
       ],
       "leanModules": [
@@ -843,13 +845,14 @@
         "NC30",
         "NC31",
         "NC32",
-        "NC33"
+        "NC33",
+        "NC34"
       ],
       "treatyAnchors": [],
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 17,
+      "theoremCount": 18,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -900,6 +903,11 @@
         {
           "module": "Echr.Core.Precedent",
           "theorem": "witness_spoofed_departure_rejected",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "witness_art53_limb_separation",
           "verified": true
         },
         {

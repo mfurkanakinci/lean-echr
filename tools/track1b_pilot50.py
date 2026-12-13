@@ -511,103 +511,211 @@ def call_openai_compatible(
     model: str,
     prompt: str,
     temperature: float = 0.0,
-) -> dict[str, Any]:
-    url = base_url.rstrip("/") + "/chat/completions"
-    body = {
+    reasoning_effort: str | None = None,
+    use_stream: bool = True,
+    max_cost: float | None = 0.0,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    url = base_url.rstrip("/")
+    if not url.endswith("/chat/completions"):
+        url = url + "/chat/completions"
+    body: dict[str, Any] = {
         "model": model,
-        "temperature": temperature,
-        "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": "You output only strict JSON with verbatim paragraph citations."},
             {"role": "user", "content": prompt},
         ],
     }
+    if reasoning_effort:
+        body["reasoning_effort"] = reasoning_effort
+    else:
+        body["temperature"] = temperature
+    if use_stream:
+        body["stream"] = True
+        body["stream_options"] = {"include_usage": True}
+
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            "User-Agent": "lean-echr/0.4.0",
         },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    content = data["choices"][0]["message"]["content"]
-    # Strip markdown fences if model emits them
-    content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip(), flags=re.S)
-    return json.loads(content)
+    usage: dict[str, Any] = {}
+    if use_stream:
+        chunks: list[str] = []
+        deadline = time.time() + 240
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            for raw_line in resp:
+                if time.time() > deadline:
+                    raise TimeoutError("SSE total stream deadline exceeded")
+                line = raw_line.decode("utf-8", "replace").strip()
+                if not line.startswith("data:") or line == "data: [DONE]":
+                    continue
+                try:
+                    obj = json.loads(line[5:])
+                except json.JSONDecodeError:
+                    continue
+                if obj.get("error"):
+                    raise RuntimeError(f"API stream error: {obj['error']}")
+                if obj.get("usage"):
+                    usage = obj["usage"]
+                choices = obj.get("choices") or []
+                if choices:
+                    delta = choices[0].get("delta") or {}
+                    piece = delta.get("content")
+                    if piece:
+                        chunks.append(piece)
+        content = "".join(chunks)
+    else:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        usage = data.get("usage") or {}
+        content = data["choices"][0]["message"]["content"]
+
+    if max_cost is not None:
+        cost = float(usage.get("cost") or 0.0)
+        if cost > max_cost:
+            raise RuntimeError(f"Fail-closed cost guard triggered: cost={cost} > max_cost={max_cost}")
+
+    content = re.sub(r"^```(?:json)?\s*|\s*```$", "", (content or "").strip(), flags=re.S)
+    try:
+        parsed = json.loads(content)
+    except json.JSONDecodeError:
+        s = content.find("{")
+        e = content.rfind("}")
+        if s >= 0 and e > s:
+            parsed = json.loads(content[s : e + 1])
+        else:
+            raise
+    return parsed, usage
 
 
 def cmd_extract(args: argparse.Namespace) -> int:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from datetime import datetime
+
+    if args.cutoff_utc:
+        cutoff_ts = datetime.fromisoformat(args.cutoff_utc).timestamp()
+        if time.time() >= cutoff_ts:
+            print(f"ERROR: Free-window cutoff elapsed ({args.cutoff_utc})", file=sys.stderr)
+            return 1
+    else:
+        cutoff_ts = None
+
     api_key = Path(args.api_key_file).read_text(encoding="utf-8").strip()
     base_url = args.base_url.strip()
     model = args.model.strip()
 
     blind_rows = [json.loads(line) for line in Path(args.blind_in).read_text(encoding="utf-8").splitlines() if line.strip()]
+    if args.limit and args.limit > 0:
+        blind_rows = blind_rows[: args.limit]
+
     done_ids: set[str] = set()
     if os.path.exists(args.out):
         for line in Path(args.out).read_text(encoding="utf-8").splitlines():
             if line.strip():
                 done_ids.add(json.loads(line)["blindId"])
 
+    todo = [r for r in blind_rows if r["blindId"] not in done_ids]
+    if not todo:
+        print(f"OK: All {len(blind_rows)} blind packets already extracted in {args.out}")
+        return 0
+
+    def run_with_retry(prompt: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        last_err: Exception | None = None
+        for attempt in range(1, 5):
+            if cutoff_ts is not None and time.time() >= cutoff_ts:
+                raise RuntimeError("Free-window cutoff elapsed mid-run")
+            try:
+                return call_openai_compatible(
+                    base_url,
+                    api_key,
+                    model,
+                    prompt,
+                    temperature=0.0,
+                    reasoning_effort=args.reasoning_effort,
+                    use_stream=not args.no_stream,
+                    max_cost=args.max_cost,
+                )
+            except Exception as exc:
+                last_err = exc
+                if "cost guard" in str(exc).lower() or "cutoff" in str(exc).lower():
+                    raise
+                time.sleep(min(20, 2 ** attempt))
+        assert last_err is not None
+        raise last_err
+
+    def process_one(rec: dict[str, Any]) -> dict[str, Any]:
+        bid = rec["blindId"]
+        article = rec["article"]
+        specs = DIM_SPECS[article]
+        dim_lines = [f"- {k} (0..{v['max']}): {v['scale']}" for k, v in specs.items()]
+        facts_rendered = "\n\n".join(f"§ {p['num']}. {p['text']}" for p in rec["paragraphs"])
+
+        p1_prompt = PROMPT_TEMPLATE.format(
+            article=article,
+            dim_instructions="\n".join(dim_lines),
+            facts_text=facts_rendered,
+        )
+        p2_prompt = PROMPT_TEMPLATE.format(
+            article=article,
+            dim_instructions="\n".join(reversed(dim_lines)),
+            facts_text=facts_rendered,
+        )
+
+        pass1_raw, u1 = run_with_retry(p1_prompt)
+        pass2_raw, u2 = run_with_retry(p2_prompt)
+
+        p1_ver, p1_stats = verify_extraction_spans(article, pass1_raw.get("dimensions", {}), rec["paragraphs"])
+        p2_ver, p2_stats = verify_extraction_spans(article, pass2_raw.get("dimensions", {}), rec["paragraphs"])
+
+        consensus: dict[str, Any] = {}
+        agree_count = 0
+        for dim_id in specs:
+            v1 = p1_ver[dim_id]["value"]
+            v2 = p2_ver[dim_id]["value"]
+            if v1 == v2:
+                agree_count += 1
+                consensus[dim_id] = v1
+            else:
+                consensus[dim_id] = "unknown"
+
+        return {
+            "blindId": bid,
+            "article": article,
+            "model": model,
+            "reasoningEffort": args.reasoning_effort,
+            "pass1": p1_ver,
+            "pass2": p2_ver,
+            "pass1Stats": p1_stats,
+            "pass2Stats": p2_stats,
+            "usage": {"pass1": u1, "pass2": u2},
+            "agreementCount": agree_count,
+            "totalDimensions": len(specs),
+            "consensusDimensions": consensus,
+        }
+
+    done_count = len(done_ids)
+    total_count = len(blind_rows)
     with open(args.out, "a", encoding="utf-8") as out_f:
-        for idx, rec in enumerate(blind_rows, 1):
-            bid = rec["blindId"]
-            if bid in done_ids:
-                continue
-            article = rec["article"]
-            specs = DIM_SPECS[article]
-            dim_lines = [f"- {k} (0..{v['max']}): {v['scale']}" for k, v in specs.items()]
-            facts_rendered = "\n\n".join(f"§ {p['num']}. {p['text']}" for p in rec["paragraphs"])
-
-            # Pass 1 (canonical dimension order)
-            p1_prompt = PROMPT_TEMPLATE.format(
-                article=article,
-                dim_instructions="\n".join(dim_lines),
-                facts_text=facts_rendered,
-            )
-            # Pass 2 (reversed dimension order for order-invariance / inter-pass agreement)
-            p2_prompt = PROMPT_TEMPLATE.format(
-                article=article,
-                dim_instructions="\n".join(reversed(dim_lines)),
-                facts_text=facts_rendered,
-            )
-
-            pass1_raw = call_openai_compatible(base_url, api_key, model, p1_prompt, temperature=0.0)
-            pass2_raw = call_openai_compatible(base_url, api_key, model, p2_prompt, temperature=0.0)
-
-            p1_ver, p1_stats = verify_extraction_spans(article, pass1_raw.get("dimensions", {}), rec["paragraphs"])
-            p2_ver, p2_stats = verify_extraction_spans(article, pass2_raw.get("dimensions", {}), rec["paragraphs"])
-
-            # Conservative consensus: keep value only when Pass 1 and Pass 2 agree; otherwise "unknown"
-            consensus: dict[str, Any] = {}
-            agree_count = 0
-            for dim_id in specs:
-                v1 = p1_ver[dim_id]["value"]
-                v2 = p2_ver[dim_id]["value"]
-                if v1 == v2:
-                    agree_count += 1
-                    consensus[dim_id] = v1
-                else:
-                    consensus[dim_id] = "unknown"
-
-            out_rec = {
-                "blindId": bid,
-                "article": article,
-                "model": model,
-                "pass1": p1_ver,
-                "pass2": p2_ver,
-                "pass1Stats": p1_stats,
-                "pass2Stats": p2_stats,
-                "agreementCount": agree_count,
-                "totalDimensions": len(specs),
-                "consensusDimensions": consensus,
-            }
-            out_f.write(json.dumps(out_rec, ensure_ascii=False) + "\n")
-            out_f.flush()
-            print(f"[{idx:02d}/{len(blind_rows)}] {bid} ({article}): agree={agree_count}/{len(specs)}, p1_verified={p1_stats['verified_spans']}/{p1_stats['known']}")
-            time.sleep(args.sleep)
+        with ThreadPoolExecutor(max_workers=max(1, args.concurrency)) as pool:
+            futs = {pool.submit(process_one, rec): rec["blindId"] for rec in todo}
+            for fut in as_completed(futs):
+                out_rec = fut.result()
+                out_f.write(json.dumps(out_rec, ensure_ascii=False) + "\n")
+                out_f.flush()
+                done_count += 1
+                p1s = out_rec["pass1Stats"]
+                p2s = out_rec["pass2Stats"]
+                print(
+                    f"[{done_count:02d}/{total_count}] {out_rec['blindId']} ({out_rec['article']}): "
+                    f"agree={out_rec['agreementCount']}/{out_rec['totalDimensions']}, "
+                    f"p1_spans={p1s['verified_spans']}/{p1s['known']}, p2_spans={p2s['verified_spans']}/{p2s['known']}",
+                    flush=True,
+                )
     return 0
 
 
@@ -727,7 +835,13 @@ def main() -> int:
     p_ext.add_argument("--api-key-file", required=True)
     p_ext.add_argument("--base-url", required=True)
     p_ext.add_argument("--model", required=True)
-    p_ext.add_argument("--sleep", type=float, default=0.3)
+    p_ext.add_argument("--reasoning-effort", default=None)
+    p_ext.add_argument("--no-stream", action="store_true")
+    p_ext.add_argument("--max-cost", type=float, default=0.0)
+    p_ext.add_argument("--cutoff-utc", default=None)
+    p_ext.add_argument("--concurrency", type=int, default=6)
+    p_ext.add_argument("--limit", type=int, default=0)
+    p_ext.add_argument("--sleep", type=float, default=0.2)
 
     p_eval = sub.add_parser("evaluate")
     p_eval.add_argument("--prereg", required=True)

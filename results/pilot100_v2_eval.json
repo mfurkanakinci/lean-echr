@@ -1,0 +1,2896 @@
+{
+  "schemaVersion": "0.4.1-track1b-v2-eval",
+  "evaluatedCases": 100,
+  "frozenRuntime": {
+    "model": "external-llm-extractor",
+    "reasoningEffort": "high",
+    "stream": true,
+    "maxCostUsd": 0.0,
+    "cutoffUtc": "2026-12-15T23:00:00+00:00",
+    "maxAttemptsPerCall": 4,
+    "spanMinChars": 15,
+    "spanMaxChars": 220,
+    "systemPromptSha256": "7c5db5fcf6c8cda3cbb5bace6dd0efd369c629e6c5675e1b674b08528f446707",
+    "userPromptTemplateSha256": "88c55c043e1445f1226297bd4725b66c003b7c4ab42f71f6ff604588bcb004b3"
+  },
+  "leakageAudit": {
+    "passedCases": 100,
+    "failedCases": 0,
+    "domesticLawStripped": true,
+    "partyNamesScrubbed": true,
+    "stateNamesScrubbed": true,
+    "appnosScrubbed": true,
+    "rejectedCandidatesSummary": {
+      "no_clean_circumstances_or_length": 9,
+      "leakage:pattern": 8,
+      "missing_sections": 1,
+      "duplicate_family_or_id": 2,
+      "not_limb2_remand_facts": 9
+    }
+  },
+  "groundingMetrics": {
+    "pass1StrictSpanVerified": 345,
+    "pass1KnownTotal": 350,
+    "pass1StrictSpanRate": 0.9857,
+    "pass2StrictSpanVerified": 363,
+    "pass2KnownTotal": 365,
+    "pass2StrictSpanRate": 0.9945,
+    "dualPassExactAgreement": "370/450",
+    "dualPassExactAgreementRate": 0.8222
+  },
+  "modeA_seedBase22": {
+    "overall": {
+      "n": 100,
+      "statusCounts": {
+        "unconstrained": 87,
+        "constrained_state": 3,
+        "constrained_applicant": 10
+      },
+      "coverage": 0.13,
+      "constrainedTotal": 13,
+      "constrainedCorrect": 9,
+      "precision": 0.6923,
+      "precisionWilson95CI": [
+        0.4237,
+        0.8732
+      ]
+    },
+    "byArticle": {
+      "Art.10": {
+        "n": 50,
+        "statusCounts": {
+          "unconstrained": 45,
+          "constrained_state": 3,
+          "constrained_applicant": 2
+        },
+        "coverage": 0.1,
+        "constrainedTotal": 5,
+        "constrainedCorrect": 4,
+        "precision": 0.8,
+        "precisionWilson95CI": [
+          0.3755,
+          0.9638
+        ]
+      },
+      "Art.5§3-remand": {
+        "n": 50,
+        "statusCounts": {
+          "unconstrained": 42,
+          "constrained_applicant": 8
+        },
+        "coverage": 0.16,
+        "constrainedTotal": 8,
+        "constrainedCorrect": 5,
+        "precision": 0.625,
+        "precisionWilson95CI": [
+          0.3057,
+          0.8632
+        ]
+      }
+    }
+  },
+  "modeB_chronologicalLFO": {
+    "eligibleCompleteExtractedPoolSize": 20,
+    "overall": {
+      "n": 100,
+      "statusCounts": {
+        "constrained_state": 11,
+        "unconstrained": 79,
+        "constrained_applicant": 7,
+        "chapman_tension": 3
+      },
+      "coverage": 0.18,
+      "constrainedTotal": 18,
+      "constrainedCorrect": 15,
+      "precision": 0.8333,
+      "precisionWilson95CI": [
+        0.6078,
+        0.9416
+      ]
+    },
+    "byArticle": {
+      "Art.10": {
+        "n": 50,
+        "statusCounts": {
+          "constrained_state": 7,
+          "unconstrained": 41,
+          "chapman_tension": 1,
+          "constrained_applicant": 1
+        },
+        "coverage": 0.16,
+        "constrainedTotal": 8,
+        "constrainedCorrect": 8,
+        "precision": 1.0,
+        "precisionWilson95CI": [
+          0.6756,
+          1.0
+        ]
+      },
+      "Art.5§3-remand": {
+        "n": 50,
+        "statusCounts": {
+          "constrained_state": 4,
+          "unconstrained": 38,
+          "constrained_applicant": 6,
+          "chapman_tension": 2
+        },
+        "coverage": 0.2,
+        "constrainedTotal": 10,
+        "constrainedCorrect": 7,
+        "precision": 0.7,
+        "precisionWilson95CI": [
+          0.3968,
+          0.8922
+        ]
+      }
+    }
+  },
+  "singleUnknownSensitivitySummary": {
+    "unconstrainedCasesFlippingOnSingleUnknown": 28,
+    "byArticle": {
+      "Art.10": 11,
+      "Art.5§3-remand": 17
+    }
+  },
+  "cases": [
+    {
+      "blindId": "BLIND2-001",
+      "hudocItemId": "001-90590",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2009-01-13",
+      "respondent": "GEO",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": 0
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "BLIND2-028"
+      ],
+      "modeB_aligned": false,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-002",
+      "hudocItemId": "001-75970",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2006-06-22",
+      "respondent": "TUR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-003",
+      "hudocItemId": "001-174404",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2017-06-13",
+      "respondent": "ISL",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "BLIND2-007",
+        "BLIND2-011",
+        "BLIND2-032",
+        "BLIND2-069",
+        "BLIND2-078",
+        "BLIND2-097"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-004",
+      "hudocItemId": "001-98752",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2010-05-20",
+      "respondent": "TUR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "2/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-005",
+      "hudocItemId": "001-196374",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2019-10-10",
+      "respondent": "GEO",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": 2,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_special_diligence=2->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-006",
+      "hudocItemId": "001-67980",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2005-01-18",
+      "respondent": "BGR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-007",
+      "hudocItemId": "001-160088",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2016-01-21",
+      "respondent": "UKR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "BLIND2-097"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-008",
+      "hudocItemId": "001-138567",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2013-11-26",
+      "respondent": "POL",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_domestic_balancing_quality=3->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-009",
+      "hudocItemId": "001-169465",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2016-12-13",
+      "respondent": "RUS",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "1/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-010",
+      "hudocItemId": "001-89390",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2008-11-06",
+      "respondent": "BGR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 2,
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "BLIND2-028"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-011",
+      "hudocItemId": "001-61075",
+      "article": "Art.10",
+      "formation": "GC",
+      "decisionDate": "2003-05-06",
+      "respondent": "ITA",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-012",
+      "hudocItemId": "001-163822",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2016-06-21",
+      "respondent": "PRT",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-013",
+      "hudocItemId": "001-90468",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2009-01-08",
+      "respondent": "RUS",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 4,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_factual_basis_good_faith=3->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-014",
+      "hudocItemId": "001-83527",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2007-11-27",
+      "respondent": "BEL",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_factual_basis_good_faith=3->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-015",
+      "hudocItemId": "001-92359",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2009-04-21",
+      "respondent": "MLT",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": "unknown",
+        "art5_3_individualised_reasons": 2,
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-016",
+      "hudocItemId": "001-68148",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2005-02-08",
+      "respondent": "RUS",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 0
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-017",
+      "hudocItemId": "001-70956",
+      "article": "Art.10",
+      "formation": "GC",
+      "decisionDate": "2005-11-10",
+      "respondent": "TUR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-018",
+      "hudocItemId": "001-107446",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2011-11-15",
+      "respondent": "POL",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "2/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-019",
+      "hudocItemId": "001-77336",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2006-10-10",
+      "respondent": "TUR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-020",
+      "hudocItemId": "001-142189",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2014-04-08",
+      "respondent": "ARM",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": "unknown",
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-021",
+      "hudocItemId": "001-156268",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2015-07-21",
+      "respondent": "HUN",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-022",
+      "hudocItemId": "001-152416",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2015-02-17",
+      "respondent": "BGR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-023",
+      "hudocItemId": "001-109140",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2012-02-21",
+      "respondent": "POL",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 1,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "constrained_state",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [
+        "HANDYSIDE_1976"
+      ],
+      "modeA_aligned": true,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "HANDYSIDE_1976",
+        "BLIND2-011",
+        "BLIND2-078",
+        "BLIND2-097"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-024",
+      "hudocItemId": "001-207806",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2021-02-09",
+      "respondent": "NLD",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_special_diligence=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-025",
+      "hudocItemId": "001-140395",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2014-02-04",
+      "respondent": "FIN",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 0,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "constrained_state",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [
+        "MORICE_CH_2013"
+      ],
+      "modeA_aligned": true,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "MORICE_CH_2013"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-026",
+      "hudocItemId": "001-87592",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2008-07-17",
+      "respondent": "AUT",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 3
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_speech_public_interest=0->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-027",
+      "hudocItemId": "001-75896",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2006-06-20",
+      "respondent": "POL",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": 2
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": true,
+      "modeB_status": "constrained_applicant",
+      "modeB_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeB_supportingState": [],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-028",
+      "hudocItemId": "001-77388",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2006-10-12",
+      "respondent": "BGR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": 0
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": false,
+      "modeB_status": "constrained_applicant",
+      "modeB_supportingApplicant": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000",
+        "BLIND2-027"
+      ],
+      "modeB_supportingState": [],
+      "modeB_aligned": false,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-029",
+      "hudocItemId": "001-183344",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2018-06-05",
+      "respondent": "SVK",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 3,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 2
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=2->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-030",
+      "hudocItemId": "001-113273",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2012-09-20",
+      "respondent": "UKR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-031",
+      "hudocItemId": "001-90248",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2008-12-16",
+      "respondent": "POL",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 1,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": 2,
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_hate_violence_incitement=3->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-032",
+      "hudocItemId": "001-113137",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2012-09-18",
+      "respondent": "AUT",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "BLIND2-011",
+        "BLIND2-078",
+        "BLIND2-097"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-033",
+      "hudocItemId": "001-69128",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2005-05-24",
+      "respondent": "TUR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-034",
+      "hudocItemId": "001-145350",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2014-07-10",
+      "respondent": "UKR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": "unknown",
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "2/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-035",
+      "hudocItemId": "001-101562",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2010-11-02",
+      "respondent": "SWE",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-036",
+      "hudocItemId": "001-58854",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2000-10-10",
+      "respondent": "LTU",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "2/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-037",
+      "hudocItemId": "001-97969",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2010-04-06",
+      "respondent": "FIN",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-038",
+      "hudocItemId": "001-102388",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2010-12-21",
+      "respondent": "HUN",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-039",
+      "hudocItemId": "001-81321",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2007-06-28",
+      "respondent": "BGR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-040",
+      "hudocItemId": "001-112088",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2012-07-10",
+      "respondent": "ISL",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-041",
+      "hudocItemId": "001-140915",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2014-02-20",
+      "respondent": "EST",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": 2
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_individualised_reasons=3->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-042",
+      "hudocItemId": "001-79235",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2007-01-25",
+      "respondent": "AUT",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 3,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-043",
+      "hudocItemId": "001-126559",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2013-10-01",
+      "respondent": "BGR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 4,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-044",
+      "hudocItemId": "001-108582",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2012-01-17",
+      "respondent": "AUT",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 3
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_speech_public_interest=0->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-045",
+      "hudocItemId": "001-189960",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2019-02-21",
+      "respondent": "AZE",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": "unknown",
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-046",
+      "hudocItemId": "001-117629",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2013-03-26",
+      "respondent": "SRB",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-047",
+      "hudocItemId": "001-87638",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2008-07-17",
+      "respondent": "GEO",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-048",
+      "hudocItemId": "001-203166",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2020-06-25",
+      "respondent": "AZE",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-049",
+      "hudocItemId": "001-111524",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2012-06-19",
+      "respondent": "AUT",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 3
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-050",
+      "hudocItemId": "001-154399",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2015-05-12",
+      "respondent": "GBR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": "unknown",
+        "art5_3_individualised_reasons": 2,
+        "art5_3_alternatives_considered": 0,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-051",
+      "hudocItemId": "001-60974",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2003-03-11",
+      "respondent": "SVK",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-052",
+      "hudocItemId": "001-102322",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2010-12-16",
+      "respondent": "RUS",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": 3,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-053",
+      "hudocItemId": "001-106165",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2011-09-15",
+      "respondent": "UKR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-054",
+      "hudocItemId": "001-61436",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2003-11-06",
+      "respondent": "AUT",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_hate_violence_incitement=3->constrained_state",
+        "art10_domestic_balancing_quality=3->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-055",
+      "hudocItemId": "001-168816",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2016-11-10",
+      "respondent": "FRA",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": "unknown",
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-056",
+      "hudocItemId": "001-90383",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2009-01-08",
+      "respondent": "ESP",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 0,
+        "art5_3_individualised_reasons": 2,
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_special_diligence=2->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-057",
+      "hudocItemId": "001-172658",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2017-04-11",
+      "respondent": "HUN",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": false,
+      "modeB_status": "constrained_applicant",
+      "modeB_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeB_supportingState": [],
+      "modeB_aligned": false,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-058",
+      "hudocItemId": "001-120941",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2013-06-11",
+      "respondent": "LVA",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 0
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-059",
+      "hudocItemId": "001-181210",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2018-02-27",
+      "respondent": "UKR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": "unknown",
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 2,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_speech_public_interest=3->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-060",
+      "hudocItemId": "001-200435",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2020-01-30",
+      "respondent": "GEO",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-061",
+      "hudocItemId": "001-60173",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2002-02-26",
+      "respondent": "AUT",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 4,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-062",
+      "hudocItemId": "001-174996",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2017-07-04",
+      "respondent": "ISL",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "BLIND2-069",
+        "BLIND2-078",
+        "BLIND2-097"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-063",
+      "hudocItemId": "001-158961",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2015-12-03",
+      "respondent": "UKR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": true,
+      "modeB_status": "constrained_applicant",
+      "modeB_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeB_supportingState": [],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-064",
+      "hudocItemId": "001-89859",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2008-11-27",
+      "respondent": "UKR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": true,
+      "modeB_status": "constrained_applicant",
+      "modeB_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeB_supportingState": [],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-065",
+      "hudocItemId": "001-104925",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2011-05-31",
+      "respondent": "HRV",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": false,
+      "modeB_status": "chapman_tension",
+      "modeB_supportingApplicant": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "modeB_supportingState": [
+        "BLIND2-028"
+      ],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-066",
+      "hudocItemId": "001-108604",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2012-01-17",
+      "respondent": "FIN",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 3,
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 3
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-067",
+      "hudocItemId": "001-76173",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2006-07-04",
+      "respondent": "POL",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-068",
+      "hudocItemId": "001-158886",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2015-11-24",
+      "respondent": "HRV",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": "unknown",
+        "art5_3_individualised_reasons": 2,
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-069",
+      "hudocItemId": "001-166939",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2016-10-04",
+      "respondent": "POL",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "PERINCEK_GC_2015"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": false,
+      "modeB_status": "chapman_tension",
+      "modeB_supportingApplicant": [
+        "PERINCEK_GC_2015"
+      ],
+      "modeB_supportingState": [
+        "BLIND2-078",
+        "BLIND2-097"
+      ],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-070",
+      "hudocItemId": "001-157532",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2015-10-08",
+      "respondent": "RUS",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-071",
+      "hudocItemId": "001-160087",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2016-01-19",
+      "respondent": "ROU",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": 2,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-072",
+      "hudocItemId": "001-75315",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2006-05-04",
+      "respondent": "POL",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-073",
+      "hudocItemId": "001-162210",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2016-04-26",
+      "respondent": "HRV",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-074",
+      "hudocItemId": "001-60958",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2003-02-25",
+      "respondent": "LUX",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": 2,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-075",
+      "hudocItemId": "001-204604",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2020-09-17",
+      "respondent": "UKR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_individualised_reasons=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-076",
+      "hudocItemId": "001-75327",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2006-05-04",
+      "respondent": "TUR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-077",
+      "hudocItemId": "001-189169",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2019-01-15",
+      "respondent": "MDA",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_domestic_balancing_quality=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-078",
+      "hudocItemId": "001-61686",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2004-03-30",
+      "respondent": "FRA",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "constrained_state",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [
+        "CUMPANA_CH_2003"
+      ],
+      "modeA_aligned": true,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "CUMPANA_CH_2003"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-079",
+      "hudocItemId": "001-114249",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2012-11-06",
+      "respondent": "HRV",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 0,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-080",
+      "hudocItemId": "001-58853",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2000-10-10",
+      "respondent": "LTU",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-081",
+      "hudocItemId": "001-79568",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2007-02-22",
+      "respondent": "AUT",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 4,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-082",
+      "hudocItemId": "001-126436",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2013-09-24",
+      "respondent": "ROU",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": true,
+      "modeB_status": "constrained_applicant",
+      "modeB_supportingApplicant": [
+        "LABITA_GC_2000"
+      ],
+      "modeB_supportingState": [],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-083",
+      "hudocItemId": "001-83070",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2007-11-06",
+      "respondent": "GEO",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "2/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-084",
+      "hudocItemId": "001-157695",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2015-10-15",
+      "respondent": "RUS;UKR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art5_3_alternatives_considered=0->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-085",
+      "hudocItemId": "001-174419",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2017-06-15",
+      "respondent": "IRL",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": 3
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-086",
+      "hudocItemId": "001-73187",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2006-04-11",
+      "respondent": "TUR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 0,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-087",
+      "hudocItemId": "001-147610",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2014-11-06",
+      "respondent": "DEU",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 3,
+        "art5_3_individualised_reasons": 3,
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "BLIND2-028"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-088",
+      "hudocItemId": "001-171974",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2017-03-16",
+      "respondent": "ISL",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-089",
+      "hudocItemId": "001-94843",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2009-10-08",
+      "respondent": "RUS",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 1,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_factual_basis_good_faith=3->constrained_applicant"
+      ]
+    },
+    {
+      "blindId": "BLIND2-090",
+      "hudocItemId": "001-102427",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2010-12-21",
+      "respondent": "MDA",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": "unknown",
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 2,
+        "art5_3_special_diligence": "unknown"
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-091",
+      "hudocItemId": "001-96074",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2009-12-08",
+      "respondent": "ESP",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": 2,
+        "art10_factual_basis_good_faith": 2,
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": [
+        "art10_hate_violence_incitement=3->constrained_state"
+      ]
+    },
+    {
+      "blindId": "BLIND2-092",
+      "hudocItemId": "001-61080",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2003-05-06",
+      "respondent": "GBR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": "unknown",
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "3/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-093",
+      "hudocItemId": "001-68084",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2005-01-25",
+      "respondent": "TUR",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-094",
+      "hudocItemId": "001-107307",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2011-11-03",
+      "respondent": "HUN",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 0,
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-095",
+      "hudocItemId": "001-100504",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2010-09-21",
+      "respondent": "GBR",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": "unknown",
+        "art5_3_alternatives_considered": "unknown",
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "3/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-096",
+      "hudocItemId": "001-105221",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2011-06-21",
+      "respondent": "HRV",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 1,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": 2
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "constrained_state",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [
+        "BLIND2-028",
+        "BLIND2-065"
+      ],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-097",
+      "hudocItemId": "001-96484",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2009-12-22",
+      "respondent": "RUS",
+      "groundTruth": "no_violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 1,
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 1
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-098",
+      "hudocItemId": "001-109881",
+      "article": "Art.5§3-remand",
+      "formation": "CH",
+      "decisionDate": "2012-03-27",
+      "respondent": "RUS",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art5_3_remand_duration_band": 2,
+        "art5_3_individualised_reasons": 0,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": 1
+      },
+      "passAgreement": "4/4",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": true,
+      "modeB_status": "chapman_tension",
+      "modeB_supportingApplicant": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "modeB_supportingState": [
+        "BLIND2-028",
+        "BLIND2-065"
+      ],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-099",
+      "hudocItemId": "001-179882",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2018-01-09",
+      "respondent": "CHE",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 4,
+        "art10_factual_basis_good_faith": 2,
+        "art10_hate_violence_incitement": 1,
+        "art10_domestic_balancing_quality": 2
+      },
+      "passAgreement": "5/5",
+      "modeA_status": "constrained_applicant",
+      "modeA_supportingApplicant": [
+        "PERINCEK_GC_2015"
+      ],
+      "modeA_supportingState": [],
+      "modeA_aligned": true,
+      "modeB_status": "constrained_applicant",
+      "modeB_supportingApplicant": [
+        "PERINCEK_GC_2015",
+        "BLIND2-071"
+      ],
+      "modeB_supportingState": [],
+      "modeB_aligned": true,
+      "singleUnknownSensitivity": []
+    },
+    {
+      "blindId": "BLIND2-100",
+      "hudocItemId": "001-87404",
+      "article": "Art.10",
+      "formation": "CH",
+      "decisionDate": "2008-07-08",
+      "respondent": "HUN",
+      "groundTruth": "violation",
+      "consensusDimensions": {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": "unknown",
+        "art10_factual_basis_good_faith": "unknown",
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": "unknown"
+      },
+      "passAgreement": "4/5",
+      "modeA_status": "unconstrained",
+      "modeA_supportingApplicant": [],
+      "modeA_supportingState": [],
+      "modeA_aligned": null,
+      "modeB_status": "unconstrained",
+      "modeB_supportingApplicant": [],
+      "modeB_supportingState": [],
+      "modeB_aligned": null,
+      "singleUnknownSensitivity": []
+    }
+  ],
+  "auditDisclosures": {
+    "preregistrationCommit": "b4481ec",
+    "preregistrationUnmodified": true,
+    "anonymizationScope": "Automated scrubbing verified 0/100 leaks across 6 explicit channels: (1) THE LAW, operative holding, and separate opinions; (2) II. RELEVANT DOMESTIC LAW heading blocks (note: BLIND2-088 retains an unheaded inline statutory excerpt at §§ 23-26); (3) English respondent State names and demonyms (note: BLIND2-075 and BLIND2-088 retain local-language country forms); (4) Title-parsed applicant tokens (note: BLIND2-065, BLIND2-094, and BLIND2-096 retain inflected/variant surname forms); (5) Application numbers (0/100); and (6) Friendly settlements / unilateral declarations (0/100). Packets are outcome-blind and header/title/English-state scrubbed, NOT geography- or currency-anonymous: 61/100 packets retain city names, capitals, or domestic currency codes (e.g. Tbilisi, PLN).",
+    "cohortLimbDisclosure": {
+      "caseId": "BLIND2-055",
+      "hudocItemId": "001-168816",
+      "note": "Included in Art.5§3-remand by factual pre-trial detention cues in I. THE CIRCUMSTANCES OF THE CASE, whereas the Court's merits holding under THE LAW § 38 addresses Art. 5 § 3 Limb 1 (promptness). Lean Mode A and Mode B both returned unconstrained for BLIND2-055, so excluding it leaves Mode A (9/13) and Mode B (15/18) precision unchanged; future large-scale cohorts should filter Limb 1 vs Limb 2 using HUDOC conclusion/case-details metadata."
+    },
+    "strictByteExactSpanAuditSideBySide": {
+      "whitespaceNormalizedRule": {
+        "pass1Verified": "345/350",
+        "pass2Verified": "363/365",
+        "dualPassExactAgreement": "370/450",
+        "modeBCompletePoolSize": 20,
+        "singleUnknownSensitivityCount": 28
+      },
+      "rawUnnormalizedWhitespaceRule": {
+        "pass1Verified": "345/350",
+        "pass2Verified": "362/365",
+        "dualPassExactAgreement": "369/450",
+        "modeBCompletePoolSize": 19,
+        "singleUnknownSensitivityCount": 29,
+        "diffCases": [
+          {
+            "blindId": "BLIND2-066",
+            "pass": "pass2",
+            "dim": "art10_domestic_balancing_quality",
+            "paragraph": 16
+          }
+        ],
+        "precisionImpact": "Unchanged (Mode A 9/13, Mode B 15/18)."
+      }
+    }
+  }
+}

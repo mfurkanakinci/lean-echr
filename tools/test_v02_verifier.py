@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated regression & controlled fault-injection test suite for lean-echr v0.4.0:
+"""Automated regression & controlled fault-injection test suite for lean-echr v0.4.1:
   - Layer 2 compiled `echr verify` (17 claim kinds, zero-default wire decoding, Vertical A + Vertical B + Echr.Core.Precedent)
   - Layer 1 Treaty Registry v2.0.0 (`data/treaty_registry.json`, 46 active CoE States + Russia, 316 exact-day bindings)
   - Layer 1 Complete HUDOC Citation Checker (`data/hudoc_complete_catalog.json.gz`, 83,089 records, 6-tier `originatingbody` hierarchy)
@@ -1757,18 +1757,23 @@ def main():
         "art10_domestic_balancing_quality": 2,
     }
     wemhoff_dims = {
-        "art5_3_custody_duration_band": 3,
+        "art5_3_remand_duration_band": 3,
         "art5_3_individualised_reasons": 2,
         "art5_3_alternatives_considered": 1,
         "art5_3_special_diligence": 2,
     }
     buzadji_dims = {
-        "art5_3_custody_duration_band": 2,
+        "art5_3_remand_duration_band": 1,
         "art5_3_individualised_reasons": 1,
         "art5_3_alternatives_considered": 0,
         "art5_3_special_diligence": 1,
     }
-    # Automated 15/15 HUDOC ground-truth check for every precedent in strasbourgCases
+    brogan_dims = {
+        "art5_3_initial_custody_hours_band": 3,
+        "art5_3_judicial_officer_independence": 0,
+        "art5_3_promptness_exceptional_delay_justified": 1,
+    }
+    # Automated 22/22 HUDOC ground-truth check for every precedent in strasbourgPrecedentCases
     precedent_lean_src = open(os.path.join(ROOT, "lean", "Echr", "Core", "Precedent.lean"), encoding="utf-8").read()
     import re
     prec_blocks = re.findall(
@@ -1776,7 +1781,7 @@ def main():
         precedent_lean_src,
         flags=re.S,
     )
-    assert len(prec_blocks) == 15, f"Expected 15 precedents in Precedent.lean, found {len(prec_blocks)}"
+    assert len(prec_blocks) == 22, f"Expected 22 precedents in Precedent.lean, found {len(prec_blocks)}"
     form_map = {"grandChamber": "GC", "plenaryCourt": "PL_COURT", "chamber": "CH"}
     for cid_p, hid_p, art_p, y_p, m_p, d_p, f_p, h_p in prec_blocks:
         rec = cat_by_id[hid_p]
@@ -1845,7 +1850,7 @@ def main():
                 "claimId": "wemhoff_ch_state_precedent",
                 "kind": "precedent_constraint",
                 "assertedConclusion": "compliant",
-                "article": "Art.5§3",
+                "article": "Art.5§3-remand",
                 "queryDate": "1980-01-01",
                 "dimensions": wemhoff_dims,
             },
@@ -1853,14 +1858,35 @@ def main():
                 "claimId": "buzadji_applicant_precedent",
                 "kind": "precedent_constraint",
                 "assertedConclusion": "violation",
-                "article": "Art.5§3",
+                "article": "Art.5§3-remand",
                 "queryDate": "2016-07-06",
                 "dimensions": buzadji_dims,
+            },
+            {
+                "claimId": "brogan_limb1_promptness",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "violation",
+                "article": "Art.5§3-promptness",
+                "queryDate": "2005-01-01",
+                "dimensions": brogan_dims,
+            },
+            {
+                "claimId": "remand_never_matched_by_brogan",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "violation",
+                "article": "Art.5§3-remand",
+                "queryDate": "2015-01-01",
+                "dimensions": {
+                    "art5_3_remand_duration_band": 3,
+                    "art5_3_individualised_reasons": 0,
+                    "art5_3_alternatives_considered": 0,
+                    "art5_3_special_diligence": 1,
+                },
             },
         ]
     })
     assert rc == 2
-    assert out["schemaVersion"] == "0.4.0"
+    assert out["schemaVersion"] == "0.4.1"
     by_id = {r["claimId"]: r for r in out["claimResults"]}
     assert by_id["cumpana_before_gc_tension"]["precedentStatus"] == "chapman_tension"
     assert by_id["cumpana_before_gc_tension"]["entailment"] == "requires_judicial_assessment"
@@ -1881,9 +1907,18 @@ def main():
     assert "WEMHOFF_CH_1968" in by_id["wemhoff_ch_state_precedent"]["supportingState"]
     assert by_id["buzadji_applicant_precedent"]["precedentStatus"] == "constrained_applicant"
     assert "BUZADJI_GC_2016" in by_id["buzadji_applicant_precedent"]["supportingApplicant"]
+    assert by_id["brogan_limb1_promptness"]["precedentStatus"] == "constrained_applicant"
+    assert "BROGAN_1988" in by_id["brogan_limb1_promptness"]["supportingApplicant"]
+    assert "BROGAN_1988" not in by_id["remand_never_matched_by_brogan"]["supportingApplicant"]
+    assert "IDALOV_GC_2012" in by_id["remand_never_matched_by_brogan"]["supportingApplicant"]
+    # Ambiguous bare "Art.5§3" MUST be rejected cleanly with exit 1!
+    rc_ambig, _, _ = run_lean_raw(json.dumps({
+        "claims": [{"claimId": "ambig", "kind": "precedent_constraint", "article": "Art.5§3", "queryDate": "2020-01-01", "dimensions": {}}]
+    }))
+    assert rc_ambig == 1, f"Expected exit 1 on ambiguous Art.5§3, got {rc_ambig}"
     passed += 1
 
-    # Test 35 (v0.4.0): Authority-gated departures, anti-spoofing guards, Theorem 5 base-verdict preservation & fail-closed validation
+    # Test 35 (v0.4.1): Authority-gated departures, anti-spoofing guards, Theorem 5 base-verdict preservation & fail-closed validation
     delfi_dims = {
         "art10_speech_public_interest": 2,
         "art10_sanction_severity": 1,
@@ -1914,7 +1949,7 @@ def main():
                 "claimId": "spoofed_handyside_art46_rejected",
                 "kind": "precedent_constraint",
                 "assertedConclusion": "violation",
-                "article": "Art.5§3",
+                "article": "Art.5§3-remand",
                 "queryDate": "2024-01-01",
                 "dimensions": buzadji_dims,
                 "extraDepartures": [{
@@ -2045,7 +2080,7 @@ def main():
     for bad_dims in (
         {"art10_speech_public_interest": 99},
         {"fabricated_dim": 1},
-        {"art5_3_custody_duration_band": 2},
+        {"art5_3_remand_duration_band": 2},
     ):
         rc_bad, _, _ = run_lean_raw(json.dumps({
             "claims": [{
@@ -2142,7 +2177,7 @@ def main():
     assert rc_bad_cat == 1
     passed += 1
 
-    print(f"OK: {passed}/36 v0.4.0 verifier regression & fault-injection suites PASSED.")
+    print(f"OK: {passed}/36 v0.4.1 verifier regression & fault-injection suites PASSED.")
 
 
 if __name__ == "__main__":
