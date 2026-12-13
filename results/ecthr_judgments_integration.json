@@ -1,0 +1,595 @@
+{
+  "schemaVersion": "1.1.0",
+  "upstream": {
+    "dataset": "lszoszk/ecthr-judgments",
+    "author": "Lukasz Szoszkiewicz (HUDOC Researcher / Lean Law Map)",
+    "url": "https://huggingface.co/datasets/lszoszk/ecthr-judgments",
+    "pinnedCommit": "2dd50699d6dc3e54c4149ff93a7ef766a7f219ba",
+    "snapshotDate": "2026-10-09",
+    "upstreamLicense": "CC-BY-NC-SA-4.0",
+    "repoDataLicense": "CC-BY-4.0",
+    "rawTextRedistributed": false,
+    "pinnedShardSha256": {
+      "judgments/train-00000-of-00001.parquet": "ca12ab5bcfb3c99e741235b2324d190c8d8b6d46f8c3e5385dd23b1e771793d8",
+      "citations/train-00000-of-00001.parquet": "16862a7393b58bdc25273a97ca3a45134cfc17cda807840370b1faa3109e9b6b",
+      "paragraphs/train-00000-of-00004.parquet": "201cd3c256afdd6de258ae943bfa09aa3bb9d002f4aaa9c64bbcefef4ac070d1",
+      "paragraphs/train-00001-of-00004.parquet": "a670c1fc0e0d249f03dd15c9cdb5d003ba074f334cf807b6bb08d0bd87ac1d4c",
+      "paragraphs/train-00002-of-00004.parquet": "40e5bffc27ccc0a661a1db9b03d7a7b936f8fe1616e790277bc923e921ce3672",
+      "paragraphs/train-00003-of-00004.parquet": "a18de6ab32ef69f7a782eed843c89ecb23df0509aec659db68974adb3ac2c3f5"
+    },
+    "totals": {
+      "judgments": 20154,
+      "paragraphRows": 3323788,
+      "numberedParagraphs": 1259906,
+      "citationLinks": 247436
+    }
+  },
+  "coverage": {
+    "leanPrecedentSeedsMatched": 22,
+    "leanPrecedentSeedsTotal": 22,
+    "track1bScaleCasesMatched": 918,
+    "track1bScaleCasesTotal": 918,
+    "track1bCasesWithCleanFactsSection": 918
+  },
+  "sectionSegmentationAudit": {
+    "track1bSectionCoverage": [
+      {
+        "section": "Merits",
+        "rows": 49668,
+        "cases": 916
+      },
+      {
+        "section": "Circumstances",
+        "rows": 39006,
+        "cases": 913
+      },
+      {
+        "section": "Legal Framework",
+        "rows": 16442,
+        "cases": 816
+      },
+      {
+        "section": "Header",
+        "rows": 13059,
+        "cases": 918
+      },
+      {
+        "section": "Just Satisfaction",
+        "rows": 10454,
+        "cases": 788
+      },
+      {
+        "section": "Operative part",
+        "rows": 8085,
+        "cases": 918
+      },
+      {
+        "section": "Procedure",
+        "rows": 5129,
+        "cases": 904
+      },
+      {
+        "section": "Separate Opinion",
+        "rows": 3234,
+        "cases": 182
+      },
+      {
+        "section": "Appendix",
+        "rows": 2979,
+        "cases": 916
+      },
+      {
+        "section": "Admissibility",
+        "rows": 1870,
+        "cases": 260
+      },
+      {
+        "section": "Facts",
+        "rows": 287,
+        "cases": 5
+      },
+      {
+        "section": "Summary",
+        "rows": 55,
+        "cases": 36
+      },
+      {
+        "section": "Introduction",
+        "rows": 38,
+        "cases": 28
+      },
+      {
+        "section": "Subject Matter",
+        "rows": 29,
+        "cases": 1
+      },
+      {
+        "section": "Article 46",
+        "rows": 23,
+        "cases": 3
+      }
+    ],
+    "blindLeakageCrossAudit": {
+      "auditedCases": 918,
+      "exactNumberAndTextMeritsOverlapCases": 0,
+      "exactNumberAndTextMeritsOverlapParagraphs": 0,
+      "exactNumberAndTextOperativeOverlapCases": 0,
+      "exactNumberAndTextAdmissibilityOverlapCases": 0,
+      "exactNumberAndTextJustSatisfactionOverlapCases": 0,
+      "verbatimQuoteEchoCasesInMerits": 17,
+      "verbatimQuoteEchoRowsInMerits": 26,
+      "auditNote": "Independent cross-audit against lszoszk/ecthr-judgments main_judgment section labels: 0/918 blind facts packets contain any numbered Merits, Operative part, Admissibility, or Just Satisfaction paragraph. The 17-case / 26-row substring echo consists solely of verbatim domestic-court or press quotations reproduced both in Circumstances and Merits."
+    }
+  },
+  "citationGraphAnalysis": {
+    "fullGraphChronologicalCheck": {
+      "datedEdgesTotal": 247436,
+      "chronologicallyValidCount": 246876,
+      "chronologicallyValidRate": 0.9977,
+      "chronologicallyReversedCount": 560
+    },
+    "leanSeedIncomingCitations": {
+      "totalIncomingEdges": 7470,
+      "uniqueCitingJudgments": 4802,
+      "seedsCitedCount": 22,
+      "methodDistribution": {
+        "appno_with_cue": 6412,
+        "name_date": 979,
+        "hudoc_caselaw": 65,
+        "hudoc_extracted": 12,
+        "appno_no_cue": 2
+      },
+      "perSeedProfile": [
+        {
+          "caseId": "KUDLA_GC_2000",
+          "hudocItemId": "001-58920",
+          "caseName": "Kudla v. Poland [GC]",
+          "article": "Art.5§3-remand",
+          "incomingEdges": 2438,
+          "uniqueCitingJudgments": 2314,
+          "edgesWithParagraphNumber": 2382
+        },
+        {
+          "caseId": "LABITA_GC_2000",
+          "hudocItemId": "001-58559",
+          "caseName": "Labita v. Italy [GC]",
+          "article": "Art.5§3-remand",
+          "incomingEdges": 1312,
+          "uniqueCitingJudgments": 1239,
+          "edgesWithParagraphNumber": 1268
+        },
+        {
+          "caseId": "IDALOV_GC_2012",
+          "hudocItemId": "001-110986",
+          "caseName": "Idalov v. Russia [GC]",
+          "article": "Art.5§3-remand",
+          "incomingEdges": 698,
+          "uniqueCitingJudgments": 556,
+          "edgesWithParagraphNumber": 571
+        },
+        {
+          "caseId": "BUZADJI_GC_2016",
+          "hudocItemId": "001-164928",
+          "caseName": "Buzadji v. the Republic of Moldova [GC]",
+          "article": "Art.5§3-remand",
+          "incomingEdges": 337,
+          "uniqueCitingJudgments": 327,
+          "edgesWithParagraphNumber": 332
+        },
+        {
+          "caseId": "BLADET_TROMSO_1999",
+          "hudocItemId": "001-58369",
+          "caseName": "Bladet Tromso and Stensaas v. Norway [GC]",
+          "article": "Art.10",
+          "incomingEdges": 283,
+          "uniqueCitingJudgments": 269,
+          "edgesWithParagraphNumber": 263
+        },
+        {
+          "caseId": "HANDYSIDE_1976",
+          "hudocItemId": "001-57499",
+          "caseName": "Handyside v. the United Kingdom",
+          "article": "Art.10",
+          "incomingEdges": 278,
+          "uniqueCitingJudgments": 260,
+          "edgesWithParagraphNumber": 244
+        },
+        {
+          "caseId": "MORICE_GC_2015",
+          "hudocItemId": "001-154265",
+          "caseName": "Morice v. France [GC]",
+          "article": "Art.10",
+          "incomingEdges": 267,
+          "uniqueCitingJudgments": 254,
+          "edgesWithParagraphNumber": 262
+        },
+        {
+          "caseId": "SUREK_NO1_1999",
+          "hudocItemId": "001-58279",
+          "caseName": "Surek v. Turkey (No. 1) [GC]",
+          "article": "Art.10",
+          "incomingEdges": 216,
+          "uniqueCitingJudgments": 205,
+          "edgesWithParagraphNumber": 200
+        },
+        {
+          "caseId": "BROGAN_1988",
+          "hudocItemId": "001-57450",
+          "caseName": "Brogan and Others v. the United Kingdom",
+          "article": "Art.5§3-promptness",
+          "incomingEdges": 210,
+          "uniqueCitingJudgments": 204,
+          "edgesWithParagraphNumber": 189
+        },
+        {
+          "caseId": "SUNDAY_TIMES_1979",
+          "hudocItemId": "001-57584",
+          "caseName": "The Sunday Times v. the United Kingdom (No. 1)",
+          "article": "Art.10",
+          "incomingEdges": 209,
+          "uniqueCitingJudgments": 203,
+          "edgesWithParagraphNumber": 185
+        },
+        {
+          "caseId": "BEDAT_GC_2016",
+          "hudocItemId": "001-161898",
+          "caseName": "Bedat v. Switzerland [GC]",
+          "article": "Art.10",
+          "incomingEdges": 198,
+          "uniqueCitingJudgments": 186,
+          "edgesWithParagraphNumber": 197
+        },
+        {
+          "caseId": "CUMPANA_GC_2004",
+          "hudocItemId": "001-67816",
+          "caseName": "Cumpana and Mazare v. Romania [GC]",
+          "article": "Art.10",
+          "incomingEdges": 190,
+          "uniqueCitingJudgments": 187,
+          "edgesWithParagraphNumber": 185
+        },
+        {
+          "caseId": "PERINCEK_GC_2015",
+          "hudocItemId": "001-158235",
+          "caseName": "Perincek v. Switzerland [GC]",
+          "article": "Art.10",
+          "incomingEdges": 156,
+          "uniqueCitingJudgments": 146,
+          "edgesWithParagraphNumber": 150
+        },
+        {
+          "caseId": "WEMHOFF_CH_1968",
+          "hudocItemId": "001-57595",
+          "caseName": "Wemhoff v. Germany (Chamber)",
+          "article": "Art.5§3-remand",
+          "incomingEdges": 155,
+          "uniqueCitingJudgments": 151,
+          "edgesWithParagraphNumber": 150
+        },
+        {
+          "caseId": "DELFI_GC_2015",
+          "hudocItemId": "001-155105",
+          "caseName": "Delfi AS v. Estonia [GC]",
+          "article": "Art.10",
+          "incomingEdges": 149,
+          "uniqueCitingJudgments": 134,
+          "edgesWithParagraphNumber": 144
+        },
+        {
+          "caseId": "W_CH_1993",
+          "hudocItemId": "001-57817",
+          "caseName": "W. v. Switzerland (Chamber)",
+          "article": "Art.5§3-remand",
+          "incomingEdges": 137,
+          "uniqueCitingJudgments": 132,
+          "edgesWithParagraphNumber": 135
+        },
+        {
+          "caseId": "AQUILINA_GC_1999",
+          "hudocItemId": "001-58239",
+          "caseName": "Aquilina v. Malta [GC]",
+          "article": "Art.5§3-promptness",
+          "incomingEdges": 123,
+          "uniqueCitingJudgments": 118,
+          "edgesWithParagraphNumber": 108
+        },
+        {
+          "caseId": "MEDVEDYEV_GC_2010",
+          "hudocItemId": "001-97979",
+          "caseName": "Medvedyev and Others v. France [GC]",
+          "article": "Art.5§3-promptness",
+          "incomingEdges": 91,
+          "uniqueCitingJudgments": 86,
+          "edgesWithParagraphNumber": 81
+        },
+        {
+          "caseId": "CHRAIDI_CH_2006",
+          "hudocItemId": "001-77694",
+          "caseName": "Chraidi v. Germany (Chamber)",
+          "article": "Art.5§3-remand",
+          "incomingEdges": 12,
+          "uniqueCitingJudgments": 12,
+          "edgesWithParagraphNumber": 12
+        },
+        {
+          "caseId": "MCKAY_GC_2006",
+          "hudocItemId": "001-77177",
+          "caseName": "McKay v. the United Kingdom [GC]",
+          "article": "Art.5§3-promptness",
+          "incomingEdges": 6,
+          "uniqueCitingJudgments": 4,
+          "edgesWithParagraphNumber": 3
+        },
+        {
+          "caseId": "CUMPANA_CH_2003",
+          "hudocItemId": "001-61127",
+          "caseName": "Cumpana and Mazare v. Romania (Chamber)",
+          "article": "Art.10",
+          "incomingEdges": 4,
+          "uniqueCitingJudgments": 4,
+          "edgesWithParagraphNumber": 3
+        },
+        {
+          "caseId": "MORICE_CH_2013",
+          "hudocItemId": "001-122787",
+          "caseName": "Morice v. France (Chamber)",
+          "article": "Art.10",
+          "incomingEdges": 1,
+          "uniqueCitingJudgments": 1,
+          "edgesWithParagraphNumber": 0
+        }
+      ]
+    },
+    "track1bCitationDensity": {
+      "edgesFromScaleToLeanSeeds": 1667,
+      "scaleCasesCitingLeanSeeds": 761,
+      "distinctSeedsCitedByScale": 21,
+      "internalScaleToScaleEdges": 6178,
+      "internalCitingCases": 864,
+      "internalCitedCases": 670
+    },
+    "blindPrecedentVsEcTHRCitations": {
+      "fullJudgment": {
+        "modeA_seedBase22": {
+          "constrainedCases": 155,
+          "citesAnyLeanSeedCount": 145,
+          "citesAnyLeanSeedRate": 0.9355,
+          "citesExactLeanSupportingPrecedentCount": 102,
+          "citesExactLeanSupportingPrecedentRate": 0.6581,
+          "citesExactSupportWithParagraphNumberCount": 102,
+          "alignmentWhenExactSupportCited": {
+            "aligned": 93,
+            "total": 102,
+            "rate": 0.9118
+          },
+          "alignmentWhenExactSupportNotCited": {
+            "aligned": 41,
+            "total": 53,
+            "rate": 0.7736
+          },
+          "alignmentLiftPercentagePoints": 13.82
+        },
+        "modeB_chronologicalLFO": {
+          "constrainedCases": 145,
+          "citesAnyLeanSeedCount": 130,
+          "citesAnyLeanSeedRate": 0.8966,
+          "citesExactLeanSupportingPrecedentCount": 75,
+          "citesExactLeanSupportingPrecedentRate": 0.5172,
+          "citesExactSupportWithParagraphNumberCount": 74,
+          "alignmentWhenExactSupportCited": {
+            "aligned": 69,
+            "total": 75,
+            "rate": 0.92
+          },
+          "alignmentWhenExactSupportNotCited": {
+            "aligned": 51,
+            "total": 70,
+            "rate": 0.7286
+          },
+          "alignmentLiftPercentagePoints": 19.14
+        }
+      },
+      "meritsSectionOnly": {
+        "modeA_seedBase22": {
+          "constrainedCases": 155,
+          "citesAnyLeanSeedCount": 139,
+          "citesAnyLeanSeedRate": 0.8968,
+          "citesExactLeanSupportingPrecedentCount": 101,
+          "citesExactLeanSupportingPrecedentRate": 0.6516,
+          "citesExactSupportWithParagraphNumberCount": 101,
+          "alignmentWhenExactSupportCited": {
+            "aligned": 92,
+            "total": 101,
+            "rate": 0.9109
+          },
+          "alignmentWhenExactSupportNotCited": {
+            "aligned": 42,
+            "total": 54,
+            "rate": 0.7778
+          },
+          "alignmentLiftPercentagePoints": 13.31
+        },
+        "modeB_chronologicalLFO": {
+          "constrainedCases": 145,
+          "citesAnyLeanSeedCount": 123,
+          "citesAnyLeanSeedRate": 0.8483,
+          "citesExactLeanSupportingPrecedentCount": 73,
+          "citesExactLeanSupportingPrecedentRate": 0.5034,
+          "citesExactSupportWithParagraphNumberCount": 72,
+          "alignmentWhenExactSupportCited": {
+            "aligned": 67,
+            "total": 73,
+            "rate": 0.9178
+          },
+          "alignmentWhenExactSupportNotCited": {
+            "aligned": 53,
+            "total": 72,
+            "rate": 0.7361
+          },
+          "alignmentLiftPercentagePoints": 18.17
+        }
+      }
+    },
+    "grandChamberDepartureChains": [
+      {
+        "chainId": "salduz-ibrahim-beuze",
+        "citingHudocItemId": "001-166680",
+        "citingCaseName": "Ibrahim and Others v. the United Kingdom [GC]",
+        "citedHudocItemId": "001-89893",
+        "citedCaseName": "Salduz v. Türkiye [GC]",
+        "edgeCount": 4,
+        "citingParagraphNumbers": [
+          2,
+          235
+        ],
+        "totalDistinctCitingParagraphs": 2,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "salduz-ibrahim-beuze",
+        "citingHudocItemId": "001-187802",
+        "citingCaseName": "Beuze v. Belgium [GC]",
+        "citedHudocItemId": "001-89893",
+        "citedCaseName": "Salduz v. Türkiye [GC]",
+        "edgeCount": 2,
+        "citingParagraphNumbers": [
+          38,
+          92
+        ],
+        "totalDistinctCitingParagraphs": 2,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "salduz-ibrahim-beuze",
+        "citingHudocItemId": "001-187802",
+        "citingCaseName": "Beuze v. Belgium [GC]",
+        "citedHudocItemId": "001-166680",
+        "citedCaseName": "Ibrahim and Others v. the United Kingdom [GC]",
+        "edgeCount": 2,
+        "citingParagraphNumbers": [
+          71,
+          96
+        ],
+        "totalDistinctCitingParagraphs": 2,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "zolotukhin-a-and-b",
+        "citingHudocItemId": "001-168972",
+        "citingCaseName": "A and B v. Norway [GC]",
+        "citedHudocItemId": "001-91222",
+        "citedCaseName": "Sergey Zolotukhin v. Russia [GC]",
+        "edgeCount": 2,
+        "citingParagraphNumbers": [
+          20,
+          64
+        ],
+        "totalDistinctCitingParagraphs": 2,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "bankovic-alskeini-georgia-ukraine",
+        "citingHudocItemId": "001-105606",
+        "citingCaseName": "Al-Skeini and Others v. the United Kingdom [GC]",
+        "citedHudocItemId": "001-22099",
+        "citedCaseName": "Banković and Others v. Belgium and Others [GC] (dec.)",
+        "edgeCount": 2,
+        "citingParagraphNumbers": [
+          5,
+          74
+        ],
+        "totalDistinctCitingParagraphs": 2,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "bankovic-alskeini-georgia-ukraine",
+        "citingHudocItemId": "001-207757",
+        "citingCaseName": "Georgia v. Russia (II) [GC]",
+        "citedHudocItemId": "001-22099",
+        "citedCaseName": "Banković and Others v. Belgium and Others [GC] (dec.)",
+        "edgeCount": 8,
+        "citingParagraphNumbers": [
+          6,
+          7,
+          13,
+          107
+        ],
+        "totalDistinctCitingParagraphs": 4,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "bankovic-alskeini-georgia-ukraine",
+        "citingHudocItemId": "001-207757",
+        "citingCaseName": "Georgia v. Russia (II) [GC]",
+        "citedHudocItemId": "001-105606",
+        "citedCaseName": "Al-Skeini and Others v. the United Kingdom [GC]",
+        "edgeCount": 4,
+        "citingParagraphNumbers": [
+          1,
+          78
+        ],
+        "totalDistinctCitingParagraphs": 2,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "bankovic-alskeini-georgia-ukraine",
+        "citingHudocItemId": "001-244292",
+        "citingCaseName": "Ukraine and the Netherlands v. Russia [GC]",
+        "citedHudocItemId": "001-22099",
+        "citedCaseName": "Banković and Others v. Belgium and Others [GC] (dec.)",
+        "edgeCount": 2,
+        "citingParagraphNumbers": [
+          352
+        ],
+        "totalDistinctCitingParagraphs": 1,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "bankovic-alskeini-georgia-ukraine",
+        "citingHudocItemId": "001-244292",
+        "citingCaseName": "Ukraine and the Netherlands v. Russia [GC]",
+        "citedHudocItemId": "001-105606",
+        "citedCaseName": "Al-Skeini and Others v. the United Kingdom [GC]",
+        "edgeCount": 1,
+        "citingParagraphNumbers": [
+          228
+        ],
+        "totalDistinctCitingParagraphs": 1,
+        "methods": [
+          "appno_with_cue"
+        ]
+      },
+      {
+        "chainId": "bankovic-alskeini-georgia-ukraine",
+        "citingHudocItemId": "001-244292",
+        "citingCaseName": "Ukraine and the Netherlands v. Russia [GC]",
+        "citedHudocItemId": "001-207757",
+        "citedCaseName": "Georgia v. Russia (II) [GC]",
+        "edgeCount": 1,
+        "citingParagraphNumbers": [
+          167
+        ],
+        "totalDistinctCitingParagraphs": 1,
+        "methods": [
+          "appno_with_cue"
+        ]
+      }
+    ]
+  }
+}

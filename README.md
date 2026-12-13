@@ -110,9 +110,19 @@ python3 tools/verify_treaty_anchors.py --check
 python3 tools/build_blueprint.py --check
 python3 tools/eval_reading_invariance.py --check
 python3 tools/verify_claim_bundles.py --check
+python3 tools/integrate_ecthr_judgments.py --check
 python3 tools/verify_formalisation.py --check
 python3 tools/test_v02_verifier.py
 ```
+
+## Integration with `lszoszk/ecthr-judgments` (Paragraph-Level Section Labels & 247k Citation Graph)
+
+`tools/integrate_ecthr_judgments.py` connects `lean-echr` to Lukasz Szoszkiewicz's curated paragraph-level ECtHR corpus on Hugging Face ([`lszoszk/ecthr-judgments`](https://huggingface.co/datasets/lszoszk/ecthr-judgments), pinned commit `2dd50699d6dc3e54c4149ff93a7ef766a7f219ba`, 9 October 2026 snapshot: `20,154` judgments, `3,323,788` paragraph rows, `247,436` paragraph-level citation links; also indexed alongside `lean-echr` on Lean Law Map):
+
+- **Clean `Circumstances` vs. `Merits` section labels & independent blindness cross-audit:** `918/918` (`100%`) Track 1B blind evaluation judgments match the upstream corpus (`918/918` carry clean `Circumstances`/`Facts`/`Subject Matter` sections). Cross-checking all `918` blind facts-only packets against `lszoszk/ecthr-judgments`'s independent `main_judgment` numbered paragraphs confirms **`0/918` Merits, Operative part, Admissibility, or Just Satisfaction leakage** (the `17`-case / `26`-row substring echo consists solely of verbatim domestic-court/press quotations reproduced in both `Circumstances` and `Merits`). `--extract-circumstances <HUDOC_ID>` provides a clean, zero-heuristic facts extractor for future runs.
+- **247,436-link paragraph-level citation graph (`results/ecthr_judgments_integration.json`):** `22/22` (`100%`) Lean 4 `Echr.Core.Precedent` canonical seeds match upstream and receive **`7,470` incoming paragraph-level citation edges from `4,802` judgments** (`1,667` direct edges from `761/918` Track 1B cases + `6,178` internal edges within the 918-case cohort; `10/10` pairwise Grand Chamber departure-chain links verified with exact citing `§` numbers).
+- **Blind Lean precedent vs. actual ECtHR citation alignment:** Even though the blind facts extractor never saw citations or Merits text, across **all judgment sections** **`145/155` (`93.5%`)** Mode A constrained judgments cite a Lean seed and **`102/155` (`65.8%`)** cite the **exact Lean-derived supporting seed**, where outcome alignment reaches **`93/102` (`91.2%`)** vs. `41/53` (`77.4%`) when uncited (**`+13.82pp`**); restricting strictly to **`Merits`-section citations** yields **`92/101` (`91.1%`)** vs. `42/54` (`77.8%`) (**`+13.31pp`**). In Mode B (`145` constrained), **`75/145` (`51.7%`)** cite an exact Lean-derived supporting precedent (seed or `< t` chronological) across the judgment, achieving **`69/75` (`92.0%`)** alignment vs. `51/70` (`72.9%`) otherwise (**`+19.14pp`**; **`Merits`-only:** `67/73` [`91.8%`] vs. `53/72` [`73.6%`], **`+18.17pp`**).
+- **License boundary (`CC BY-NC-SA 4.0`):** Because `lszoszk/ecthr-judgments` curation is licensed under CC BY-NC-SA 4.0 while `lean-echr` uses Apache-2.0 / CC-BY-4.0, no raw upstream judgment text or Parquet rows are redistributed in this repository; `--fetch` downloads the pinned SHA-256-verified shards directly from Hugging Face at runtime, and `results/ecthr_judgments_integration.json` commits only aggregate counts, HUDOC IDs, and paragraph `§` numbers.
 
 For step-by-step instructions and artifact details, see [REPRODUCE.md](REPRODUCE.md). For an explicit boundary between what the Lean 4 kernel proves, what deterministic software checks, and what remains outside formal proof, see [WHAT_LEAN_PROVES.md](WHAT_LEAN_PROVES.md) and the machine-readable project manifest [formalisation.json](formalisation.json).
 

@@ -83,6 +83,10 @@ jobs:
         run: |
           python3 tools/verify_claim_bundles.py --check
 
+      - name: Verify lszoszk/ecthr-judgments integration report (22/22 seeds, 918/918 Track 1B, 0/918 leakage, zero raw text redistribution)
+        run: |
+          python3 tools/integrate_ecthr_judgments.py --check
+
       - name: Validate root formalisation.json manifest (STANDARDS.md Section 1, 64-hex SHA-256 & metrics parity)
         run: |
           python3 tools/verify_formalisation.py --check
