@@ -52,6 +52,7 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Lean–TypeScript golden parity (Level 2) | `85 / 85` assertions (20 deadlines + 65 aims) | `node tools/verify_golden.mjs` |
 | HUDOC-verified scenario suite | `24 / 24` unique official HUDOC IDs (`M1`–`M9`) | `node tools/verify_external_cases.mjs` |
 | Independent 100-case pan-European HUDOC benchmark | `100 / 100` disjoint landmarks across `32` CoE States (`47` 16-reading invariant · `15` direct · `12` split · `16` evaluative `.undet` · `10` scope boundaries; `124` disjoint HUDOC IDs) | `node tools/verify_independent_pilot_100.mjs --check-lean` |
+| Pre-registered blind full-text HUDOC scale evaluation (`v3.4`) | `918` qualifying 1999–2021 ENG GC/CH judgments across `43` respondent States (`42` active CoE + `RUS`; `482` Art. 10 · `436` pure Limb-2 Art. 5 § 3-remand; `0/918` audited identifying-channel leaks & `0` seed appno overlap); zero-strip raw `§` spans `99.58%` / `99.51%`; Mode A `134/155` (`86.45%`, Art. 10 `21/28` `+10.71pp` vs always-violation baseline, state-side `3.17×` NV base-rate lift); Mode B (`199` chronological `< t` `extraCases`) `120/145` (`82.76%`, `103` *Chapman* § 70 tensions, Art. 5 § 3-remand `70/81` `86.42%`, state-side `4.04×` NV lift) | `results/scale_v3_4_eval.json` |
 | Cataloged Convention & Protocol articles | `57` (`21` textual cross-refs, `2` doctrinal links) | `cd lean && lake exe echr` |
 
 ## What This Library Does *Not* Decide with Booleans
