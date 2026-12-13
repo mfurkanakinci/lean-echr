@@ -20,3 +20,21 @@ under `data/`, `results/`, and markdown documents are licensed under the
 Creative Commons Attribution 4.0 International License (CC BY 4.0) — see
 `LICENSE-DATA`. Official Council of Europe treaty texts and HUDOC case-law
 metadata remain the property of the Council of Europe.
+
+Third-Party Dataset Attribution and Acknowledgments:
+The empirical cross-audit and optional extraction connector in
+`tools/integrate_ecthr_judgments.py` and the aggregate summary in
+`results/ecthr_judgments_integration.json` make use of paragraph-level section
+labels (`Circumstances`, `Merits`, `Operative part`, `row_role`), normalized
+judgment metadata, and the 247,436-link paragraph-level citation graph from:
+
+  Szoszkiewicz, Ł., & Marcisz, S. (2026). HUDOC Researcher — ECtHR case-law
+  search and RAG [Dataset: lszoszk/ecthr-judgments, commit 2dd50699d6dc3e54c4149ff93a7ef766a7f219ba].
+  Zenodo. https://doi.org/10.5281/zenodo.21319703
+  https://huggingface.co/datasets/lszoszk/ecthr-judgments
+  https://lszoszk.github.io/ECHR-Dashboard/
+
+The upstream curation of `lszoszk/ecthr-judgments` is licensed under CC BY-NC-SA 4.0.
+No raw text or Parquet rows from `lszoszk/ecthr-judgments` are redistributed in
+this repository; users fetch the pinned shards directly from Hugging Face at
+runtime under the upstream license terms.

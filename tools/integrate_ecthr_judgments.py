@@ -605,7 +605,7 @@ def build_integration_report(cache_dir: Path, blind_jsonl: Path | None) -> dict[
         "schemaVersion": "1.1.0",
         "upstream": {
             "dataset": HF_DATASET,
-            "author": "Lukasz Szoszkiewicz (HUDOC Researcher / Lean Law Map)",
+            "author": "Łukasz Szoszkiewicz & Sebastian Marcisz (Adam Mickiewicz University, Poznań — HUDOC Researcher, DOI 10.5281/zenodo.21319703)",
             "url": f"https://huggingface.co/datasets/{HF_DATASET}",
             "pinnedCommit": HF_COMMIT,
             "snapshotDate": HF_SNAPSHOT_DATE,

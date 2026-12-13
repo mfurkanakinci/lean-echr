@@ -2,7 +2,7 @@
   "schemaVersion": "1.1.0",
   "upstream": {
     "dataset": "lszoszk/ecthr-judgments",
-    "author": "Lukasz Szoszkiewicz (HUDOC Researcher / Lean Law Map)",
+    "author": "Łukasz Szoszkiewicz & Sebastian Marcisz (Adam Mickiewicz University, Poznań — HUDOC Researcher, DOI 10.5281/zenodo.21319703)",
     "url": "https://huggingface.co/datasets/lszoszk/ecthr-judgments",
     "pinnedCommit": "2dd50699d6dc3e54c4149ff93a7ef766a7f219ba",
     "snapshotDate": "2026-10-09",

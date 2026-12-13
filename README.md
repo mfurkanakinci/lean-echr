@@ -117,7 +117,7 @@ python3 tools/test_v02_verifier.py
 
 ## Integration with `lszoszk/ecthr-judgments` (Paragraph-Level Section Labels & 247k Citation Graph)
 
-`tools/integrate_ecthr_judgments.py` connects `lean-echr` to Lukasz Szoszkiewicz's curated paragraph-level ECtHR corpus on Hugging Face ([`lszoszk/ecthr-judgments`](https://huggingface.co/datasets/lszoszk/ecthr-judgments), pinned commit `2dd50699d6dc3e54c4149ff93a7ef766a7f219ba`, 9 October 2026 snapshot: `20,154` judgments, `3,323,788` paragraph rows, `247,436` paragraph-level citation links; also indexed alongside `lean-echr` on Lean Law Map):
+`tools/integrate_ecthr_judgments.py` connects `lean-echr` to the curated paragraph-level ECtHR corpus created by **Łukasz Szoszkiewicz and Sebastian Marcisz** (Adam Mickiewicz University, Poznań) on Hugging Face ([`lszoszk/ecthr-judgments`](https://huggingface.co/datasets/lszoszk/ecthr-judgments), [HUDOC Researcher](https://lszoszk.github.io/ECHR-Dashboard/), DOI [`10.5281/zenodo.21319703`](https://doi.org/10.5281/zenodo.21319703), pinned commit `2dd50699d6dc3e54c4149ff93a7ef766a7f219ba`, 9 October 2026 snapshot: `20,154` judgments, `3,323,788` paragraph rows, `247,436` paragraph-level citation links):
 
 - **Clean `Circumstances` vs. `Merits` section labels & independent blindness cross-audit:** `918/918` (`100%`) Track 1B blind evaluation judgments match the upstream corpus (`918/918` carry clean `Circumstances`/`Facts`/`Subject Matter` sections). Cross-checking all `918` blind facts-only packets against `lszoszk/ecthr-judgments`'s independent `main_judgment` numbered paragraphs confirms **`0/918` Merits, Operative part, Admissibility, or Just Satisfaction leakage** (the `17`-case / `26`-row substring echo consists solely of verbatim domestic-court/press quotations reproduced in both `Circumstances` and `Merits`). `--extract-circumstances <HUDOC_ID>` provides a clean, zero-heuristic facts extractor for future runs.
 - **247,436-link paragraph-level citation graph (`results/ecthr_judgments_integration.json`):** `22/22` (`100%`) Lean 4 `Echr.Core.Precedent` canonical seeds match upstream and receive **`7,470` incoming paragraph-level citation edges from `4,802` judgments** (`1,667` direct edges from `761/918` Track 1B cases + `6,178` internal edges within the 918-case cohort; `10/10` pairwise Grand Chamber departure-chain links verified with exact citing `§` numbers).
@@ -150,7 +150,21 @@ lean-echr/
 └── REPRODUCE.md
 ```
 
-## License and Attribution
+## License, Attribution, and Acknowledgments
 
 - **Software & Lean 4 formalizations (`lean/`, `tools/`):** Licensed under the **[Apache License, Version 2.0](LICENSE)**. Redistributions and derivative works must retain the attribution notices in **[NOTICE](NOTICE)** pursuant to Section 4(d).
 - **Curated datasets, treaty/reservation registries, golden vectors & documentation (`data/`, `results/`, `*.md`):** Licensed under **[Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-DATA)** — any public distribution, interface, dataset, or research work using or adapting these materials must give visible attribution (`CITATION.cff`) and indicate if changes were made. Official Council of Europe treaty texts and HUDOC case-law metadata remain the property of the Council of Europe and are cited for academic and research verification purposes.
+
+### Acknowledgments & External Dataset Citation (`lszoszk/ecthr-judgments`)
+
+We gratefully thank **Łukasz Szoszkiewicz** and **Sebastian Marcisz** (Adam Mickiewicz University, Poznań) for curating and openly sharing the [`lszoszk/ecthr-judgments`](https://huggingface.co/datasets/lszoszk/ecthr-judgments) dataset (*HUDOC Researcher*).
+
+Specifically, the empirical cross-audit and optional extraction pipeline in `tools/integrate_ecthr_judgments.py` and `results/ecthr_judgments_integration.json` drew on three curated components of `lszoszk/ecthr-judgments` (pinned commit `2dd50699d6dc3e54c4149ff93a7ef766a7f219ba`, CC BY-NC-SA 4.0, fetched directly from Hugging Face at runtime with zero raw-text redistribution):
+
+1. **Paragraph-level section and role annotations (`paragraphs`):** `section` labels (`Circumstances`, `Facts`, `Subject Matter`, `Merits`, `Operative part`, `Admissibility`, `Just Satisfaction`), `numbering_block`, and `row_role` tags used for the independent `0/918` blindness leakage cross-audit and the `--extract-circumstances` facts-only extractor.
+2. **Paragraph-level citation graph (`citations`):** the `247,436` resolved citation links (`citing_case_id`, `cited_case_id`, `citing_para_idx`, `citing_paragraph_number`, `method`) used to verify `7,470` incoming citations to our `22` Lean `Precedent.lean` seeds, `10/10` Grand Chamber departure-chain lineage links, and full-judgment vs. `Merits`-only precedent citation alignment.
+3. **Normalized judgment metadata (`judgments`):** `case_id`, `judgment_date`, `originating_body`, and `articles` used for corpus coverage (`918/918` Track 1B cases, `22/22` Lean seeds) and chronological graph validation.
+
+**Upstream citation:**
+
+> Szoszkiewicz, Ł., & Marcisz, S. (2026). *HUDOC Researcher — ECtHR case-law search and RAG* [Computer software and dataset: `lszoszk/ecthr-judgments`]. Zenodo. https://doi.org/10.5281/zenodo.21319703 · https://huggingface.co/datasets/lszoszk/ecthr-judgments · https://lszoszk.github.io/ECHR-Dashboard/

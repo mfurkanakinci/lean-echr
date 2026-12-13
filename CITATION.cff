@@ -42,3 +42,23 @@ abstract: >-
   36 kernel-rejected negative controls, 60 bidirectional EN-FR treaty-text checks, 13 Blueprint nodes,
   1,092 compiled decision-table verdicts, 85 Lean-TypeScript parity vectors, and a 100-case
   independent pan-European HUDOC benchmark.
+references:
+  - type: dataset
+    title: "HUDOC Researcher — ECtHR case-law search and RAG (lszoszk/ecthr-judgments)"
+    authors:
+      - family-names: "Szoszkiewicz"
+        given-names: "Łukasz"
+        affiliation: "Adam Mickiewicz University, Poznań"
+      - family-names: "Marcisz"
+        given-names: "Sebastian"
+        affiliation: "Adam Mickiewicz University, Poznań"
+    year: 2026
+    doi: "10.5281/zenodo.21319703"
+    url: "https://huggingface.co/datasets/lszoszk/ecthr-judgments"
+    repository: "https://lszoszk.github.io/ECHR-Dashboard/"
+    license: "CC-BY-NC-SA-4.0"
+    notes: >-
+      Paragraph-level section labels (Circumstances vs. Merits), normalized judgment metadata,
+      and 247,436-link paragraph-level citation graph (pinned commit 2dd50699d6dc3e54c4149ff93a7ef766a7f219ba)
+      used for independent blindness cross-auditing and citation-graph analysis in tools/integrate_ecthr_judgments.py
+      (fetched at runtime; no raw upstream text redistributed).
