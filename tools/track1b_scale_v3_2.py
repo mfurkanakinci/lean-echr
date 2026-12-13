@@ -899,13 +899,14 @@ def cmd_prepare(args: argparse.Namespace) -> int:
             ],
             "reason": (
                 "Independent dual audit of v3.1 verified 0/920 Gate 3 leakage, 0/438 Limb-1 "
-                "contamination, and 920/920 Lean 4 parity, while catching a single over-truncated "
-                "factual packet (SCALE31-0678) where lowercase mid-sentence 'relevant domestic "
-                "legal provisions' triggered the un-anchored case-insensitive law heading pattern "
-                "(clipping § 61 and dropping §§ 62-63). v3.2 restricts that un-numbered pattern to "
-                "line-start or ALL-CAPS headings, restores SCALE32-0678 §§ 61-63 intact, carries "
-                "over ONLY the 919 byte-identical unchanged packets from frozen v3.1 (822229a), "
-                "and freshly re-extracts SCALE32-0678 after freezing."
+                "contamination, and 920/920 Lean 4 parity, while catching mid-sentence factual "
+                "over-truncation (e.g. former SCALE31-0678) where lowercase prose phrases such as "
+                "'relevant domestic legal provisions' or '(see relevant domestic law below)' "
+                "triggered the un-anchored case-insensitive law heading pattern. v3.2 restricts "
+                "that un-numbered pattern to line-start or ALL-CAPS headings, restoring 36 "
+                "over-truncated/restored factual packets (cohort 919: 883 byte-identical unchanged "
+                "packets carried over from frozen v3.1 822229a + 36 freshly extracted packets "
+                "after freezing) with 0/919 Gate 3 leakage."
             ),
         },
         "selectionPolicy": "exhaustive_qualifying_1990_2021_pure_limb2" if not args.max_cases else f"stratified_all_nv_plus_capped_{args.max_cases}",
