@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Automated regression & controlled fault-injection test suite for lean-echr v0.2.1:
-  - Layer 2 compiled `echr verify` (zero-default wire decoding, Vertical A + Vertical B)
-  - Layer 1 Treaty Registry (`data/treaty_registry.json`, 46 active CoE States + Russia)
+"""Automated regression & controlled fault-injection test suite for lean-echr v0.3.0:
+  - Layer 2 compiled `echr verify` (16 claim kinds, zero-default wire decoding, Vertical A + Vertical B)
+  - Layer 1 Treaty Registry v2.0.0 (`data/treaty_registry.json`, 46 active CoE States + Russia, 316 exact-day bindings)
   - Layer 1 Complete HUDOC Citation Checker (`data/hudoc_complete_catalog.json.gz`, 83,089 records, 6-tier `originatingbody` hierarchy)
   - Covers every P0 and P1 security/soundness boundary (protocol ratifications,
     authoritative treaty overrides, single-record HUDOC matching, authority ID integrity,
@@ -366,23 +366,48 @@ def main():
     assert out["summary"]["citations"] == {"total": 4, "matched": 3, "mismatch": 0, "outOfCoverage": 1}
     passed += 1
 
-    # Test 11: Fail-closed treaty registry when state ratified without verified exact day (`status_only`)
+    # Test 11: Exact-day Malta P4 (EIF 2002-06-05 in v2.0.0 registry) + direct Lean `status_only` fail-closed fallback
     rc, out, _ = run_verifier({
         "claims": [
             {
-                "claimId": "status_only_fail_closed",
+                "claimId": "mlt_p4_pre_eif_1990",
                 "kind": "protocol_binding",
-                "assertedConclusion": "none",
+                "assertedConclusion": "violation",
                 "stateCode": "MLT",
                 "protocol": "P4",
                 "eventDate": "1990-01-01",
-            }
+            },
+            {
+                "claimId": "mlt_p4_post_eif_2005",
+                "kind": "protocol_binding",
+                "assertedConclusion": "compliant",
+                "stateCode": "MLT",
+                "protocol": "P4",
+                "eventDate": "2005-01-01",
+            },
         ]
     })
-    assert rc == 0
-    r = out["claimResults"][0]
-    assert r["entailment"] == "missing_fact"
-    assert r["derivedBinding"] == "binding_unknown_status_only"
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["mlt_p4_pre_eif_1990"]["entailment"] == "contradicted"
+    assert by_id["mlt_p4_pre_eif_1990"]["derivedBinding"] == "not_ratified_or_not_yet_in_force"
+    assert by_id["mlt_p4_post_eif_2005"]["entailment"] == "consistent_with_model"
+    assert by_id["mlt_p4_post_eif_2005"]["derivedBinding"] == "bound_at_relevant_date"
+    rc_so, stdout_so, _ = run_lean_raw(json.dumps({
+        "claims": [{
+            "claimId": "direct_status_only_fallback",
+            "kind": "protocol_binding",
+            "assertedConclusion": "none",
+            "stateCode": "XXX",
+            "protocol": "P4",
+            "registryStatus": "status_only",
+            "eventDate": "1990-01-01",
+        }]
+    }))
+    assert rc_so == 0
+    r_so = json.loads(stdout_so)["results"][0]
+    assert r_so["entailment"] == "missing_fact"
+    assert r_so["derivedBinding"] == "binding_unknown_status_only"
     passed += 1
 
     # Test 12 (P1-3 regression): Invalid JSON, unknown claim kind, invalid CLI args, invalid `inadmissible` on merits -> exit 1
@@ -974,7 +999,748 @@ def main():
     assert by_cit["parrillo_ch_decision_ok"]["status"] == "matched", f"Got {by_cit['parrillo_ch_decision_ok']}"
     passed += 1
 
-    print(f"OK: {passed}/21 v0.2.1 verifier regression & fault-injection suites PASSED.")
+    # Helper to verify authorities & decisive theorems on any claim results
+    def check_integrity(results):
+        for r in results:
+            if r["violations"]:
+                assert len(r["authorities"]) > 0, f"Claim {r['claimId']} has violations {r['violations']} without authorities!"
+                for a in r["authorities"]:
+                    assert a["hudocId"] in hudoc_ids, f"Authority HUDOC ID {a['hudocId']} not in catalog!"
+            for thm in r["decisiveTheorems"]:
+                assert thm in all_theorems, f"Decisive theorem '{thm}' not found in Lean sources!"
+
+    # Test 22 (v0.3.0): Exact-day Treaty Registry v2.0.0 coverage & landmark anchor dates
+    reg_v2 = json.load(open(os.path.join(ROOT, "data", "treaty_registry.json"), "r", encoding="utf-8"))
+    assert reg_v2["schemaVersion"] == "2.0.0"
+    assert reg_v2["exactDayBindingCount"] == 316 and reg_v2["statusOnlyBindingCount"] == 0
+    assert reg_v2["totalDeclarationEntries"] == 230 and reg_v2["totalTerritorialExtensions"] == 83
+    rc, out, _ = run_verifier({
+        "claims": [
+            {"claimId": "and_p12_exact_pre", "kind": "protocol_binding", "assertedConclusion": "violation", "stateCode": "AND", "protocol": "P12", "eventDate": "2008-08-31"},
+            {"claimId": "and_p12_exact_on", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "AND", "protocol": "P12", "eventDate": "2008-09-01"},
+            {"claimId": "lva_p16_exact_on", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "LVA", "protocol": "P16", "eventDate": "2026-03-01"},
+            {"claimId": "rus_p4_post_cessation", "kind": "protocol_binding", "assertedConclusion": "violation", "stateCode": "RUS", "protocol": "P4", "eventDate": "2022-09-17"},
+        ]
+    })
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["and_p12_exact_pre"]["entailment"] == "contradicted"
+    assert by_id["and_p12_exact_on"]["entailment"] == "consistent_with_model"
+    assert by_id["lva_p16_exact_on"]["entailment"] == "consistent_with_model"
+    assert by_id["rus_p4_post_cessation"]["entailment"] == "contradicted"
+    assert by_id["and_p12_exact_on"]["treatyRegistryRecord"]["entryIntoForce"] == "2008-09-01"
+    passed += 1
+
+    # Test 23 (v0.3.0): M1 art57_reservation (P13 prohibited, Belilos general character, valid AUT reservation, omitted zero-default)
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "art57_p13_prohibited",
+                "kind": "art57_reservation",
+                "assertedConclusion": "compliant",
+                "instrument": "P13",
+                "qualifiesAsReservationInSubstance": "yes",
+                "inForceAndNotWithdrawnAtEventDate": "yes",
+                "coversInvokedProvision": "yes",
+                "isOfGeneralCharacter": "no",
+                "relatesToSpecificIncompatibleLawInForce": "yes",
+                "madeAtSignatureOrRatification": "yes",
+                "containsBriefStatementOfLaw": "yes",
+            },
+            {
+                "claimId": "art57_belilos_general",
+                "kind": "art57_reservation",
+                "assertedConclusion": "compliant",
+                "instrument": "ECHR",
+                "qualifiesAsReservationInSubstance": "yes",
+                "inForceAndNotWithdrawnAtEventDate": "yes",
+                "coversInvokedProvision": "yes",
+                "isOfGeneralCharacter": "yes",
+                "relatesToSpecificIncompatibleLawInForce": "yes",
+                "madeAtSignatureOrRatification": "yes",
+                "containsBriefStatementOfLaw": "no",
+            },
+            {
+                "claimId": "art57_aut_valid",
+                "kind": "art57_reservation",
+                "assertedConclusion": "compliant",
+                "stateCode": "AUT",
+                "instrument": "ECHR",
+                "qualifiesAsReservationInSubstance": "yes",
+                "inForceAndNotWithdrawnAtEventDate": "yes",
+                "coversInvokedProvision": "yes",
+                "isOfGeneralCharacter": "no",
+                "relatesToSpecificIncompatibleLawInForce": "yes",
+                "madeAtSignatureOrRatification": "yes",
+                "containsBriefStatementOfLaw": "yes",
+            },
+            {
+                "claimId": "art57_omitted_zero_default",
+                "kind": "art57_reservation",
+                "assertedConclusion": "compliant",
+                "instrument": "ECHR",
+            },
+        ]
+    })
+    assert rc == 2
+    check_integrity(out["claimResults"])
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["art57_p13_prohibited"]["entailment"] == "contradicted"
+    assert by_id["art57_p13_prohibited"]["reservationStatus"] == "invalid_severable"
+    assert by_id["art57_belilos_general"]["entailment"] == "contradicted"
+    assert by_id["art57_aut_valid"]["entailment"] == "consistent_with_model"
+    assert by_id["art57_aut_valid"]["treatyRegistryRecord"]["declarationsCount"] >= 1
+    assert by_id["art57_omitted_zero_default"]["entailment"] == "premature_conclusion"
+    passed += 1
+
+    # Test 24 (v0.3.0): M1 art1_jurisdiction (Quark Fishing, Georgia v Russia II, custody survival, omitted Art. 56 list)
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "quark_fishing_p1_not_extended",
+                "kind": "art1_jurisdiction",
+                "assertedConclusion": "compliant",
+                "location": "overseas_art56",
+                "eventDate": "2001-06-07",
+                "invokedArticle": "P1-Art.1",
+                "art56DeclarationMade": "yes",
+                "art56ExtendedInstruments": ["ECHR"],
+                "art56DeclarationReceiptDate": "1953-10-23",
+                "art56Art34CompetenceDeclared": "yes",
+                "art56DenouncedBeforeEvent": "no",
+            },
+            {
+                "claimId": "art56_omitted_instruments_missing_fact",
+                "kind": "art1_jurisdiction",
+                "assertedConclusion": "compliant",
+                "location": "overseas_art56",
+                "eventDate": "2001-06-07",
+                "invokedArticle": "P1-Art.1",
+                "art56DeclarationMade": "yes",
+                "art56DeclarationReceiptDate": "1953-10-23",
+                "art56DenouncedBeforeEvent": "no",
+            },
+            {
+                "claimId": "georgia_ii_custody_survives_hostilities",
+                "kind": "art1_jurisdiction",
+                "assertedConclusion": "compliant",
+                "location": "extraterritorial",
+                "activeHostilitiesContextOfChaos": True,
+                "actIsCombatHostilities": False,
+                "physicalCustodyDetention": "yes",
+            },
+            {
+                "claimId": "contradictory_chaos_and_eca",
+                "kind": "art1_jurisdiction",
+                "assertedConclusion": "compliant",
+                "location": "extraterritorial",
+                "activeHostilitiesContextOfChaos": True,
+                "actIsCombatHostilities": True,
+                "effectiveControlOverArea": "yes",
+                "preExistingOrContinuingEffectiveControl": "no",
+            },
+            {
+                "claimId": "extrat_omitted_chaos_fail_closed",
+                "kind": "art1_jurisdiction",
+                "assertedConclusion": "compliant",
+                "location": "extraterritorial",
+                "effectiveControlOverArea": "yes",
+            },
+        ]
+    })
+    assert rc == 2
+    check_integrity(out["claimResults"])
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["quark_fishing_p1_not_extended"]["entailment"] == "contradicted"
+    assert by_id["art56_omitted_instruments_missing_fact"]["entailment"] == "premature_conclusion"
+    assert by_id["georgia_ii_custody_survives_hostilities"]["entailment"] == "consistent_with_model"
+    assert by_id["contradictory_chaos_and_eca"]["entailment"] == "contradicted"
+    assert by_id["extrat_omitted_chaos_fail_closed"]["entailment"] == "premature_conclusion"
+    passed += 1
+
+    # Test 25 (v0.3.0): M7 art6_fair_trial (Astradsson 3-step, Salduz lawyer restriction, Allen post-acquittal, omitted focus)
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "astradsson_3step_viol",
+                "kind": "art6_fair_trial",
+                "assertedConclusion": "compliant",
+                "focus": "tribunal_by_law",
+                "statutoryLegalBasisExists": "yes",
+                "manifestBreachOfDomesticLaw": "yes",
+                "compatibleWithObjectAndPurposeArt6": "yes",
+                "breachPertainsToFundamentalRule": "yes",
+                "effectiveDomesticReviewAndRedress": "no",
+            },
+            {
+                "claimId": "salduz_irretrievable_prejudice",
+                "kind": "art6_fair_trial",
+                "assertedConclusion": "compliant",
+                "focus": "lawyer_access",
+                "evidenceObtainedByTortureArt3": "no",
+                "statementsObtainedByInhumanOrDegradingTreatmentArt3": "no",
+                "realEvidenceObtainedByNonTortureArt3IllTreatment": "no",
+                "privilegeAgainstSelfIncrimination": "yes",
+                "lawyerAccessRestricted": "yes",
+                "compellingReasonsForRestriction": "no",
+                "irretrievablePrejudiceCaused": "yes",
+                "strictScrutinyStateDemonstratedOverallFairness": "yes",
+                "overallFairnessAssessed": "yes",
+            },
+            {
+                "claimId": "allen_post_acquittal_imputation",
+                "kind": "art6_fair_trial",
+                "assertedConclusion": "compliant",
+                "focus": "presumption_of_innocence",
+                "burdenOfProofAndReasonablePresumptions": "yes",
+                "noPrematureOfficialDeclarationOfGuilt": "yes",
+                "linkedPostAcquittalOrDiscontinuanceImputation": "yes",
+            },
+            {
+                "claimId": "art6_omitted_focus",
+                "kind": "art6_fair_trial",
+                "assertedConclusion": "compliant",
+            },
+        ]
+    })
+    assert rc == 2
+    check_integrity(out["claimResults"])
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["astradsson_3step_viol"]["entailment"] == "contradicted"
+    assert by_id["salduz_irretrievable_prejudice"]["entailment"] == "contradicted"
+    assert by_id["allen_post_acquittal_imputation"]["entailment"] == "contradicted"
+    assert by_id["art6_omitted_focus"]["entailment"] == "premature_conclusion"
+    passed += 1
+
+    # Test 26 (v0.3.0): M7 art7_legality (Scoppola lex mitior + Art 15 non-derogable, analogy, omitted penalty units fail-closed)
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "scoppola_lex_mitior_ignored_even_in_emergency",
+                "kind": "art7_legality",
+                "assertedConclusion": "compliant",
+                "criminalConvictionOrPenaltyImposed": "yes",
+                "offenceDefinedByNationalOrIntlLawAtCommission": "yes",
+                "offenceAccessibleAndForeseeableAtCommission": "yes",
+                "retroactiveExtensionByAnalogy": "no",
+                "penaltyApplicableAtCommission": 360,
+                "penaltyImposed": 360,
+                "retroactivePenaltyRedefinitionDetrimental": "no",
+                "milderLawEnactedBeforeFinalJudgment": True,
+                "milderLawPenalty": 240,
+                "stateOfEmergencyDerogationInvoked": True,
+            },
+            {
+                "claimId": "art7_omitted_penalty_and_lex_mitior_fail_closed",
+                "kind": "art7_legality",
+                "assertedConclusion": "compliant",
+                "criminalConvictionOrPenaltyImposed": "yes",
+                "offenceDefinedByNationalOrIntlLawAtCommission": "yes",
+                "offenceAccessibleAndForeseeableAtCommission": "yes",
+                "retroactiveExtensionByAnalogy": "no",
+                "retroactivePenaltyRedefinitionDetrimental": "no",
+            },
+        ]
+    })
+    assert rc == 2
+    check_integrity(out["claimResults"])
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["scoppola_lex_mitior_ignored_even_in_emergency"]["entailment"] == "contradicted"
+    assert by_id["art7_omitted_penalty_and_lex_mitior_fail_closed"]["entailment"] == "premature_conclusion"
+    assert "Art.7§1:penalty_comparison_units_fact" in by_id["art7_omitted_penalty_and_lex_mitior_fail_closed"]["missingFacts"]
+    assert "Art.7§1:lex_mitior_intervening_law_fact" in by_id["art7_omitted_penalty_and_lex_mitior_fail_closed"]["missingFacts"]
+    passed += 1
+
+    # Test 27 (v0.3.0): M8 art8_objective & art11_objective (Zakharov, BBW, objective-only balancing lock, Demir & Baykara essence)
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "zakharov_no_prior_auth",
+                "kind": "art8_objective",
+                "assertedConclusion": "compliant",
+                "limb": "correspondence",
+                "obligationKind": "negative",
+                "surveillanceProfile": "targeted",
+                "withinProtectedScope": "yes",
+                "interferenceOrStateFailure": "yes",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "targetedReasonableSuspicionPriorAuth": "no",
+                "targetedExPostNotificationAndRemedy": "yes",
+                "invokedAim": "national_security",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateOrFairBalance": "yes",
+                "hasStateRestrictionForArt18": "no",
+                "ulteriorPurposePredominant": "no",
+            },
+            {
+                "claimId": "art8_objective_lock_cannot_be_forced_sat",
+                "kind": "art8_objective",
+                "assertedConclusion": "compliant",
+                "limb": "private_life",
+                "obligationKind": "negative",
+                "surveillanceProfile": "none",
+                "withinProtectedScope": "yes",
+                "interferenceOrStateFailure": "yes",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "national_security",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateOrFairBalance": "yes",
+                "hasStateRestrictionForArt18": "no",
+                "ulteriorPurposePredominant": "no",
+            },
+            {
+                "claimId": "art11_demir_baykara_essence_destroyed",
+                "kind": "art11_objective",
+                "assertedConclusion": "compliant",
+                "activityKind": "trade_union",
+                "specialCategory": "administration_of_state",
+                "destroysEssenceOfRight": True,
+                "interference": "yes",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "public_safety",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateMeasure": "yes",
+                "ulteriorPurposeArt18": "no",
+            },
+            {
+                "claimId": "art11_unlisted_economic_well_being",
+                "kind": "art11_objective",
+                "assertedConclusion": "compliant",
+                "activityKind": "peaceful_assembly",
+                "specialCategory": "ordinary_civilian",
+                "applicantPeacefulIntentAndConduct": "yes",
+                "applicantIncitementToViolence": "no",
+                "destroysEssenceOfRight": False,
+                "interference": "yes",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "economic_well_being",
+                "aimFactuallyGenuine": "yes",
+                "ulteriorPurposeArt18": "no",
+            },
+        ]
+    })
+    assert rc == 2
+    check_integrity(out["claimResults"])
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["zakharov_no_prior_auth"]["entailment"] == "contradicted"
+    assert by_id["art8_objective_lock_cannot_be_forced_sat"]["entailment"] == "requires_judicial_assessment"
+    assert by_id["art8_objective_lock_cannot_be_forced_sat"]["underlyingStatus"] == "undet"
+    assert len(by_id["art8_objective_lock_cannot_be_forced_sat"]["openTextureIssues"]) >= 1
+    assert by_id["art11_demir_baykara_essence_destroyed"]["entailment"] == "contradicted"
+    assert by_id["art11_unlisted_economic_well_being"]["entailment"] == "contradicted"
+    passed += 1
+
+    # Test 28 (v0.3.0): M9 p7_art4_ne_bis_in_idem wired into exact-day Treaty Registry
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "zolotukhin_rus_2002_viol",
+                "kind": "p7_art4_ne_bis_in_idem",
+                "assertedConclusion": "compliant",
+                "stateCode": "RUS",
+                "eventDate": "2002-01-04",
+                "sameStateJurisdiction": "yes",
+                "firstProceedingCriminalEngel": "yes",
+                "secondProceedingCriminalEngel": "yes",
+                "firstDecisionFinal": "yes",
+                "sameOrSubstantiallySameFacts": "yes",
+                "duplicateTrialOrPunishment": "yes",
+                "reopeningInAccordanceWithLaw": "no",
+                "newFactsOrFundamentalDefectAffectingOutcome": "no",
+                "dualProceedingsCloseConnectionSubstanceAndTime": "no",
+                "art15EmergencyDerogationInvoked": True,
+            },
+            {
+                "claimId": "p7_gbr_not_ratified",
+                "kind": "p7_art4_ne_bis_in_idem",
+                "assertedConclusion": "violation",
+                "stateCode": "GBR",
+                "eventDate": "2020-05-01",
+                "sameStateJurisdiction": "yes",
+                "firstProceedingCriminalEngel": "yes",
+                "secondProceedingCriminalEngel": "yes",
+                "firstDecisionFinal": "yes",
+                "sameOrSubstantiallySameFacts": "yes",
+                "duplicateTrialOrPunishment": "yes",
+            },
+            {
+                "claimId": "p7_tur_pre_eif_2015",
+                "kind": "p7_art4_ne_bis_in_idem",
+                "assertedConclusion": "violation",
+                "stateCode": "TUR",
+                "eventDate": "2015-05-01",
+            },
+            {
+                "claimId": "p7_rus_post_cessation_2023",
+                "kind": "p7_art4_ne_bis_in_idem",
+                "assertedConclusion": "violation",
+                "stateCode": "RUS",
+                "eventDate": "2023-05-01",
+            },
+        ]
+    })
+    assert rc == 2
+    check_integrity(out["claimResults"])
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["zolotukhin_rus_2002_viol"]["entailment"] == "contradicted"
+    assert by_id["zolotukhin_rus_2002_viol"]["derivedBinding"] == "bound_at_relevant_date"
+    assert by_id["p7_gbr_not_ratified"]["entailment"] == "contradicted"
+    assert by_id["p7_gbr_not_ratified"]["derivedBinding"] == "not_ratified_or_not_yet_in_force"
+    assert by_id["p7_tur_pre_eif_2015"]["entailment"] == "contradicted"
+    assert by_id["p7_rus_post_cessation_2023"]["entailment"] == "contradicted"
+    passed += 1
+
+    # Test 29 (v0.3.0 R1 closure): Successor continuity (MNE, CZE, SVK), Greece 1970-1974 denunciation intervals,
+    # and Russia exact cessation boundary (2022-09-15 bound vs 2022-09-16 not bound; RUS/P6 & P12 null cessationDate)
+    assert reg_v2["states"]["RUS"]["instruments"]["P6"]["cessationDate"] is None
+    assert reg_v2["states"]["RUS"]["instruments"]["P12"]["cessationDate"] is None
+    rc, out, _ = run_verifier({
+        "claims": [
+            {"claimId": "mne_echr_2005_continuity", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "MNE", "protocol": "ECHR", "eventDate": "2005-01-01"},
+            {"claimId": "mne_p1_2005_continuity", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "MNE", "protocol": "P1", "eventDate": "2005-01-01"},
+            {"claimId": "cze_p1_1992_continuity", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "CZE", "protocol": "P1", "eventDate": "1992-06-01"},
+            {"claimId": "svk_echr_1992_continuity", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "SVK", "protocol": "ECHR", "eventDate": "1992-06-01"},
+            {"claimId": "grc_echr_1960_first_period", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "GRC", "protocol": "ECHR", "eventDate": "1960-01-01"},
+            {"claimId": "grc_p1_1960_first_period", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "GRC", "protocol": "P1", "eventDate": "1960-01-01"},
+            {"claimId": "grc_echr_1972_junta_gap", "kind": "protocol_binding", "assertedConclusion": "violation", "stateCode": "GRC", "protocol": "ECHR", "eventDate": "1972-01-01"},
+            {"claimId": "grc_echr_1975_second_period", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "GRC", "protocol": "ECHR", "eventDate": "1975-01-01"},
+            {"claimId": "rus_p4_2022_09_15_last_bound", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "RUS", "protocol": "P4", "eventDate": "2022-09-15"},
+            {"claimId": "rus_p4_2022_09_16_ceased_day", "kind": "protocol_binding", "assertedConclusion": "violation", "stateCode": "RUS", "protocol": "P4", "eventDate": "2022-09-16"},
+        ]
+    })
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    for cid in (
+        "mne_echr_2005_continuity",
+        "mne_p1_2005_continuity",
+        "cze_p1_1992_continuity",
+        "svk_echr_1992_continuity",
+        "grc_echr_1960_first_period",
+        "grc_p1_1960_first_period",
+        "grc_echr_1975_second_period",
+        "rus_p4_2022_09_15_last_bound",
+    ):
+        assert by_id[cid]["derivedBinding"] == "bound_at_relevant_date", f"{cid}: {by_id[cid]}"
+        assert by_id[cid]["entailment"] == "consistent_with_model", f"{cid}: {by_id[cid]}"
+    assert by_id["grc_echr_1972_junta_gap"]["derivedBinding"] == "not_ratified_or_not_yet_in_force"
+    assert by_id["grc_echr_1972_junta_gap"]["entailment"] == "contradicted"
+    assert by_id["rus_p4_2022_09_16_ceased_day"]["derivedBinding"] == "not_ratified_or_not_yet_in_force"
+    assert by_id["rus_p4_2022_09_16_ceased_day"]["entailment"] == "contradicted"
+    passed += 1
+
+    # Test 30 (v0.3.0 R1 closure): `assertedConclusion: "inadmissible"` polarity across art57, protocol_binding, p7_art4
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "art57_p13_inadmissible_rejected",
+                "kind": "art57_reservation",
+                "assertedConclusion": "inadmissible",
+                "stateCode": "AUT",
+                "instrument": "P13",
+                "qualifiesAsReservationInSubstance": "yes",
+                "inForceAndNotWithdrawnAtEventDate": "yes",
+                "coversInvokedProvision": "yes",
+                "isOfGeneralCharacter": "no",
+                "relatesToSpecificIncompatibleLawInForce": "yes",
+                "madeAtSignatureOrRatification": "yes",
+                "containsBriefStatementOfLaw": "yes",
+            },
+            {
+                "claimId": "art57_aut_valid_inadmissible_consistent",
+                "kind": "art57_reservation",
+                "assertedConclusion": "inadmissible",
+                "stateCode": "AUT",
+                "instrument": "ECHR",
+                "qualifiesAsReservationInSubstance": "yes",
+                "inForceAndNotWithdrawnAtEventDate": "yes",
+                "coversInvokedProvision": "yes",
+                "isOfGeneralCharacter": "no",
+                "relatesToSpecificIncompatibleLawInForce": "yes",
+                "madeAtSignatureOrRatification": "yes",
+                "containsBriefStatementOfLaw": "yes",
+            },
+            {
+                "claimId": "proto_gbr_p4_inadmissible_consistent",
+                "kind": "protocol_binding",
+                "assertedConclusion": "inadmissible",
+                "stateCode": "GBR",
+                "protocol": "P4",
+                "eventDate": "2024-01-01",
+            },
+            {
+                "claimId": "proto_fra_p4_inadmissible_contradicted",
+                "kind": "protocol_binding",
+                "assertedConclusion": "inadmissible",
+                "stateCode": "FRA",
+                "protocol": "P4",
+                "eventDate": "2024-01-01",
+            },
+            {
+                "claimId": "p7_gbr_inadmissible_consistent",
+                "kind": "p7_art4_ne_bis_in_idem",
+                "assertedConclusion": "inadmissible",
+                "stateCode": "GBR",
+                "eventDate": "2024-01-01",
+            },
+            {
+                "claimId": "p7_rus_2002_inadmissible_contradicted",
+                "kind": "p7_art4_ne_bis_in_idem",
+                "assertedConclusion": "inadmissible",
+                "stateCode": "RUS",
+                "eventDate": "2002-01-04",
+                "sameStateJurisdiction": "yes",
+                "firstProceedingCriminalEngel": "yes",
+                "secondProceedingCriminalEngel": "yes",
+                "firstDecisionFinal": "yes",
+                "sameOrSubstantiallySameFacts": "yes",
+                "duplicateTrialOrPunishment": "yes",
+                "reopeningInAccordanceWithLaw": "no",
+                "newFactsOrFundamentalDefectAffectingOutcome": "no",
+                "dualProceedingsCloseConnectionSubstanceAndTime": "no",
+            },
+        ]
+    })
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["art57_p13_inadmissible_rejected"]["entailment"] == "contradicted", f"Got {by_id['art57_p13_inadmissible_rejected']}"
+    assert by_id["art57_aut_valid_inadmissible_consistent"]["entailment"] == "consistent_with_model", f"Got {by_id['art57_aut_valid_inadmissible_consistent']}"
+    assert by_id["proto_gbr_p4_inadmissible_consistent"]["entailment"] == "consistent_with_model", f"Got {by_id['proto_gbr_p4_inadmissible_consistent']}"
+    assert by_id["proto_fra_p4_inadmissible_contradicted"]["entailment"] == "contradicted", f"Got {by_id['proto_fra_p4_inadmissible_contradicted']}"
+    assert by_id["p7_gbr_inadmissible_consistent"]["entailment"] == "consistent_with_model", f"Got {by_id['p7_gbr_inadmissible_consistent']}"
+    assert by_id["p7_rus_2002_inadmissible_contradicted"]["entailment"] == "contradicted", f"Got {by_id['p7_rus_2002_inadmissible_contradicted']}"
+    passed += 1
+
+    # Test 31 (v0.3.0 R1 closure): Art. 57 registry enforcement, strict schema validation, direct Lean fail-closed registryStatus & strict ISO dates
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "art57_gbr_unratified_p4",
+                "kind": "art57_reservation",
+                "assertedConclusion": "compliant",
+                "stateCode": "GBR",
+                "instrument": "P4",
+                "qualifiesAsReservationInSubstance": "yes",
+                "inForceAndNotWithdrawnAtEventDate": "yes",
+                "coversInvokedProvision": "yes",
+                "isOfGeneralCharacter": "no",
+                "relatesToSpecificIncompatibleLawInForce": "yes",
+                "madeAtSignatureOrRatification": "yes",
+                "containsBriefStatementOfLaw": "yes",
+            },
+            {
+                "claimId": "art57_missing_state_code",
+                "kind": "art57_reservation",
+                "assertedConclusion": "compliant",
+                "instrument": "ECHR",
+                "qualifiesAsReservationInSubstance": "yes",
+                "inForceAndNotWithdrawnAtEventDate": "yes",
+                "coversInvokedProvision": "yes",
+                "isOfGeneralCharacter": "no",
+                "relatesToSpecificIncompatibleLawInForce": "yes",
+                "madeAtSignatureOrRatification": "yes",
+                "containsBriefStatementOfLaw": "yes",
+            },
+            {
+                "claimId": "art57_zero_declarations_state",
+                "kind": "art57_reservation",
+                "assertedConclusion": "compliant",
+                "stateCode": "ALB",
+                "instrument": "P1",
+                "qualifiesAsReservationInSubstance": "yes",
+                "inForceAndNotWithdrawnAtEventDate": "yes",
+                "coversInvokedProvision": "yes",
+                "isOfGeneralCharacter": "no",
+                "relatesToSpecificIncompatibleLawInForce": "yes",
+                "madeAtSignatureOrRatification": "yes",
+                "containsBriefStatementOfLaw": "yes",
+            },
+        ]
+    })
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["art57_gbr_unratified_p4"]["entailment"] == "contradicted", f"Got {by_id['art57_gbr_unratified_p4']}"
+    assert by_id["art57_missing_state_code"]["entailment"] == "premature_conclusion", f"Got {by_id['art57_missing_state_code']}"
+    assert by_id["art57_zero_declarations_state"]["entailment"] == "contradicted", f"Got {by_id['art57_zero_declarations_state']}"
+
+    # Strict schema errors (exit 1) for bad art57 date types and non-string internalContradictions elements
+    for bad_payload in (
+        {"claims": [{"kind": "art57_reservation", "stateCode": "AUT", "instrument": "ECHR", "eventDate": 42}]},
+        {"claims": [{"kind": "art57_reservation", "stateCode": "AUT", "instrument": "ECHR", "entryIntoForceDate": ["x"]}]},
+        {"claims": [{"kind": "protocol_binding", "stateCode": "FRA", "protocol": "P4", "eventDate": "2024-01-01", "internalContradictions": [1, 2]}]},
+    ):
+        rc_bad, _, _ = run_verifier(bad_payload)
+        assert rc_bad == 1, f"Expected exit 1 for {bad_payload}, got {rc_bad}"
+
+    # Direct Lean binary fail-closed checks: omitted registryStatus, bogus registryStatus ("banana"), non-zero-padded date ("2020-1-1")
+    rc_d1, out_d1, _ = run_lean_raw(json.dumps({
+        "claims": [
+            {"claimId": "direct_pb_omitted_status", "kind": "protocol_binding", "assertedConclusion": "compliant", "stateCode": "GBR", "protocol": "P4", "eventDate": "2024-01-01", "entryIntoForceDate": "2001-01-01"},
+            {"claimId": "direct_p7_omitted_status", "kind": "p7_art4_ne_bis_in_idem", "assertedConclusion": "violation", "eventDate": "2023-01-01"},
+        ]
+    }))
+    assert rc_d1 == 2, f"Expected exit 2, got {rc_d1}: {out_d1}"
+    d1 = {r["claimId"]: r for r in json.loads(out_d1)["results"]}
+    assert d1["direct_pb_omitted_status"]["derivedBinding"] == "binding_unknown"
+    assert d1["direct_pb_omitted_status"]["entailment"] == "premature_conclusion"
+    assert d1["direct_p7_omitted_status"]["derivedBinding"] == "binding_unknown"
+    assert d1["direct_p7_omitted_status"]["entailment"] == "premature_conclusion"
+
+    rc_unpadded, _, err_unpadded = run_lean_raw(json.dumps({
+        "claims": [
+            {"claimId": "direct_unpadded_date", "kind": "precedent_authority", "assertedConclusion": "compliant", "challengerFormation": "GC", "baselineFormation": "CH", "challengerDate": "2020-1-1", "baselineDate": "2010-01-01", "sameApplication": "no", "sameLegalIssue": "yes"},
+        ]
+    }))
+    assert rc_unpadded == 1, f"Expected exit 1 for unpadded date '2020-1-1', got {rc_unpadded}"
+    assert "zero-padded YYYY-MM-DD" in err_unpadded, f"Unexpected stderr: {err_unpadded}"
+
+    rc_banana, _, _ = run_lean_raw(json.dumps({
+        "claims": [{"kind": "p7_art4_ne_bis_in_idem", "registryStatus": "banana", "eventDate": "2023-01-01"}]
+    }))
+    assert rc_banana == 1, f"Expected exit 1 for bogus registryStatus='banana', got {rc_banana}"
+    passed += 1
+
+    # Test 32 (v0.3.0 R1 closure): Omitted Bool/numeric fail-closed guards in Art. 1, Art. 7, and Art. 11
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "art1_hanan_and_article_omitted",
+                "kind": "art1_jurisdiction",
+                "assertedConclusion": "compliant",
+                "location": "extraterritorial",
+                "activeHostilitiesContextOfChaos": False,
+                "art2Or3ProceduralClaim": True,
+                "domesticInvestigationOpened": "yes",
+                "guzelyurtluSpecialFeatures": "no",
+            },
+            {
+                "claimId": "art56_invalid_event_date_not_viol",
+                "kind": "art1_jurisdiction",
+                "assertedConclusion": "violation",
+                "location": "overseas_art56",
+                "eventDate": "2023-02-29",
+                "invokedArticle": "P1-Art.1",
+                "art56DeclarationMade": "yes",
+                "art56ExtendedInstruments": ["ECHR", "P1"],
+                "art56DeclarationReceiptDate": "1953-10-23",
+                "art56Art34CompetenceDeclared": "yes",
+                "art56DenouncedBeforeEvent": "no",
+            },
+            {
+                "claimId": "art7_missing_commission_max_no_fabricated_viol",
+                "kind": "art7_legality",
+                "assertedConclusion": "violation",
+                "criminalConvictionOrPenaltyImposed": "yes",
+                "offenceDefinedByNationalOrIntlLawAtCommission": "yes",
+                "offenceAccessibleAndForeseeableAtCommission": "yes",
+                "retroactiveExtensionByAnalogy": "no",
+                "penaltyImposed": 120,
+                "retroactivePenaltyRedefinitionDetrimental": "no",
+                "milderLawEnactedBeforeFinalJudgment": False,
+            },
+            {
+                "claimId": "art7_missing_maktouf_mins_not_sat",
+                "kind": "art7_legality",
+                "assertedConclusion": "compliant",
+                "criminalConvictionOrPenaltyImposed": "yes",
+                "offenceDefinedByNationalOrIntlLawAtCommission": "yes",
+                "offenceAccessibleAndForeseeableAtCommission": "yes",
+                "retroactiveExtensionByAnalogy": "no",
+                "penaltyApplicableAtCommission": 240,
+                "penaltyImposed": 120,
+                "retroactivePenaltyRedefinitionDetrimental": "no",
+                "milderLawEnactedBeforeFinalJudgment": False,
+            },
+            {
+                "claimId": "art11_omitted_punitive_dispersal_missing_fact",
+                "kind": "art11_objective",
+                "assertedConclusion": "compliant",
+                "activityKind": "peaceful_assembly",
+                "specialCategory": "ordinary_civilian",
+                "applicantPeacefulIntentAndConduct": "yes",
+                "applicantIncitementToViolence": "no",
+                "destroysEssenceOfRight": False,
+                "interference": "yes",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "public_safety",
+                "aimFactuallyGenuine": "yes",
+                "ulteriorPurposeArt18": "no",
+            },
+        ]
+    })
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["art1_hanan_and_article_omitted"]["entailment"] == "premature_conclusion", f"Got {by_id['art1_hanan_and_article_omitted']}"
+    assert "art1:hanan_un_mandated_armed_conflict_fact" in by_id["art1_hanan_and_article_omitted"]["missingFacts"]
+    assert "art1:invoked_article_fact" in by_id["art1_hanan_and_article_omitted"]["missingFacts"]
+    assert by_id["art56_invalid_event_date_not_viol"]["entailment"] == "premature_conclusion", f"Got {by_id['art56_invalid_event_date_not_viol']}"
+    assert by_id["art56_invalid_event_date_not_viol"]["underlyingStatus"] == "undet"
+    assert by_id["art7_missing_commission_max_no_fabricated_viol"]["entailment"] == "premature_conclusion", f"Got {by_id['art7_missing_commission_max_no_fabricated_viol']}"
+    assert by_id["art7_missing_commission_max_no_fabricated_viol"]["violations"] == []
+    assert by_id["art7_missing_maktouf_mins_not_sat"]["entailment"] == "premature_conclusion", f"Got {by_id['art7_missing_maktouf_mins_not_sat']}"
+    assert "Art.7§1:maktouf_statutory_minimum_fact" in by_id["art7_missing_maktouf_mins_not_sat"]["missingFacts"]
+    assert "Art.11:punitive_dispersal_fact" in by_id["art11_omitted_punitive_dispersal_missing_fact"]["missingFacts"]
+    passed += 1
+
+    # Test 33 (v0.3.0 R2 closure): Art. 57 calendar & binding-interval date enforcement, Art.57:state_code_fact casing,
+    # Salduz `36391/02 + CH` supersession guard vs Parrillo `46470/11 + CH`, and empty-v/nv GC referral parity (Kovacevic, CGAS)
+    art57_base = {
+        "kind": "art57_reservation",
+        "assertedConclusion": "inadmissible",
+        "instrument": "ECHR",
+        "qualifiesAsReservationInSubstance": "yes",
+        "inForceAndNotWithdrawnAtEventDate": "yes",
+        "coversInvokedProvision": "yes",
+        "isOfGeneralCharacter": "no",
+        "relatesToSpecificIncompatibleLawInForce": "yes",
+        "madeAtSignatureOrRatification": "yes",
+        "containsBriefStatementOfLaw": "yes",
+    }
+    rc, out, _ = run_verifier({
+        "claims": [
+            {**art57_base, "claimId": "art57_aut_invalid_calendar", "stateCode": "AUT", "eventDate": "2023-02-29"},
+            {**art57_base, "claimId": "art57_aut_pre_eif_1900", "stateCode": "AUT", "eventDate": "1900-01-01"},
+            {**art57_base, "claimId": "art57_rus_cessation_day", "stateCode": "RUS", "eventDate": "2022-09-16"},
+            {**art57_base, "claimId": "art57_rus_post_cessation", "stateCode": "RUS", "eventDate": "2023-01-01"},
+            {**art57_base, "claimId": "art57_aut_valid_in_interval", "stateCode": "AUT", "eventDate": "2020-01-01"},
+            {**art57_base, "claimId": "art57_missing_state_exact_code", "assertedConclusion": "compliant"},
+        ],
+        "citations": [
+            {"citationId": "salduz_appno_ch_superseded", "appno": "36391/02", "claimedFormation": "CH"},
+            {"citationId": "salduz_appno_ch_explicit_dec", "appno": "36391/02", "claimedFormation": "CH", "claimedKind": "D"},
+            {"citationId": "salduz_itemid_dec_ok", "itemid": "001-73406", "claimedFormation": "CH"},
+            {"citationId": "parrillo_appno_ch_relinquished_ok", "appno": "46470/11", "claimedFormation": "CH"},
+            {"citationId": "kovacevic_ch_superseded_by_gc_inadmissible", "itemid": "001-226386", "claimedFormation": "CH"},
+            {"citationId": "cgas_ch_superseded_by_gc_inadmissible", "itemid": "001-216463", "claimedFormation": "CH"},
+        ],
+    })
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    for cid in ("art57_aut_invalid_calendar", "art57_aut_pre_eif_1900", "art57_rus_cessation_day", "art57_rus_post_cessation"):
+        assert by_id[cid]["entailment"] == "contradicted", f"{cid}: {by_id[cid]}"
+    assert by_id["art57_aut_valid_in_interval"]["entailment"] == "consistent_with_model", f"Got {by_id['art57_aut_valid_in_interval']}"
+    assert by_id["art57_missing_state_exact_code"]["entailment"] == "premature_conclusion"
+    assert "Art.57:state_code_fact" in by_id["art57_missing_state_exact_code"]["missingFacts"]
+
+    by_cit = {c["citationId"]: c for c in out["citationResults"]}
+    assert by_cit["salduz_appno_ch_superseded"]["status"] == "mismatch", f"Got {by_cit['salduz_appno_ch_superseded']}"
+    assert any("chamber_superseded_by_grand_chamber" in m for m in by_cit["salduz_appno_ch_superseded"]["mismatches"])
+    assert by_cit["salduz_appno_ch_explicit_dec"]["status"] == "matched", f"Got {by_cit['salduz_appno_ch_explicit_dec']}"
+    assert by_cit["salduz_itemid_dec_ok"]["status"] == "matched", f"Got {by_cit['salduz_itemid_dec_ok']}"
+    assert by_cit["parrillo_appno_ch_relinquished_ok"]["status"] == "matched", f"Got {by_cit['parrillo_appno_ch_relinquished_ok']}"
+    assert by_cit["parrillo_appno_ch_relinquished_ok"]["primaryRecord"]["itemid"] == "001-141613"
+    assert by_cit["kovacevic_ch_superseded_by_gc_inadmissible"]["status"] == "mismatch", f"Got {by_cit['kovacevic_ch_superseded_by_gc_inadmissible']}"
+    assert by_cit["cgas_ch_superseded_by_gc_inadmissible"]["status"] == "mismatch", f"Got {by_cit['cgas_ch_superseded_by_gc_inadmissible']}"
+    passed += 1
+
+    print(f"OK: {passed}/33 v0.3.0 verifier regression & fault-injection suites PASSED.")
 
 
 if __name__ == "__main__":

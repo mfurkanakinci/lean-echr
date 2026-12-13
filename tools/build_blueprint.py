@@ -31,13 +31,18 @@ from pathlib import Path
 from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if (SCRIPT_DIR / "lean").exists():
+if (SCRIPT_DIR / "lean" / "Echr" / "Verify.lean").exists():
     REPO_ROOT = SCRIPT_DIR
     OUT_DIR = REPO_ROOT / "out"
+    LEAN_DIR = REPO_ROOT / "lean"
+elif (SCRIPT_DIR / "out").exists() and (SCRIPT_DIR.parent.parent / "lean-echr" / "lean" / "Echr" / "Verify.lean").exists():
+    REPO_ROOT = SCRIPT_DIR
+    OUT_DIR = REPO_ROOT / "out"
+    LEAN_DIR = SCRIPT_DIR.parent.parent / "lean-echr" / "lean"
 else:
     REPO_ROOT = SCRIPT_DIR.parent
     OUT_DIR = REPO_ROOT / "results"
-LEAN_DIR = REPO_ROOT / "lean"
+    LEAN_DIR = REPO_ROOT / "lean"
 
 
 def strip_lean_comments(src: str) -> str:
@@ -190,7 +195,7 @@ BLUEPRINT_NODES: list[dict[str, Any]] = [
             ("Echr.Reasoning.JurisdictionAttributionDefeasible", "default_art57_reservation_input_never_valid_and_never_bars_jurisdiction"),
             ("Echr.Reasoning.JurisdictionAttributionDefeasible", "belilos_characterisation_and_withdrawn_reservation_preserve_jurisdiction"),
         ],
-        "negativeControls": ["NC01", "NC02", "NC25"],
+        "negativeControls": ["NC01", "NC02", "NC25", "NC29"],
         "treatyAnchors": ["ECHR-A01", "ECHR-A02", "ECHR-A03", "ECHR-A04", "ECHR-A05"],
         "dependsOn": ["bp-core"],
     },

@@ -21,11 +21,14 @@ import Echr.Core.Date
 import Echr.Core.Verdict
 import Echr.Core.Partial
 import Echr.Core.Authority
+import Echr.Core.Corpus
+import Echr.Reasoning.JurisdictionAttributionDefeasible
 import Echr.Reasoning.AdmissibilityDefeasible
 import Echr.Reasoning.DerogationAbuseDefeasible
 import Echr.Reasoning.RemediesExecutionDefeasible
 import Echr.Reasoning.Articles2to4Defeasible
 import Echr.Reasoning.Article5Defeasible
+import Echr.Reasoning.Articles6and7Defeasible
 import Echr.Reasoning.Articles8to11Defeasible
 import Echr.Reasoning.Articles13_14_ProtocolsDefeasible
 import Echr.Reasoning.Composite
@@ -37,6 +40,7 @@ open Echr.Core.Date
 open Echr.Core.Verdict
 open Echr.Core.Partial
 open Echr.Core.Authority
+open Echr.Core.Corpus
 open Echr.Reasoning.AdmissibilityDefeasible
 open Echr.Reasoning.DerogationAbuseDefeasible
 open Echr.Reasoning.RemediesExecutionDefeasible
@@ -311,6 +315,179 @@ def lookupRuleAuthority (code : String) : Option RuleAuthority :=
       hudocReference := "Demir and Baykara v. Turkey [GC], §§ 65-68 & 153-154"
       hudocId := "001-89558"
     }
+  | "art57:reservations_prohibited_by_protocol"
+  | "art57_1:reservation_of_general_character"
+  | "art57_1:no_specific_incompatible_law_in_force"
+  | "art57_1:not_made_at_signature_or_ratification"
+  | "art57_2:missing_brief_statement_of_law"
+  | "art57:declaration_not_reservation_in_substance"
+  | "art57:reservation_withdrawn_or_not_in_force"
+  | "art57:reservation_does_not_cover_provision" =>
+    some {
+      ruleId := "ECHR-ART57-RESERVATION-VALIDITY"
+      article := "Article 57 §§ 1-2 (and P6 Art. 4, P13 Art. 3, P16 Art. 9)"
+      verbatimAnchor := "Reservations of a general character shall not be permitted under this Article. Any reservation made under this Article shall contain a brief statement of the law concerned."
+      hudocReference := "Belilos v. Switzerland [Plenary], §§ 49-60"
+      hudocId := "001-57434"
+    }
+  | "art56:protocol16_has_no_territorial_extension_clause"
+  | "art56_1:no_territorial_extension_declaration"
+  | "art56_1:invoked_instrument_not_extended_to_territory"
+  | "art56_1:unrecognized_invoked_article"
+  | "art56_2:before_instrument_territorial_effective_date"
+  | "art58_4:art56_territory_denounced" =>
+    some {
+      ruleId := "ECHR-ART56-TERRITORIAL-EXTENSION"
+      article := "Article 56 §§ 1-4"
+      verbatimAnchor := "Any State may at the time of its ratification or at any time thereafter declare by notification addressed to the Secretary General of the Council of Europe that the present Convention shall ... extend to all or any of the territories for whose international relations it is responsible."
+      hudocReference := "Quark Fishing Ltd. v. the United Kingdom (dec.)"
+      hudocId := "001-77008"
+    }
+  | "art1:no_extraterritorial_jurisdiction"
+  | "art1:no_effective_control_over_area"
+  | "art1:no_physical_custody_detention"
+  | "art1:outside_espace_juridique_bankovic"
+  | "art1:bankovic_rejects_extraterritorial_custody" =>
+    some {
+      ruleId := "ECHR-ART1-EXTRATERRITORIAL-JURISDICTION"
+      article := "Article 1"
+      verbatimAnchor := "The High Contracting Parties shall secure to everyone within their jurisdiction the rights and freedoms defined in Section I of this Convention."
+      hudocReference := "Al-Skeini and Others v. the United Kingdom [GC], §§ 130-150; Bankovic and Others [GC]"
+      hudocId := "001-105606"
+    }
+  | "art1:active_hostilities_chaos_excluded_georgia_v_russia_ii"
+  | "art1:contradictory_chaos_and_effective_control" =>
+    some {
+      ruleId := "ECHR-ART1-ACTIVE-HOSTILITIES"
+      article := "Article 1"
+      verbatimAnchor := "context of chaos in the active phase of hostilities excludes effective control over an area"
+      hudocReference := "Georgia v. Russia (II) [GC], §§ 126-144"
+      hudocId := "001-207757"
+    }
+  | "Art.6§1:tribunal_lacks_statutory_legal_basis"
+  | "Art.6§1:tribunal_incompatible_with_object_and_purpose_astradsson_245"
+  | "Art.6§1:tribunal_not_established_by_law_astradsson"
+  | "Art.6§1:tribunal_not_established_by_law_strict_formal" =>
+    some {
+      ruleId := "ECHR-ART6-1-TRIBUNAL-BY-LAW"
+      article := "Article 6 § 1"
+      verbatimAnchor := "everyone is entitled to a fair and public hearing within a reasonable time by an independent and impartial tribunal established by law"
+      hudocReference := "Gudmundur Andri Astradsson v. Iceland [GC], §§ 243-252"
+      hudocId := "001-206582"
+    }
+  | "Art.6§1+3c:irretrievable_prejudice_defence_rights_salduz"
+  | "Art.6§1+3c:lawyer_restricted_without_compelling_reasons_salduz"
+  | "Art.6§1+3c:overall_unfairness_under_strict_scrutiny_ibrahim_beuze" =>
+    some {
+      ruleId := "ECHR-ART6-3C-LAWYER-ACCESS"
+      article := "Article 6 §§ 1 & 3(c)"
+      verbatimAnchor := "to defend himself in person or through legal assistance of his own choosing"
+      hudocReference := "Salduz v. Turkey [GC], § 55; Beuze v. Belgium [GC], §§ 144-150"
+      hudocId := "001-89893"
+    }
+  | "Art.6§2:post_acquittal_or_discontinuance_imputation_of_guilt_allen"
+  | "Art.6§2:burden_of_proof_shifted_unlawfully"
+  | "Art.6§2:premature_official_declaration_of_guilt" =>
+    some {
+      ruleId := "ECHR-ART6-2-PRESUMPTION-OF-INNOCENCE"
+      article := "Article 6 § 2"
+      verbatimAnchor := "Everyone charged with a criminal offence shall be presumed innocent until proved guilty according to law."
+      hudocReference := "Allen v. the United Kingdom [GC], §§ 94-104"
+      hudocId := "001-122859"
+    }
+  | "Art.7§1:act_not_criminal_at_time_of_commission"
+  | "Art.7§1:offence_not_accessible_or_foreseeable"
+  | "Art.7§1:retroactive_extension_by_analogy_in_malam_partem"
+  | "Art.7§1:heavier_penalty_than_applicable_at_commission"
+  | "Art.7§2:ordinary_offence_outside_general_principles_clarification"
+  | "Art.7§2:intl_crime_not_foreseeable_at_commission" =>
+    some {
+      ruleId := "ECHR-ART7-NULLUM-CRIMEN"
+      article := "Article 7 §§ 1-2 (Non-Derogable under Art. 15 § 2)"
+      verbatimAnchor := "No one shall be held guilty of any criminal offence on account of any act or omission which did not constitute a criminal offence under national or international law at the time when it was committed."
+      hudocReference := "Kononov v. Latvia [GC], §§ 185-187"
+      hudocId := "001-98669"
+    }
+  | "Art.7§1:lex_mitior_ignored_scoppola" =>
+    some {
+      ruleId := "ECHR-ART7-1-LEX-MITIOR"
+      article := "Article 7 § 1"
+      verbatimAnchor := "Nor shall a heavier penalty be imposed than the one that was applicable at the time the criminal offence was committed."
+      hudocReference := "Scoppola v. Italy (no. 2) [GC], §§ 108-109"
+      hudocId := "001-94135"
+    }
+  | "Art.7§1:retroactive_penalty_scope_redefinition_del_rio_prada" =>
+    some {
+      ruleId := "ECHR-ART7-1-PENALTY-SCOPE"
+      article := "Article 7 § 1"
+      verbatimAnchor := "Nor shall a heavier penalty be imposed than the one that was applicable at the time the criminal offence was committed."
+      hudocReference := "Del Rio Prada v. Spain [GC], §§ 81-90"
+      hudocId := "001-127697"
+    }
+  | "Art7_1+Maktouf:higher_statutory_minimum_real_risk_of_harsher_sentence" =>
+    some {
+      ruleId := "ECHR-ART7-1-STATUTORY-MIN-MAKTOUF"
+      article := "Article 7 § 1"
+      verbatimAnchor := "Nor shall a heavier penalty be imposed than the one that was applicable at the time the criminal offence was committed."
+      hudocReference := "Maktouf and Damjanovic v. Bosnia and Herzegovina [GC], §§ 65-76"
+      hudocId := "001-122716"
+    }
+  | "Art.8:aim_outside_exhaustive_list"
+  | "Art.8:no_domestic_legal_basis"
+  | "Art.8:law_not_accessible_or_foreseeable" =>
+    some {
+      ruleId := "ECHR-ART8-2-CLOSED-AIMS-AND-LEGALITY"
+      article := "Article 8 § 2"
+      verbatimAnchor := "There shall be no interference by a public authority with the exercise of this right except such as is in accordance with the law and is necessary in a democratic society in the interests of national security, public safety or the economic well-being of the country, for the prevention of disorder or crime, for the protection of health or morals, or for the protection of the rights and freedoms of others."
+      hudocReference := "Roman Zakharov v. Russia [GC], §§ 227-234"
+      hudocId := "001-159324"
+    }
+  | "Art.8_Zakharov:no_reasonable_suspicion_prior_authorisation"
+  | "Art.8_Zakharov:no_ex_post_notification_or_remedy" =>
+    some {
+      ruleId := "ECHR-ART8-ZAKHAROV-SURVEILLANCE"
+      article := "Article 8 §§ 1-2"
+      verbatimAnchor := "in accordance with the law"
+      hudocReference := "Roman Zakharov v. Russia [GC], §§ 260-298"
+      hudocId := "001-159324"
+    }
+  | "Art.8_BBW:no_bulk_end_to_end_safeguards" =>
+    some {
+      ruleId := "ECHR-ART8-BBW-BULK-INTERCEPTION"
+      article := "Article 8 §§ 1-2"
+      verbatimAnchor := "in accordance with the law"
+      hudocReference := "Big Brother Watch and Others v. the United Kingdom [GC], §§ 347-364"
+      hudocId := "001-210077"
+    }
+  | "Art.11:aim_outside_exhaustive_list"
+  | "Art.11:no_domestic_legal_basis"
+  | "Art.11:law_not_accessible_or_foreseeable"
+  | "Art.11:destroys_essence_of_right"
+  | "Art.11_2_s2:destroys_essence_of_right"
+  | "Art.11_Kudrevicius:punitive_dispersal_for_minor_disruption" =>
+    some {
+      ruleId := "ECHR-ART11-2-ESSENCE-AND-CLOSED-AIMS"
+      article := "Article 11 § 2"
+      verbatimAnchor := "No restrictions shall be placed on the exercise of these rights other than such as are prescribed by law and are necessary in a democratic society"
+      hudocReference := "Demir and Baykara v. Turkey [GC], §§ 97, 119; Kudrevicius and Others v. Lithuania [GC], §§ 92-94"
+      hudocId := "001-89558"
+    }
+  | "P7-Art4:ne_bis_in_idem_duplicate_prosecution_or_punishment" =>
+    some {
+      ruleId := "ECHR-P7-ART4-NE-BIS-IN-IDEM"
+      article := "Protocol No. 7, Article 4 §§ 1-3 (Non-Derogable)"
+      verbatimAnchor := "No one shall be liable to be tried or punished again in criminal proceedings under the jurisdiction of the same State for an offence for which he has already been finally acquitted or convicted in accordance with the law and penal procedure of that State."
+      hudocReference := "Sergey Zolotukhin v. Russia [GC], §§ 82-84"
+      hudocId := "001-91222"
+    }
+  | "P7-Art4:no_A_and_B_close_connection" =>
+    some {
+      ruleId := "ECHR-P7-ART4-DUAL-PROCEEDINGS"
+      article := "Protocol No. 7, Article 4 § 1"
+      verbatimAnchor := "sufficiently closely connected in substance and in time"
+      hudocReference := "A and B v. Norway [GC], §§ 130-134"
+      hudocId := "001-168972"
+    }
   | _ => none
 
 /-! ### 2. Zero-Default JSON Wire Decoders -/
@@ -377,15 +554,20 @@ private def getStringList (obj : Json) (key : String) : Except String (List Stri
       | _ => .error s!"Field '{key}': expected array of strings"
   | some _ => .error s!"Field '{key}': expected array of strings"
 
-/-- Parse `YYYY-MM-DD` string into `SimpleDate` (calendar validity checked fail-closed). -/
+/-- Strict ISO-8601 `YYYY-MM-DD` parser into `SimpleDate` (zero-padded 4-2-2 digits;
+    calendar validity checked fail-closed via `SimpleDate.isValid`). -/
 def parseIsoDate (fieldName : String) (s : String) : Except String SimpleDate :=
   let parts := s.splitOn "-"
   match parts with
   | [ys, ms, ds] =>
-    match ys.toNat?, ms.toNat?, ds.toNat? with
-    | some y, some m, some d => .ok ⟨y, m, d⟩
-    | _, _, _ => .error s!"Field '{fieldName}': invalid numeric date '{s}', expected YYYY-MM-DD"
-  | _ => .error s!"Field '{fieldName}': invalid date format '{s}', expected YYYY-MM-DD"
+    if ys.length == 4 && ms.length == 2 && ds.length == 2 &&
+       ys.all Char.isDigit && ms.all Char.isDigit && ds.all Char.isDigit then
+      match ys.toNat?, ms.toNat?, ds.toNat? with
+      | some y, some m, some d => .ok ⟨y, m, d⟩
+      | _, _, _ => .error s!"Field '{fieldName}': invalid numeric date '{s}', expected YYYY-MM-DD"
+    else
+      .error s!"Field '{fieldName}': invalid date format '{s}', expected zero-padded YYYY-MM-DD"
+  | _ => .error s!"Field '{fieldName}': invalid date format '{s}', expected zero-padded YYYY-MM-DD"
 
 private def getOptDate (obj : Json) (key : String) : Except String (Option SimpleDate) :=
   match getOptJson obj key with
@@ -992,6 +1174,30 @@ private def verifyExpulsionRule39Art13 (claimId : String) (obj : Json) : Except 
   ]
   return (av, extra)
 
+private def decodeRegistryStatus (sOpt : Option String) : Except String (Option String) :=
+  match sOpt with
+  | none => .ok none
+  | some raw =>
+    let s := raw.trimAscii.toString
+    if s.isEmpty then .ok none
+    else if s == "ratified" || s == "ceased" || s == "signed_only" || s == "not_signed" ||
+            s == "status_only" || s == "unknown_state_or_protocol" then
+      .ok (some s)
+    else
+      .error s!"Field 'registryStatus': unsupported value '{raw}' (expected ratified | ceased | signed_only | not_signed | status_only | unknown_state_or_protocol)"
+
+private def applyNotApplicablePolarity (reason : String) (asserted : AssertedConclusion)
+    (ic : List String) : AuditVerdict :=
+  let av := auditFromVerdict (.notApplicable reason) asserted Verdict.mkSat ic [] []
+  if !ic.isEmpty then
+    { av with entailment := .contradicted }
+  else if asserted == .assertViolation then
+    { av with entailment := .contradicted }
+  else if asserted == .assertInadmissible then
+    { av with entailment := .consistentWithModel }
+  else
+    av
+
 private def verifyProtocolBinding (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
   let asserted ← decodeAssertedConclusion claimId "protocol_binding" true obj
   let ic ← getStringList obj "internalContradictions"
@@ -1000,46 +1206,69 @@ private def verifyProtocolBinding (claimId : String) (obj : Json) : Except Strin
   let denDateOpt ← getOptDate obj "denunciationEffectiveDate"
   let protoName := (← getOptString obj "protocol").getD "Protocol"
   let stateCode := (← getOptString obj "stateCode").getD "UNKNOWN"
-  let registryStatus := (← getOptString obj "registryStatus").getD "unknown"
+  let regStatusOpt ← decodeRegistryStatus (← getOptString obj "registryStatus")
   match evDateOpt with
   | none =>
     let v := Verdict.mkMissing s!"{protoName}:event_date_fact"
-    return (auditFromVerdict .applicable asserted v ic [] [], [])
+    return (auditFromVerdict .applicable asserted v ic [] [], [("derivedBinding", toJson "binding_unknown")])
   | some evDate =>
     -- Always validate calendar validity of eventDate FIRST (fail-closed even if signed_only!)
     if !evDate.isValid then
       let v := Verdict.mkMissing s!"{protoName}:invalid_event_date_for_{stateCode}"
       return (auditFromVerdict .applicable asserted v ic [] ["deriveProtocolBinding_invalid_denunciation_always_unknown"],
         [("derivedBinding", toJson "binding_unknown")])
-    else if registryStatus == "signed_only" || registryStatus == "not_signed" then
-      let reason := s!"{protoName}:not_ratified_by_{stateCode}"
-      let av := auditFromVerdict (.notApplicable reason) asserted Verdict.mkSat ic [] []
-      let finalAv :=
-        if asserted == .assertViolation then
-          { av with entailment := .contradicted }
-        else av
-      return (finalAv, [("derivedBinding", toJson "not_ratified")])
-    else if registryStatus == "unknown_state_or_protocol" then
-      let v := Verdict.mkMissing s!"{protoName}:unknown_state_or_protocol_{stateCode}"
-      return (auditFromVerdict .applicable asserted v ic [] [], [("derivedBinding", toJson "binding_unknown")])
-    else if registryStatus == "status_only" && eifDateOpt.isNone then
-      let v := Verdict.mkMissing s!"{protoName}:exact_state_entry_into_force_date_for_{stateCode}"
-      return (auditFromVerdict .applicable asserted v ic [] [], [("derivedBinding", toJson "binding_unknown_status_only")])
     else
-      let b := deriveProtocolBinding eifDateOpt denDateOpt evDate
-      match b with
-      | .boundAtRelevantDate =>
-        return (auditFromVerdict .applicable asserted Verdict.mkSat ic [] [],
-          [("derivedBinding", toJson "bound_at_relevant_date")])
-      | .notRatifiedOrNotYetInForce =>
-        let reason := s!"{protoName}:not_binding_at_event_for_{stateCode}"
-        let av := auditFromVerdict (.notApplicable reason) asserted Verdict.mkSat ic [] []
-        let finalAv := if asserted == .assertViolation then { av with entailment := .contradicted } else av
-        return (finalAv, [("derivedBinding", toJson "not_ratified_or_not_yet_in_force")])
-      | .bindingUnknown =>
-        let v := Verdict.mkMissing s!"{protoName}:invalid_or_missing_binding_dates_for_{stateCode}"
-        return (auditFromVerdict .applicable asserted v ic [] ["deriveProtocolBinding_invalid_denunciation_always_unknown"],
+      match regStatusOpt with
+      | none =>
+        -- Fail closed when registryStatus is absent: direct Lean CLI never trusts bare caller dates
+        -- without authoritative Treaty Registry verification via tools/verify_dossier.py.
+        let v := Verdict.mkMissing s!"{protoName}:authoritative_registry_status_fact_for_{stateCode}"
+        return (auditFromVerdict .applicable asserted v ic [] [],
           [("derivedBinding", toJson "binding_unknown")])
+      | some "signed_only" | some "not_signed" =>
+        let reason := s!"{protoName}:not_ratified_by_{stateCode}"
+        return (applyNotApplicablePolarity reason asserted ic, [("derivedBinding", toJson "not_ratified")])
+      | some "unknown_state_or_protocol" =>
+        let v := Verdict.mkMissing s!"{protoName}:unknown_state_or_protocol_{stateCode}"
+        return (auditFromVerdict .applicable asserted v ic [] [], [("derivedBinding", toJson "binding_unknown")])
+      | some "status_only" =>
+        if eifDateOpt.isNone then
+          let v := Verdict.mkMissing s!"{protoName}:exact_state_entry_into_force_date_for_{stateCode}"
+          return (auditFromVerdict .applicable asserted v ic [] [], [("derivedBinding", toJson "binding_unknown_status_only")])
+        else
+          let b := deriveProtocolBinding eifDateOpt denDateOpt evDate
+          match b with
+          | .boundAtRelevantDate =>
+            return (auditFromVerdict .applicable asserted Verdict.mkSat ic [] [],
+              [("derivedBinding", toJson "bound_at_relevant_date")])
+          | .notRatifiedOrNotYetInForce =>
+            let reason := s!"{protoName}:not_binding_at_event_for_{stateCode}"
+            return (applyNotApplicablePolarity reason asserted ic,
+              [("derivedBinding", toJson "not_ratified_or_not_yet_in_force")])
+          | .bindingUnknown =>
+            let v := Verdict.mkMissing s!"{protoName}:invalid_or_missing_binding_dates_for_{stateCode}"
+            return (auditFromVerdict .applicable asserted v ic [] ["deriveProtocolBinding_invalid_denunciation_always_unknown"],
+              [("derivedBinding", toJson "binding_unknown")])
+      | some _ =>
+        -- "ratified" or "ceased": missing entryIntoForceDate must fail closed to binding_unknown!
+        if eifDateOpt.isNone then
+          let v := Verdict.mkMissing s!"{protoName}:entry_into_force_date_fact_for_{stateCode}"
+          return (auditFromVerdict .applicable asserted v ic [] [],
+            [("derivedBinding", toJson "binding_unknown")])
+        else
+          let b := deriveProtocolBinding eifDateOpt denDateOpt evDate
+          match b with
+          | .boundAtRelevantDate =>
+            return (auditFromVerdict .applicable asserted Verdict.mkSat ic [] [],
+              [("derivedBinding", toJson "bound_at_relevant_date")])
+          | .notRatifiedOrNotYetInForce =>
+            let reason := s!"{protoName}:not_binding_at_event_for_{stateCode}"
+            return (applyNotApplicablePolarity reason asserted ic,
+              [("derivedBinding", toJson "not_ratified_or_not_yet_in_force")])
+          | .bindingUnknown =>
+            let v := Verdict.mkMissing s!"{protoName}:invalid_or_missing_binding_dates_for_{stateCode}"
+            return (auditFromVerdict .applicable asserted v ic [] ["deriveProtocolBinding_invalid_denunciation_always_unknown"],
+              [("derivedBinding", toJson "binding_unknown")])
 
 private def decodeFormationTier (fieldName : String) (s : String) : Except String FormationTier :=
   match s.trimAscii.toString.toUpper with
@@ -1139,6 +1368,640 @@ private def verifyPrecedentAuthority (claimId : String) (obj : Json) : Except St
     ]
     return (av, extra)
 
+/-! ### 5B. Expanded M1, M7, M8, M9 Zero-Default Verifiers (`v0.3.0`) -/
+
+private def decodeInstrument (fieldName : String) (s : String) : Except String Instrument :=
+  match s.trimAscii.toString.toUpper with
+  | "ECHR" | "CONVENTION" | "ETS005" => .ok .convention
+  | "P1" | "PROTOCOL1" => .ok .protocol1
+  | "P4" | "PROTOCOL4" => .ok .protocol4
+  | "P6" | "PROTOCOL6" => .ok .protocol6
+  | "P7" | "PROTOCOL7" => .ok .protocol7
+  | "P12" | "PROTOCOL12" => .ok .protocol12
+  | "P13" | "PROTOCOL13" => .ok .protocol13
+  | "P16" | "PROTOCOL16" => .ok .protocol16
+  | other => .error s!"Field '{fieldName}': unsupported instrument '{other}' (expected ECHR | P1 | P4 | P6 | P7 | P12 | P13 | P16)"
+
+private def instrumentToCode : Instrument → String
+  | .convention => "ECHR"
+  | .protocol1  => "P1"
+  | .protocol4  => "P4"
+  | .protocol6  => "P6"
+  | .protocol7  => "P7"
+  | .protocol12 => "P12"
+  | .protocol13 => "P13"
+  | .protocol16 => "P16"
+
+private def verifyArt57Reservation (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
+  let asserted ← decodeAssertedConclusion claimId "art57_reservation" true obj
+  let ic ← getStringList obj "internalContradictions"
+  let stateCodeOpt ← getOptString obj "stateCode"
+  let instStrOpt ← getOptString obj "instrument"
+  -- Semantics of evalArt57ReservationValidity:
+  --   .sat  = reservation is VALID (bars Court jurisdiction -> renders complaint INADMISSIBLE)
+  --   .viol = reservation is INVALID/PROHIBITED/severable (does NOT bar jurisdiction)
+  -- Therefore `assertInadmissible` carries the SAME polarity as `assertCompliant` on this evaluator!
+  let effAsserted : AssertedConclusion :=
+    if asserted == .assertInadmissible then .assertCompliant else asserted
+  match instStrOpt with
+  | none =>
+    let v := Verdict.mkMissing "art57:instrument_fact"
+    let av := { auditFromVerdict .applicable effAsserted v ic [] [] with asserted := asserted }
+    return (av, [("reservationStatus", toJson "unresolved")])
+  | some instStr =>
+    let inst ← decodeInstrument "instrument" instStr
+    let qualifies ← getTriBool obj "qualifiesAsReservationInSubstance"
+    let inForce ← getTriBool obj "inForceAndNotWithdrawnAtEventDate"
+    let covers ← getTriBool obj "coversInvokedProvision"
+    let isGeneral ← getTriBool obj "isOfGeneralCharacter"
+    let specificLaw ← getTriBool obj "relatesToSpecificIncompatibleLawInForce"
+    let atTiming ← getTriBool obj "madeAtSignatureOrRatification"
+    let briefStmt ← getTriBool obj "containsBriefStatementOfLaw"
+    let resIn : Echr.Reasoning.JurisdictionAttributionDefeasible.Art57ReservationInput := {
+      qualifiesAsReservationInSubstance := qualifies
+      inForceAndNotWithdrawnAtEventDate := inForce
+      coversInvokedProvision := covers
+      isOfGeneralCharacter := isGeneral
+      relatesToSpecificIncompatibleLawInForce := specificLaw
+      madeAtSignatureOrRatification := atTiming
+      containsBriefStatementOfLaw := briefStmt
+    }
+    let vRaw := Echr.Reasoning.JurisdictionAttributionDefeasible.evalArt57ReservationValidity inst resIn
+    -- Fail closed if stateCode is omitted on an otherwise-valid reservation: cannot confirm a real
+    -- Contracting State's reservation bars jurisdiction without identifying the State for registry audit.
+    let stateMissing :=
+      match stateCodeOpt with
+      | none => true
+      | some s => s.trimAscii.toString.isEmpty
+    let v :=
+      if vRaw.status == .sat && stateMissing then
+        Verdict.and vRaw (Verdict.mkMissing "Art.57:state_code_fact")
+      else
+        vRaw
+    let resStatus : String :=
+      match v.status with
+      | .sat => "valid_bars_jurisdiction"
+      | .viol => "invalid_severable"
+      | .undet | .conf => "unresolved"
+    let mut thms : List String := ["default_art57_reservation_input_never_valid_and_never_bars_jurisdiction"]
+    if v.status == .sat then
+      thms := thms ++ ["valid_art57_reservation_bars_ratione_materiae"]
+    if isGeneral == .yes then
+      thms := thms ++ ["belilos_invalid_general_reservation_is_severable_and_preserves_jurisdiction"]
+    if qualifies == .no || inForce == .no then
+      thms := thms ++ ["belilos_characterisation_and_withdrawn_reservation_preserve_jurisdiction"]
+    let av := { auditFromVerdict .applicable effAsserted v ic v.violations thms with asserted := asserted }
+    let extra : List (String × Json) := [
+      ("instrument", toJson (instrumentToCode inst)),
+      ("reservationStatus", toJson resStatus)
+    ]
+    return (av, extra)
+
+private def verifyArt1Jurisdiction (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
+  let asserted ← decodeAssertedConclusion claimId "art1_jurisdiction" true obj
+  let ic ← getStringList obj "internalContradictions"
+  let locStrOpt ← getOptString obj "location"
+  match locStrOpt with
+  | none =>
+    let v := Verdict.mkMissing "art1:location_fact"
+    return (auditFromVerdict .applicable asserted v ic [] [], [])
+  | some locStr =>
+    let loc : Echr.Reasoning.JurisdictionAttributionDefeasible.LocusKind ←
+      match locStr.trimAscii.toString.toLower with
+      | "metropolitan" | "within_metropolitan_territory" => .ok .withinMetropolitanTerritory
+      | "metropolitan_restricted" | "ilascu_restricted_control" => .ok .metropolitanTerritoryRestrictedControl
+      | "overseas_art56" | "overseas" => .ok .overseasArt56Territory
+      | "extraterritorial" => .ok .extraterritorial
+      | other => .error s!"Field 'location': unsupported value '{other}' (expected metropolitan | metropolitan_restricted | overseas_art56 | extraterritorial)"
+    let eventDateOpt ← getOptDate obj "eventDate"
+    let invokedArtOpt ← getOptString obj "invokedArticle"
+    let invokedArt := invokedArtOpt.getD "Art.2"
+    let chaosOpt ← getOptBool obj "activeHostilitiesContextOfChaos"
+    let combatOpt ← getOptBool obj "actIsCombatHostilities"
+    let withinEspaceOpt ← getOptBool obj "withinEspaceJuridique"
+    let art23ProcOpt ← getOptBool obj "art2Or3ProceduralClaim"
+    let hananOpt ← getOptBool obj "isHananUnMandatedArmedConflictOutsideEspace"
+    let preControl ← getTriBool obj "preExistingOrContinuingEffectiveControl"
+    let dipPres ← getTriBool obj "diplomaticOrConsularPresence"
+    let dipCtrl ← getTriBool obj "diplomaticOrConsularAuthorityAndControl"
+    let pubPow ← getTriBool obj "exerciseOfPublicPowers"
+    let custody ← getTriBool obj "physicalCustodyDetention"
+    let otherPhys ← getTriBool obj "otherPhysicalPowerAndControl"
+    let eca ← getTriBool obj "effectiveControlOverArea"
+    let domInv ← getTriBool obj "domesticInvestigationOpened"
+    let specFeat ← getTriBool obj "guzelyurtluSpecialFeatures"
+    let ilascuScope ← getTriBool obj "ilascuPositiveObligationScope"
+    let art56Decl ← getTriBool obj "art56DeclarationMade"
+    let art56InstPresent := (getOptJson obj "art56ExtendedInstruments").isSome
+    let art56InstStrs ← getStringList obj "art56ExtendedInstruments"
+    let art56Insts ← art56InstStrs.mapM (decodeInstrument "art56ExtendedInstruments")
+    let art56Receipt ← getOptDate obj "art56DeclarationReceiptDate"
+    let art56Art34 ← getTriBool obj "art56Art34CompetenceDeclared"
+    let art56Denounced ← getTriBool obj "art56DenouncedBeforeEvent"
+    let inp : Echr.Reasoning.JurisdictionAttributionDefeasible.Art1Input := {
+      location := loc
+      ilascuPositiveObligationScope := ilascuScope
+      art56 := {
+        declarationMade := art56Decl
+        extendedInstruments := art56Insts
+        declarationReceiptDate := art56Receipt
+        art34CompetenceDeclared := art56Art34
+        denouncedEffectiveBeforeEvent := art56Denounced
+      }
+      withinEspaceJuridique := withinEspaceOpt.getD false
+      activeHostilitiesContextOfChaos := chaosOpt.getD false
+      actIsCombatHostilities := combatOpt.getD false
+      preExistingOrContinuingEffectiveControl := preControl
+      diplomaticOrConsularPresence := dipPres
+      diplomaticOrConsularAuthorityAndControl := dipCtrl
+      exerciseOfPublicPowers := pubPow
+      physicalCustodyDetention := custody
+      otherPhysicalPowerAndControl := otherPhys
+      effectiveControlOverArea := eca
+      art2Or3ProceduralClaim := art23ProcOpt.getD false
+      isHananUnMandatedArmedConflictOutsideEspace := hananOpt.getD false
+      domesticInvestigationOpened := domInv
+      guzelyurtluSpecialFeatures := specFeat
+    }
+    let r := Echr.Reasoning.JurisdictionAttributionDefeasible.r_strasbourg
+    let vBase :=
+      match loc with
+      | .overseasArt56Territory =>
+        match eventDateOpt, invokedArtOpt with
+        | none, _ => Verdict.mkMissing "art56:event_date_fact"
+        | _, none => Verdict.mkMissing "art56:invoked_article_fact"
+        | some evD, some artC =>
+          if !evD.isValid then
+            Verdict.mkMissing "art56:invalid_event_date"
+          else if art56Decl == .yes && !art56InstPresent then
+            Verdict.mkMissing "art56_1:extended_instruments_fact"
+          else
+            Echr.Reasoning.JurisdictionAttributionDefeasible.evalArt1Jurisdiction r inp evD .individualArt34 artC none
+      | _ =>
+        let evD := eventDateOpt.getD ⟨2020, 1, 1⟩
+        let raw := Echr.Reasoning.JurisdictionAttributionDefeasible.evalArt1Jurisdiction r inp evD .individualArt34 invokedArt none
+        -- Zero-default guards on extraterritorial context: omitting `activeHostilitiesContextOfChaos`,
+        -- `actIsCombatHostilities`, `isHananUnMandatedArmedConflictOutsideEspace`, or `invokedArticle`
+        -- (when Art. 2/3 procedural link is invoked) must fail closed to `missingFact`, never silently pass!
+        if loc == .extraterritorial then
+          let gChaos :=
+            match chaosOpt with
+            | none => Verdict.mkMissing "art1:active_hostilities_context_fact"
+            | some true =>
+              match combatOpt with
+              | none => Verdict.mkMissing "art1:act_is_combat_hostilities_fact"
+              | some _ => Verdict.mkSat
+            | some false => Verdict.mkSat
+          let gHanan :=
+            if art23ProcOpt == some true && hananOpt.isNone then
+              Verdict.mkMissing "art1:hanan_un_mandated_armed_conflict_fact"
+            else Verdict.mkSat
+          let gProcArt :=
+            if art23ProcOpt == some true && invokedArtOpt.isNone then
+              Verdict.mkMissing "art1:invoked_article_fact"
+            else Verdict.mkSat
+          let gProcFlag :=
+            if art23ProcOpt.isNone && (domInv == .yes || specFeat == .yes) then
+              Verdict.mkMissing "art1:art2_or_3_procedural_claim_fact"
+            else Verdict.mkSat
+          if raw.status == .conf then raw
+          else Verdict.allOf [raw, gChaos, gHanan, gProcArt, gProcFlag]
+        else
+          raw
+    let (vFinal, extraIc) :=
+      if vBase.status == .conf then
+        (Verdict.mkViol "art1:contradictory_chaos_and_effective_control",
+         ["art1:contradictory_active_hostilities_chaos_and_effective_control"])
+      else
+        (vBase, [])
+    let mut thms : List String := ["evalArt1Jurisdiction_no_conf", "evalArt1Jurisdiction_monotone"]
+    if loc == .withinMetropolitanTerritory then
+      thms := thms ++ ["territorial_presumption_always_sat"]
+    if loc == .overseasArt56Territory && art56Decl == .no then
+      thms := thms ++ ["art56_without_declaration_always_viol"]
+    if loc == .extraterritorial && custody == .yes && chaosOpt == some true then
+      thms := thms ++ ["active_hostilities_physical_custody_still_sat"]
+    let av := auditFromVerdict .applicable asserted vFinal (ic ++ extraIc) vFinal.violations thms
+    return (av, [("location", toJson locStr)])
+
+private def verifyArt6FairTrial (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
+  let asserted ← decodeAssertedConclusion claimId "art6_fair_trial" false obj
+  let ic ← getStringList obj "internalContradictions"
+  let focusOpt ← getOptString obj "focus"
+  match focusOpt with
+  | none =>
+    let v := Verdict.mkMissing "Art.6:focus_fact"
+    return (auditFromVerdict .applicable asserted v ic [] [], [])
+  | some focusStr =>
+    let focus := focusStr.trimAscii.toString.toLower
+    let r := Echr.Reasoning.Articles6and7Defeasible.r_canonical
+    let evalTrib : Except String (Verdict × List String) := do
+      let statBasis ← getTriBool obj "statutoryLegalBasisExists"
+      let manBreach ← getTriBool obj "manifestBreachOfDomesticLaw"
+      let objPurp ← getTriBool obj "compatibleWithObjectAndPurposeArt6"
+      let fundRule ← getTriBool obj "breachPertainsToFundamentalRule"
+      let domRev ← getTriBool obj "effectiveDomesticReviewAndRedress"
+      let tIn : Echr.Reasoning.Articles6and7Defeasible.TribunalEstablishedByLawInput := {
+        statutoryLegalBasisExists := statBasis
+        manifestBreachOfDomesticLaw := manBreach
+        compatibleWithObjectAndPurposeArt6 := objPurp
+        breachPertainsToFundamentalRule := fundRule
+        effectiveDomesticReviewAndRedress := domRev
+      }
+      let v := Echr.Reasoning.Articles6and7Defeasible.evalArt6TribunalEstablishedByLaw r tIn
+      let thms :=
+        if manBreach == .yes && fundRule == .yes && domRev == .no then
+          ["art6_tribunal_astradsson_all_three_steps_violates_all_readings"]
+        else if objPurp == .no then
+          ["art6_tribunal_astradsson_245_object_and_purpose_guard"]
+        else []
+      return (v, thms)
+    let evalLawyer : Except String (Verdict × List String) := do
+      let tortEv ← getTriBool obj "evidenceObtainedByTortureArt3"
+      let illStmt ← getTriBool obj "statementsObtainedByInhumanOrDegradingTreatmentArt3"
+      let realEv ← getTriBool obj "realEvidenceObtainedByNonTortureArt3IllTreatment"
+      let realImp ← getTriBool obj "nonTortureRealEvidenceImpactedConvictionOrSentence"
+      let selfInc ← getTriBool obj "privilegeAgainstSelfIncrimination"
+      let lawRest ← getTriBool obj "lawyerAccessRestricted"
+      let compel ← getTriBool obj "compellingReasonsForRestriction"
+      let irret ← getTriBool obj "irretrievablePrejudiceCaused"
+      let strictFair ← getTriBool obj "strictScrutinyStateDemonstratedOverallFairness"
+      let overallFair ← getTriBool obj "overallFairnessAssessed"
+      let fIn : Echr.Reasoning.Articles6and7Defeasible.OverallFairnessInput := {
+        evidenceObtainedByTortureArt3 := tortEv
+        statementsObtainedByInhumanOrDegradingTreatmentArt3 := illStmt
+        realEvidenceObtainedByNonTortureArt3IllTreatment := realEv
+        nonTortureRealEvidenceImpactedConvictionOrSentence := realImp
+        privilegeAgainstSelfIncrimination := selfInc
+        lawyerAccessRestricted := lawRest
+        compellingReasonsForRestriction := compel
+        irretrievablePrejudiceCaused := irret
+        strictScrutinyStateDemonstratedOverallFairness := strictFair
+        overallFairnessAssessed := overallFair
+      }
+      let v := Echr.Reasoning.Articles6and7Defeasible.evalArt6OverallFairnessAndLawyer r fIn
+      let thms :=
+        if lawRest == .yes && irret == .yes then ["landmark_salduz_v_turkey_gc"]
+        else []
+      return (v, thms)
+    let evalPres : Except String (Verdict × List String) := do
+      let burden ← getTriBool obj "burdenOfProofAndReasonablePresumptions"
+      let premat ← getTriBool obj "noPrematureOfficialDeclarationOfGuilt"
+      let postAcq ← getTriBool obj "linkedPostAcquittalOrDiscontinuanceImputation"
+      let pIn : Echr.Reasoning.Articles6and7Defeasible.PresumptionOfInnocenceInput := {
+        burdenOfProofAndReasonablePresumptions := burden
+        noPrematureOfficialDeclarationOfGuilt := premat
+        linkedPostAcquittalOrDiscontinuanceImputation := postAcq
+      }
+      let v := Echr.Reasoning.Articles6and7Defeasible.evalArt6PresumptionOfInnocence pIn
+      let thms :=
+        if postAcq == .yes then ["art6_full_allen_post_acquittal_imputation_violates_even_under_civil_limb"]
+        else []
+      return (v, thms)
+    let (v, thms) ←
+      match focus with
+      | "tribunal_by_law" => evalTrib
+      | "lawyer_access" => evalLawyer
+      | "presumption_of_innocence" => evalPres
+      | "all" => do
+        let (v1, t1) ← evalTrib
+        let (v2, t2) ← evalLawyer
+        let (v3, t3) ← evalPres
+        pure (Verdict.allOf [v1, v2, v3], t1 ++ t2 ++ t3)
+      | other =>
+        .error s!"Field 'focus': unsupported Art. 6 focus '{other}' (expected tribunal_by_law | lawyer_access | presumption_of_innocence | all)"
+    let av := auditFromVerdict .applicable asserted v ic v.violations thms
+    return (av, [("focus", toJson focus)])
+
+private def decodeArt7_2Category (fieldName : String) (s : String) :
+    Except String Echr.Reasoning.Articles6and7Defeasible.Art7_2CrimeCategory :=
+  match s.trimAscii.toString.toLower with
+  | "none" | "" => .ok .none
+  | "war_crime" | "warcrimeundercustomaryintllaw" => .ok .warCrimeUnderCustomaryIntlLaw
+  | "crime_against_humanity" | "crimeagainsthumanity" => .ok .crimeAgainstHumanity
+  | "genocide" | "genociderecognisedattime" => .ok .genocideRecognisedAtTime
+  | "ordinary_domestic" | "ordinarydomesticoffencenotintlcrime" => .ok .ordinaryDomesticOffenceNotIntlCrime
+  | other => .error s!"Field '{fieldName}': unsupported art7_2Category '{other}'"
+
+private def verifyArt7Legality (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
+  let asserted ← decodeAssertedConclusion claimId "art7_legality" false obj
+  let ic ← getStringList obj "internalContradictions"
+  let conv ← getTriBool obj "criminalConvictionOrPenaltyImposed"
+  let definedLaw ← getTriBool obj "offenceDefinedByNationalOrIntlLawAtCommission"
+  let foresee ← getTriBool obj "offenceAccessibleAndForeseeableAtCommission"
+  let analogy ← getTriBool obj "retroactiveExtensionByAnalogy"
+  let penCommOpt ← getOptNat obj "penaltyApplicableAtCommission"
+  let penImpOpt ← getOptNat obj "penaltyImposed"
+  let minCommOpt ← getOptNat obj "statutoryMinPenaltyAtCommission"
+  let minAppOpt ← getOptNat obj "statutoryMinPenaltyApplied"
+  let concreteMilder ← getTriBool obj "concreteRealPossibilityOfMilderSentenceUnderPriorLaw"
+  let redefDet ← getTriBool obj "retroactivePenaltyRedefinitionDetrimental"
+  let milderEnactedOpt ← getOptBool obj "milderLawEnactedBeforeFinalJudgment"
+  let milderPenOpt ← getOptNat obj "milderLawPenalty"
+  let catStrOpt ← getOptString obj "art7_2Category"
+  let cat ←
+    match catStrOpt with
+    | none => .ok Echr.Reasoning.Articles6and7Defeasible.Art7_2CrimeCategory.none
+    | some s => decodeArt7_2Category "art7_2Category" s
+  let art7_2Foresee ← getTriBool obj "art7_2ForeseeableAtCommission"
+  let derogInv ← getBoolOrFalse obj "stateOfEmergencyDerogationInvoked"
+  let hasBothPenalties := penCommOpt.isSome && penImpOpt.isSome
+  let safePenComm :=
+    match penCommOpt with
+    | some c => c
+    | none => Nat.max (penImpOpt.getD 0) (minCommOpt.getD 0)
+  let inp : Echr.Reasoning.Articles6and7Defeasible.Art7Input := {
+    criminalConvictionOrPenaltyImposed := conv
+    offenceDefinedByNationalOrIntlLawAtCommission := definedLaw
+    offenceAccessibleAndForeseeableAtCommission := foresee
+    retroactiveExtensionByAnalogy := analogy
+    -- Avoid fabricated `penaltyImposed > 0` or `minComm > 0` issues when `penaltyApplicableAtCommission`
+    -- is omitted; missing penalty bounds are surfaced cleanly via `vPenaltyGuard` (`missingFact`).
+    penaltyApplicableAtCommission := safePenComm
+    statutoryMinPenaltyAtCommission := minCommOpt
+    statutoryMinPenaltyApplied := minAppOpt
+    concreteRealPossibilityOfMilderSentenceUnderPriorLaw := concreteMilder
+    penaltyImposed := penImpOpt.getD 0
+    retroactivePenaltyRedefinitionDetrimental := redefDet
+    milderLawEnactedBeforeFinalJudgment := if penImpOpt.isSome then milderEnactedOpt.getD false else false
+    milderLawPenalty := if penImpOpt.isSome then milderPenOpt else none
+    art7_2Category := cat
+    art7_2ForeseeableAtCommission := art7_2Foresee
+    stateOfEmergencyDerogationInvoked := derogInv
+  }
+  let vRaw := Echr.Reasoning.Articles6and7Defeasible.evalArt7 Echr.Reasoning.Articles6and7Defeasible.r_canonical inp
+  -- Zero-default guards when criminal conviction/penalty is `.yes`: omitted penalty units,
+  -- omitted intervening milder-law flag, or omitted Maktouf statutory-minimum data must fail closed
+  -- to `missingFact` (never silently pass or fabricate viol).
+  let vPenaltyGuard :=
+    if conv == .yes && !hasBothPenalties then
+      Verdict.mkMissing "Art.7§1:penalty_comparison_units_fact"
+    else Verdict.mkSat
+  let vMilderGuard :=
+    if conv == .yes && milderEnactedOpt.isNone then
+      Verdict.mkMissing "Art.7§1:lex_mitior_intervening_law_fact"
+    else Verdict.mkSat
+  let vMinGuard :=
+    if conv == .yes && minCommOpt.isNone && minAppOpt.isNone && concreteMilder != .no then
+      Verdict.mkMissing "Art.7§1:maktouf_statutory_minimum_fact"
+    else Verdict.mkSat
+  let v := Verdict.allOf [vRaw, vPenaltyGuard, vMilderGuard, vMinGuard]
+  let mut thms : List String := ["art7_non_derogable_under_art15_2"]
+  if analogy == .yes then
+    thms := thms ++ ["art7_retroactive_analogy_always_violates_all_readings"]
+  if redefDet == .yes then
+    thms := thms ++ ["art7_retroactive_penalty_redefinition_always_violates_all_readings"]
+  if milderEnactedOpt == some true then
+    thms := thms ++ ["art7_lex_mitior_reading_sensitivity"]
+  let av := auditFromVerdict .applicable asserted v ic v.violations thms
+  return (av, [])
+
+private def verifyArt8Objective (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
+  let asserted ← decodeAssertedConclusion claimId "art8_objective" false obj
+  let ic ← getStringList obj "internalContradictions"
+  let limbOpt ← getOptString obj "limb"
+  let limb : Art8ProtectedLimb ←
+    match limbOpt with
+    | none => .ok .privateLife
+    | some s =>
+      match s.trimAscii.toString.toLower with
+      | "private_life" | "privatelife" => .ok .privateLife
+      | "family_life" | "familylife" => .ok .familyLife
+      | "home" => .ok .home
+      | "correspondence" => .ok .correspondence
+      | other => .error s!"Field 'limb': unsupported Art. 8 limb '{other}'"
+  let obOpt ← getOptString obj "obligationKind"
+  let obKind : Art8ObligationKind ←
+    match obOpt with
+    | none => .ok .negativeInterference
+    | some s =>
+      match s.trimAscii.toString.toLower with
+      | "negative" | "negative_interference" => .ok .negativeInterference
+      | "positive" | "positive_obligation" => .ok .positiveObligation
+      | other => .error s!"Field 'obligationKind': unsupported value '{other}'"
+  let survOpt ← getOptString obj "surveillanceProfile"
+  let surv : Art8SurveillanceProfile ←
+    match survOpt with
+    | none => .ok .none
+    | some s =>
+      match s.trimAscii.toString.toLower with
+      | "none" => .ok .none
+      | "targeted" | "targeted_interception" => .ok .targetedInterception
+      | "bulk" | "bulk_interception" => .ok .bulkInterception
+      | other => .error s!"Field 'surveillanceProfile': unsupported value '{other}'"
+  let inScope ← getTriBool obj "withinProtectedScope"
+  let interf ← getTriBool obj "interferenceOrStateFailure"
+  let domLaw ← getTriBool obj "domesticLegalBasis"
+  let quality ← getTriBool obj "lawAccessibleAndForeseeable"
+  let priorAuth ← getTriBool obj "targetedReasonableSuspicionPriorAuth"
+  let exPost ← getTriBool obj "targetedExPostNotificationAndRemedy"
+  let bulkSafe ← getTriBool obj "bulkEndToEndSafeguards"
+  let aimStrOpt ← getOptString obj "invokedAim"
+  let aim ←
+    match aimStrOpt with
+    | none => .ok .nationalSecurity
+    | some s => decodeCandidateAim "invokedAim" s
+  let aimGen ← getTriBool obj "aimFactuallyGenuine"
+  let need ← getTriBool obj "pressingSocialNeed"
+  let prop ← getTriBool obj "proportionateOrFairBalance"
+  let hasRest ← getTriBool obj "hasStateRestrictionForArt18"
+  let ulterior ← getTriBool obj "ulteriorPurposePredominant"
+  let inp : Art8Input := {
+    limb := limb
+    obligationKind := obKind
+    withinProtectedScope := inScope
+    interferenceOrStateFailure := interf
+    domesticLegalBasis := domLaw
+    lawAccessibleAndForeseeable := quality
+    surveillanceProfile := surv
+    targetedReasonableSuspicionPriorAuth := priorAuth
+    targetedExPostNotificationAndRemedy := exPost
+    bulkEndToEndSafeguards := bulkSafe
+    invokedAim := aim
+    aimFactuallyGenuine := aimGen
+    pressingSocialNeed := need
+    proportionateOrFairBalance := prop
+    hasStateRestrictionForArt18 := hasRest
+    ulteriorPurposePredominant := ulterior
+  }
+  let v0 := evalArt8ObjectiveOnly Echr.Reasoning.Articles8to11Defeasible.r_orthodox inp
+  let gLimb :=
+    if limbOpt.isNone && inScope != .no && interf != .no then
+      Verdict.mkMissing "Art.8:protected_limb_fact"
+    else Verdict.mkSat
+  let gOb :=
+    if obOpt.isNone && inScope != .no && interf != .no then
+      Verdict.mkMissing "Art.8:obligation_kind_fact"
+    else Verdict.mkSat
+  let gAim :=
+    if aimStrOpt.isNone && obKind == .negativeInterference && inScope != .no && interf != .no then
+      Verdict.mkMissing "Art.8§2:invoked_aim_fact"
+    else Verdict.mkSat
+  let gSurv :=
+    if survOpt.isNone && inScope != .no && interf != .no then
+      Verdict.mkMissing "Art.8:surveillance_profile_fact"
+    else Verdict.mkSat
+  let v := Verdict.allOf [v0, gLimb, gOb, gAim, gSurv]
+  let mut thms : List String := ["evalArt8ObjectiveOnly_ignores_supplied_balancing"]
+  if surv == .targetedInterception && priorAuth == .no then
+    thms := thms ++ ["art8_zakharov_targeted_without_prior_auth_always_violates"]
+  if surv == .bulkInterception && bulkSafe == .no then
+    thms := thms ++ ["art8_bbw_bulk_without_end_to_end_safeguards_always_violates"]
+  let av := auditFromVerdict .applicable asserted v ic v.violations thms
+  return (av, [])
+
+private def verifyArt11Objective (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
+  let asserted ← decodeAssertedConclusion claimId "art11_objective" false obj
+  let ic ← getStringList obj "internalContradictions"
+  let actOpt ← getOptString obj "activityKind"
+  let actKind : Art11ActivityKind ←
+    match actOpt with
+    | none => .ok .peacefulAssembly
+    | some s =>
+      match s.trimAscii.toString.toLower with
+      | "peaceful_assembly" | "assembly" => .ok .peacefulAssembly
+      | "association" | "association_general" => .ok .associationGeneral
+      | "trade_union" | "trade_union_and_collective_bargaining" => .ok .tradeUnionAndCollectiveBargaining
+      | other => .error s!"Field 'activityKind': unsupported Art. 11 activityKind '{other}'"
+  let specOpt ← getOptString obj "specialCategory"
+  let specCat : Art11SpecialCategory ←
+    match specOpt with
+    | none => .ok .ordinaryCivilian
+    | some s =>
+      match s.trimAscii.toString.toLower with
+      | "ordinary_civilian" | "civilian" => .ok .ordinaryCivilian
+      | "armed_forces" => .ok .armedForces
+      | "police" => .ok .police
+      | "administration_of_state" => .ok .administrationOfState
+      | other => .error s!"Field 'specialCategory': unsupported Art. 11 specialCategory '{other}'"
+  let peaceful ← getTriBool obj "applicantPeacefulIntentAndConduct"
+  let incite ← getTriBool obj "applicantIncitementToViolence"
+  let sporadic ← getTriBool obj "sporadicViolenceByOthers"
+  let essOpt ← getOptBool obj "destroysEssenceOfRight"
+  let interf ← getTriBool obj "interference"
+  let domLaw ← getTriBool obj "domesticLegalBasis"
+  let quality ← getTriBool obj "lawAccessibleAndForeseeable"
+  let aimStrOpt ← getOptString obj "invokedAim"
+  let aim ←
+    match aimStrOpt with
+    | none => .ok .nationalSecurity
+    | some s => decodeCandidateAim "invokedAim" s
+  let aimGen ← getTriBool obj "aimFactuallyGenuine"
+  let need ← getTriBool obj "pressingSocialNeed"
+  let prop ← getTriBool obj "proportionateMeasure"
+  let punDispOpt ← getOptBool obj "punitiveDispersalForMinorDisruption"
+  let art18 ← getTriBool obj "ulteriorPurposeArt18"
+  let inp : Art11Input := {
+    activityKind := actKind
+    applicantPeacefulIntentAndConduct := peaceful
+    applicantIncitementToViolence := incite
+    sporadicViolenceByOthers := sporadic
+    specialCategory := specCat
+    destroysEssenceOfRight := essOpt.getD false
+    interference := interf
+    domesticLegalBasis := domLaw
+    lawAccessibleAndForeseeable := quality
+    invokedAim := aim
+    aimFactuallyGenuine := aimGen
+    pressingSocialNeed := need
+    proportionateMeasure := prop
+    punitiveDispersalForMinorDisruption := punDispOpt.getD false
+    ulteriorPurposeArt18 := art18
+  }
+  let v0 := evalArt11ObjectiveOnly Echr.Reasoning.Articles8to11Defeasible.r_orthodox inp
+  let gAct := if actOpt.isNone then Verdict.mkMissing "Art.11:activity_kind_fact" else Verdict.mkSat
+  let gSpec :=
+    if specOpt.isNone && interf != .no then Verdict.mkMissing "Art.11:special_category_fact"
+    else Verdict.mkSat
+  let gAim :=
+    if aimStrOpt.isNone && interf != .no then Verdict.mkMissing "Art.11§2:invoked_aim_fact"
+    else Verdict.mkSat
+  let gEss :=
+    if essOpt.isNone && interf != .no then Verdict.mkMissing "Art.11:essence_destruction_fact"
+    else Verdict.mkSat
+  let gPunDisp :=
+    if actKind == .peacefulAssembly && interf != .no && punDispOpt.isNone then
+      Verdict.mkMissing "Art.11:punitive_dispersal_fact"
+    else Verdict.mkSat
+  let v := Verdict.allOf [v0, gAct, gSpec, gAim, gEss, gPunDisp]
+  let mut thms : List String := []
+  if essOpt == some true then
+    thms := thms ++ ["art11_demir_and_baykara_essence_protection_all_categories"]
+  if aim == .economicWellBeingOfCountry then
+    thms := thms ++ ["art11_economic_well_being_always_violates"]
+  if aim == .territorialIntegrity then
+    thms := thms ++ ["art11_territorial_integrity_always_violates"]
+  let av := auditFromVerdict .applicable asserted v ic v.violations thms
+  return (av, [])
+
+private def verifyP7Art4NeBisInIdem (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
+  let asserted ← decodeAssertedConclusion claimId "p7_art4_ne_bis_in_idem" true obj
+  let ic ← getStringList obj "internalContradictions"
+  let evDateOpt ← getOptDate obj "eventDate"
+  let eifDateOpt ← getOptDate obj "entryIntoForceDate"
+  let denDateOpt ← getOptDate obj "denunciationEffectiveDate"
+  let regStatusOpt ← decodeRegistryStatus (← getOptString obj "registryStatus")
+  let stateCode := (← getOptString obj "stateCode").getD "UNKNOWN"
+  let binding : ProtocolBindingStatus :=
+    match evDateOpt, regStatusOpt with
+    | none, _ => .bindingUnknown
+    | _, none => .bindingUnknown
+    | some evDate, some regStatus =>
+      if !evDate.isValid then .bindingUnknown
+      else if regStatus == "signed_only" || regStatus == "not_signed" then
+        .notRatifiedOrNotYetInForce
+      else if regStatus == "unknown_state_or_protocol" then
+        .bindingUnknown
+      else if eifDateOpt.isNone then
+        .bindingUnknown
+      else
+        deriveProtocolBinding eifDateOpt denDateOpt evDate
+  let sameState ← getTriBool obj "sameStateJurisdiction"
+  let firstCrim ← getTriBool obj "firstProceedingCriminalEngel"
+  let secCrim ← getTriBool obj "secondProceedingCriminalEngel"
+  let firstFinal ← getTriBool obj "firstDecisionFinal"
+  let sameFacts ← getTriBool obj "sameOrSubstantiallySameFacts"
+  let dupTrial ← getTriBool obj "duplicateTrialOrPunishment"
+  let diffLabel ← getBoolOrFalse obj "differentDomesticLegalClassification"
+  let reopenLaw ← getTriBool obj "reopeningInAccordanceWithLaw"
+  let newFacts ← getTriBool obj "newFactsOrFundamentalDefectAffectingOutcome"
+  let closeConn ← getTriBool obj "dualProceedingsCloseConnectionSubstanceAndTime"
+  let art15Derog ← getBoolOrFalse obj "art15EmergencyDerogationInvoked"
+  let inp : P7Art4Input := {
+    protocolBinding := binding
+    sameStateJurisdiction := sameState
+    firstProceedingCriminalEngel := firstCrim
+    secondProceedingCriminalEngel := secCrim
+    firstDecisionFinal := firstFinal
+    sameOrSubstantiallySameFacts := sameFacts
+    duplicateTrialOrPunishment := dupTrial
+    differentDomesticLegalClassification := diffLabel
+    reopeningInAccordanceWithLaw := reopenLaw
+    newFactsOrFundamentalDefectAffectingOutcome := newFacts
+    dualProceedingsCloseConnectionSubstanceAndTime := closeConn
+    art15EmergencyDerogationInvoked := art15Derog
+  }
+  match binding with
+  | .notRatifiedOrNotYetInForce =>
+    let reason := s!"P7:not_binding_at_event_for_{stateCode}"
+    return (applyNotApplicablePolarity reason asserted ic,
+      [("derivedBinding", toJson "not_ratified_or_not_yet_in_force")])
+  | .bindingUnknown =>
+    let v := Verdict.mkMissing s!"P7-Art4:protocol_binding_dates_for_{stateCode}"
+    return (auditFromVerdict .applicable asserted v ic [] [], [("derivedBinding", toJson "binding_unknown")])
+  | .boundAtRelevantDate =>
+    if asserted == .assertInadmissible then
+      -- Claiming P7-Art.4 inadmissibility *ratione materiae/temporis* when P7 IS binding is contradicted!
+      let av := auditFromVerdict .applicable .assertInadmissible Verdict.mkSat ic [] []
+      return (av, [("derivedBinding", toJson "bound_at_relevant_date")])
+    else
+      let v := evalP7Art4 Echr.Reasoning.Articles13_14_ProtocolsDefeasible.canonicalReading inp
+      let mut thms : List String := ["p7_art4_non_derogable_under_art15"]
+      if v.status == .viol then
+        thms := thms ++ ["p7_art4_duplicate_final_prosecution_no_reopening_no_close_connection_violates"]
+      let av := auditFromVerdict .applicable asserted v ic v.violations thms
+      return (av, [("derivedBinding", toJson "bound_at_relevant_date")])
+
 /-! ### 6. Top-Level Batch Claim Runner -/
 
 /-- Run verification over one JSON claim object. Unknown claim kinds fail cleanly (exit 1). -/
@@ -1150,13 +2013,20 @@ def verifySingleClaim (idx : Nat) (j : Json) : Except String (AuditEntailment ×
     | none => .error s!"Claim '{claimId}': missing required field 'kind'"
   let (av, extra) ←
     match kind with
+    | "art1_jurisdiction" => verifyArt1Jurisdiction claimId j
+    | "art57_reservation" => verifyArt57Reservation claimId j
     | "art35_timelimit" => verifyArt35TimeLimit claimId j
+    | "art6_fair_trial" => verifyArt6FairTrial claimId j
+    | "art7_legality" => verifyArt7Legality claimId j
+    | "art8_objective" => verifyArt8Objective claimId j
     | "art9_objective" => verifyArt9Objective claimId j
     | "art10_objective" => verifyArt10Objective claimId j
+    | "art11_objective" => verifyArt11Objective claimId j
     | "art15_derogation" => verifyArt15Derogation claimId j
     | "art5_detention_derogation" => verifyArt5DetentionDerogation claimId j
     | "victim_redress_triangle" => verifyVictimRedressTriangle claimId j
     | "expulsion_rule39_art13" => verifyExpulsionRule39Art13 claimId j
+    | "p7_art4_ne_bis_in_idem" => verifyP7Art4NeBisInIdem claimId j
     | "protocol_binding" => verifyProtocolBinding claimId j
     | "precedent_authority" => verifyPrecedentAuthority claimId j
     | other =>
@@ -1192,7 +2062,7 @@ def runVerifyJson (rawInput : String) : Except String (UInt32 × String) := do
   let exitCode : UInt32 :=
     if nContradicted > 0 || nPremature > 0 then 2 else 0
   let out := Json.mkObj [
-    ("schemaVersion", toJson "0.2.1"),
+    ("schemaVersion", toJson "0.3.0"),
     ("engine", toJson "lean-echr"),
     ("exitCode", toJson exitCode.toNat),
     ("summary", Json.mkObj [

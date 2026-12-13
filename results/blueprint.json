@@ -1,5 +1,5 @@
 {
-  "generatedDate": "2026-12-12",
+  "generatedDate": "2026-12-13",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
     "totalNodes": 11,
@@ -9,7 +9,7 @@
     "universalTheorems": 606,
     "concreteCaseTheorems": 194,
     "zeroAxiomTheorems": 52,
-    "totalNegativeControls": 28,
+    "totalNegativeControls": 29,
     "totalTreatyAnchors": 45,
     "allClean": true
   },
@@ -197,7 +197,8 @@
       "negativeControls": [
         "NC01",
         "NC02",
-        "NC25"
+        "NC25",
+        "NC29"
       ],
       "treatyAnchors": [
         "ECHR-A01",

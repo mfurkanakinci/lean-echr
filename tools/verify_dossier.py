@@ -19,6 +19,7 @@ Exit codes:
   1 = invalid JSON / schema / runtime error
 """
 import argparse
+import datetime
 import gzip
 import hashlib
 import json
@@ -32,6 +33,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEAN_BIN = os.path.join(ROOT, "lean", ".lake", "build", "bin", "echr")
 TREATY_PATH = os.path.join(ROOT, "data", "treaty_registry.json")
 HUDOC_PATH = os.path.join(ROOT, "data", "hudoc_complete_catalog.json.gz")
+
+
+def is_valid_calendar_date(s: str) -> bool:
+    if not s or not re.match(r"^\d{4}-\d{2}-\d{2}$", s):
+        return False
+    try:
+        datetime.date(int(s[0:4]), int(s[5:7]), int(s[8:10]))
+        return True
+    except ValueError:
+        return False
 
 
 def load_treaty_registry():
@@ -191,58 +202,103 @@ def load_hudoc_index():
     return records, by_id, by_appno, by_norm_title
 
 
-def enrich_protocol_claims(claims: list, treaty_reg: dict) -> list:
-    """Authoritatively bind `protocol_binding` claims to `data/treaty_registry.json`.
+def select_binding_interval(inst: dict, ev: str) -> tuple[str | None, str | None, list[dict]]:
+    """Select the authoritative (start, end) binding interval for `ev` from `inst['bindingIntervals']`.
+    Handles successor-state continuity (e.g. MNE 2004-03-03, CZE/SVK 1992-03-18) and historical
+    denunciation/re-ratification intervals (e.g. GRC ECHR 1953-09-03..1970-06-13 & 1974-11-28..null).
+    Boundary rule matches Lean `deriveProtocolBinding`: bound iff `start <= ev` and `(end is None or ev < end)`.
+    """
+    intervals = inst.get("bindingIntervals") or []
+    if not intervals:
+        eff_eif = inst.get("effectiveEntryIntoForce") or inst.get("entryIntoForce")
+        return eff_eif, inst.get("cessationDate"), []
+    if ev and re.match(r"^\d{4}-\d{2}-\d{2}$", ev):
+        # 1. If event falls inside any active binding interval, return that exact interval.
+        for iv in intervals:
+            st = iv.get("start")
+            en = iv.get("end")
+            if st and st <= ev and (en is None or ev < en):
+                return st, en, intervals
+        # 2. If event falls on/after an interval's end (historical denunciation gap or final cessation),
+        #    return the latest ended interval prior to/at `ev` so Lean derives not_ratified_or_not_yet_in_force.
+        ended = [iv for iv in intervals if iv.get("end") is not None and iv["end"] <= ev]
+        if ended:
+            last_ended = sorted(ended, key=lambda x: x["end"])[-1]
+            return last_ended.get("start"), last_ended.get("end"), intervals
+        # 3. Otherwise event is strictly before the earliest interval start.
+        first_iv = sorted(intervals, key=lambda x: x.get("start") or "")[0]
+        return first_iv.get("start"), first_iv.get("end"), intervals
+    eff_eif = inst.get("effectiveEntryIntoForce") or inst.get("entryIntoForce")
+    return eff_eif, inst.get("cessationDate"), intervals
+
+
+def enrich_protocol_claims(claims: list, treaty_reg: dict) -> tuple[list, dict]:
+    """Authoritatively bind `protocol_binding`, `p7_art4_ne_bis_in_idem`, and
+    `art57_reservation` claims to `data/treaty_registry.json` (schema v2.0.0,
+    316 exact-day ratified/ceased bindings across 46 active CoE States + former party Russia).
     Caller-supplied fields can NEVER override official registry values; any conflicting
     user-supplied status or date is recorded in `internalContradictions`.
     """
     enriched = []
+    registry_meta_by_idx = {}
     treaties = treaty_reg["treaties"]
     states = treaty_reg["states"]
-    for c in claims:
+    for idx, c in enumerate(claims):
+        if not isinstance(c, dict):
+            raise SchemaError(f"claims[{idx}] must be a JSON object")
         c2 = dict(c)
-        if c2.get("kind") == "protocol_binding":
-            sc = str(c2.get("stateCode") or "").strip().upper()
-            pr = str(c2.get("protocol") or "").strip().upper()
+        kind = parse_strict_opt_str(c2, "kind")
+        if kind in ("protocol_binding", "p7_art4_ne_bis_in_idem"):
+            sc = parse_strict_opt_str(c2, "stateCode").upper()
+            pr = "P7" if kind == "p7_art4_ne_bis_in_idem" else parse_strict_opt_str(c2, "protocol").upper()
             if sc:
                 c2["stateCode"] = sc
-            if pr:
+            if pr and kind == "protocol_binding":
                 c2["protocol"] = pr
             st_obj = states.get(sc) if sc else None
             tr_obj = treaties.get(pr) if pr else None
-            conflicts = list(c2.get("internalContradictions") or [])
+            conflicts = parse_strict_str_list(c2, "internalContradictions")
             if st_obj and pr and pr in st_obj["instruments"]:
                 inst = st_obj["instruments"][pr]
                 auth_status = inst["status"] if inst["datePrecision"] != "status_only" else "status_only"
-                auth_eif = inst.get("entryIntoForce")
-                auth_den = inst.get("cessationDate")
+                ev = parse_strict_opt_str(c2, "eventDate")
+                auth_eif, auth_den, intervals = select_binding_interval(inst, ev)
 
-                # General treaty entry-into-force floor check: if eventDate < general EIF,
-                # protocol could NEVER be in force for any State regardless of status_only!
-                ev = c2.get("eventDate")
+                # General treaty entry-into-force floor check (fallback if status_only ever appeared)
                 gen_eif = tr_obj.get("generalEntryIntoForce") if tr_obj else None
-                if ev and gen_eif and re.match(r"^\d{4}-\d{2}-\d{2}$", str(ev)) and ev < gen_eif and auth_status == "status_only":
+                if ev and gen_eif and re.match(r"^\d{4}-\d{2}-\d{2}$", ev) and ev < gen_eif and auth_status == "status_only":
                     auth_status = "ratified"
                     auth_eif = gen_eif
 
                 # Detect any caller attempt to contradict authoritative treaty registry
-                user_status = c2.get("registryStatus")
+                user_status = parse_strict_opt_str(c2, "registryStatus")
                 if user_status and user_status != auth_status:
                     conflicts.append(
                         f"TreatyRegistry:caller_status '{user_status}' conflicts with authoritative registry '{auth_status}' for {sc}/{pr}"
                     )
-                user_eif = c2.get("entryIntoForceDate")
-                if user_eif and (auth_eif is None or user_eif != auth_eif):
+                valid_eifs = {
+                    x for x in (
+                        [inst.get("entryIntoForce"), inst.get("effectiveEntryIntoForce"), inst.get("continuityEntryIntoForce")]
+                        + [iv.get("start") for iv in intervals]
+                    )
+                    if x
+                }
+                user_eif = parse_strict_opt_str(c2, "entryIntoForceDate")
+                if user_eif and (not valid_eifs or user_eif not in valid_eifs):
                     conflicts.append(
                         f"TreatyRegistry:caller_entryIntoForceDate '{user_eif}' conflicts with authoritative registry '{auth_eif}' for {sc}/{pr}"
                     )
-                user_den = c2.get("denunciationEffectiveDate")
-                if user_den and user_den != auth_den:
+                valid_dens = {
+                    x for x in ([inst.get("cessationDate")] + [iv.get("end") for iv in intervals])
+                    if x
+                }
+                user_den = parse_strict_opt_str(c2, "denunciationEffectiveDate")
+                if user_den and (not valid_dens or user_den not in valid_dens):
                     conflicts.append(
                         f"TreatyRegistry:caller_denunciationEffectiveDate '{user_den}' conflicts with authoritative registry '{auth_den}' for {sc}/{pr}"
                     )
 
-                # Authoritatively overwrite with official registry values
+                # Authoritatively overwrite with official registry interval values
                 c2["registryStatus"] = auth_status
                 if auth_eif is not None:
                     c2["entryIntoForceDate"] = auth_eif
@@ -254,9 +310,28 @@ def enrich_protocol_claims(claims: list, treaty_reg: dict) -> list:
                     c2.pop("denunciationEffectiveDate", None)
                 if conflicts:
                     c2["internalContradictions"] = conflicts
+                registry_meta_by_idx[idx] = {
+                    "stateCode": sc,
+                    "stateName": st_obj["name"],
+                    "protocol": pr,
+                    "status": inst["status"],
+                    "signatureDate": inst.get("signatureDate"),
+                    "ratificationDate": inst.get("ratificationDate"),
+                    "entryIntoForce": inst.get("entryIntoForce"),
+                    "effectiveEntryIntoForce": inst.get("effectiveEntryIntoForce"),
+                    "cessationDate": inst.get("cessationDate"),
+                    "continuityEntryIntoForce": inst.get("continuityEntryIntoForce"),
+                    "bindingIntervals": intervals,
+                    "declarationsCount": inst.get("declarationsCount", 0),
+                    "territorialExtensionsCount": len(inst.get("territorialExtensions", [])),
+                }
             else:
                 # Missing or unknown state/protocol: NEVER trust caller-supplied treaty dates!
-                if c2.get("entryIntoForceDate") or c2.get("denunciationEffectiveDate") or c2.get("registryStatus"):
+                if (
+                    parse_strict_opt_str(c2, "entryIntoForceDate")
+                    or parse_strict_opt_str(c2, "denunciationEffectiveDate")
+                    or parse_strict_opt_str(c2, "registryStatus")
+                ):
                     conflicts.append(
                         f"TreatyRegistry:unverified_caller_dates_rejected_for_missing_or_unknown_entry '{sc or 'MISSING'}/{pr or 'MISSING'}'"
                     )
@@ -265,8 +340,92 @@ def enrich_protocol_claims(claims: list, treaty_reg: dict) -> list:
                 c2.pop("denunciationEffectiveDate", None)
                 if conflicts:
                     c2["internalContradictions"] = conflicts
+        elif kind == "art57_reservation":
+            sc = parse_strict_opt_str(c2, "stateCode").upper()
+            inst_code = parse_strict_opt_str(c2, "instrument").upper()
+            # Strictly validate optional date fields and contradiction list so non-string spoofing fails cleanly (exit 1)
+            ev = parse_strict_opt_str(c2, "eventDate")
+            user_eif = parse_strict_opt_str(c2, "entryIntoForceDate")
+            user_den = parse_strict_opt_str(c2, "denunciationEffectiveDate")
+            conflicts = parse_strict_str_list(c2, "internalContradictions")
+            raw_active = c2.get("inForceAndNotWithdrawnAtEventDate")
+            claims_active_res = (raw_active is True) or (
+                isinstance(raw_active, str) and raw_active.strip().lower() == "yes"
+            )
+            if sc:
+                c2["stateCode"] = sc
+                if sc not in states:
+                    conflicts.append(
+                        f"TreatyRegistry:unknown_stateCode '{sc}' not found in 47-state Treaty Registry"
+                    )
+                elif inst_code and inst_code not in states[sc]["instruments"]:
+                    conflicts.append(
+                        f"TreatyRegistry:unknown_instrument '{inst_code}' for state '{sc}'"
+                    )
+                elif inst_code:
+                    inst = states[sc]["instruments"][inst_code]
+                    intervals = inst.get("bindingIntervals") or []
+                    if inst["status"] in ("signed_only", "not_signed"):
+                        conflicts.append(
+                            f"TreatyRegistry:state '{sc}' has not ratified '{inst_code}' (status='{inst['status']}'); Art. 57 reservation cannot operate on an unratified instrument"
+                        )
+                    elif claims_active_res and inst.get("declarationsCount", 0) == 0:
+                        conflicts.append(
+                            f"TreatyRegistry:state '{sc}' has 0 recorded reservations/declarations for '{inst_code}' in official registry; cannot assert active Art. 57 reservation"
+                        )
+                    valid_eifs = {
+                        x for x in (
+                            [inst.get("entryIntoForce"), inst.get("effectiveEntryIntoForce"), inst.get("continuityEntryIntoForce")]
+                            + [iv.get("start") for iv in intervals]
+                        )
+                        if x
+                    }
+                    if user_eif and (not valid_eifs or user_eif not in valid_eifs):
+                        conflicts.append(
+                            f"TreatyRegistry:caller_entryIntoForceDate '{user_eif}' conflicts with authoritative registry '{inst.get('entryIntoForce')}' for {sc}/{inst_code}"
+                        )
+                    valid_dens = {
+                        x for x in ([inst.get("cessationDate")] + [iv.get("end") for iv in intervals])
+                        if x
+                    }
+                    if user_den and (not valid_dens or user_den not in valid_dens):
+                        conflicts.append(
+                            f"TreatyRegistry:caller_denunciationEffectiveDate '{user_den}' conflicts with authoritative registry '{inst.get('cessationDate')}' for {sc}/{inst_code}"
+                        )
+                    if ev:
+                        if not is_valid_calendar_date(ev):
+                            conflicts.append(
+                                f"TreatyRegistry:invalid_calendar_eventDate '{ev}' for {sc}/{inst_code} (expected valid YYYY-MM-DD)"
+                            )
+                        elif inst["status"] in ("ratified", "ceased"):
+                            bound_on_ev = any(
+                                iv.get("start") and iv["start"] <= ev and (iv.get("end") is None or ev < iv["end"])
+                                for iv in intervals
+                            )
+                            if not bound_on_ev:
+                                conflicts.append(
+                                    f"TreatyRegistry:state '{sc}' was not bound to '{inst_code}' on eventDate '{ev}'; Art. 57 reservation cannot operate outside binding intervals"
+                                )
+                    registry_meta_by_idx[idx] = {
+                        "stateCode": sc,
+                        "stateName": states[sc]["name"],
+                        "instrument": inst_code,
+                        "status": inst["status"],
+                        "entryIntoForce": inst.get("entryIntoForce"),
+                        "effectiveEntryIntoForce": inst.get("effectiveEntryIntoForce"),
+                        "bindingIntervals": intervals,
+                        "declarationsCount": inst.get("declarationsCount", 0),
+                        "declarationsSourceUrl": inst.get("declarationsSourceUrl"),
+                        "declarations": inst.get("declarations", []),
+                    }
+            elif ev and not is_valid_calendar_date(ev):
+                conflicts.append(
+                    f"TreatyRegistry:invalid_calendar_eventDate '{ev}' (expected valid YYYY-MM-DD)"
+                )
+            if conflicts:
+                c2["internalContradictions"] = conflicts
         enriched.append(c2)
-    return enriched
+    return enriched, registry_meta_by_idx
 
 
 FORMATION_ALIASES = {
@@ -322,6 +481,20 @@ def parse_strict_opt_str(obj: dict, key: str, allow_int: bool = False) -> str:
     raise SchemaError(f"Field '{key}': expected string (got {type(val).__name__})")
 
 
+def parse_strict_str_list(obj: dict, key: str) -> list[str]:
+    raw = obj.get(key)
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        raise SchemaError(f"Field '{key}': expected array of strings (got {type(raw).__name__})")
+    out: list[str] = []
+    for i, item in enumerate(raw):
+        if not isinstance(item, str):
+            raise SchemaError(f"Field '{key}[{i}]': expected string (got {type(item).__name__})")
+        out.append(item)
+    return out
+
+
 def parse_strict_bool_flag(obj: dict, key: str) -> bool:
     """Strictly parse optional boolean flags (`claimedBinding`, `claimedNovelPrecedent`, etc.).
     Accepts bool, 'true'/'false'/'yes'/'no' strings, and 1/0 integers; rejects anything else (exit 1).
@@ -367,31 +540,37 @@ def is_non_referral_gc_title(title: str) -> bool:
             "just satisfaction",
             "satisfaction équitable",
             "satisfaction equitable",
+            "article 41",
+            "art. 41",
             "article 50",
+            "art. 50",
             "article 46",
+            "art. 46",
+            "infringement",
             "revision",
             "révision",
             "interpretation",
             "interprétation",
+            "striking out",
+            "radiation",
         )
     )
 
 
 def is_art43_merits_gc_candidate(rec: dict) -> bool:
-    """True only when a Grand Chamber judgment is a plausible Art. 43 merits referral
-    (excludes Art. 46 § 4 infringement judgments, Art. 41/50 just-satisfaction judgments,
-    Rule 79-80 revision/interpretation judgments, and records with empty v+nv)."""
+    """True when a Grand Chamber judgment is a plausible Art. 43 referral judgment
+    (including GC judgments overturning a Chamber judgment on admissibility/preliminary
+    objections where HUDOC violation/nonviolation lists are empty, e.g. Kovacevic, CGAS,
+    Lautsi, Hirst, Zolotukhin; excludes Art. 46 § 4 infringement judgments, Art. 41/50
+    just-satisfaction judgments, Rule 79-80 revision/interpretation, and striking-out titles)."""
     if rec.get("f") != "GC" or rec.get("k") != "J":
         return False
     if rec["id"] in KNOWN_ART46_4_ITEMIDS:
         return False
     v_list = rec.get("v") or []
-    nv_list = rec.get("nv") or []
     if any(x == "46-4" or x.startswith("46-4") for x in v_list):
         return False
     if is_non_referral_gc_title(rec.get("t") or ""):
-        return False
-    if not v_list and not nv_list:
         return False
     return True
 
@@ -426,7 +605,7 @@ def enrich_precedent_authority_claims(claims: list, by_id: dict) -> list:
             raise SchemaError("Each entry in 'claims' must be a JSON object")
         c2 = dict(c)
         if c2.get("kind") == "precedent_authority":
-            conflicts = list(c2.get("internalContradictions") or [])
+            conflicts = parse_strict_str_list(c2, "internalContradictions")
             c_rec = None
             b_rec = None
             for role, id_key, form_key, date_key, kind_key in (
@@ -578,6 +757,31 @@ def evaluate_record_against_citation(
         mismatches.append(
             f"formation_mismatch: claimed '{claimed_formation}', HUDOC record {rec['id']} has '{rec.get('f')}'."
         )
+    elif (
+        claimed_formation == "CH"
+        and not allow_superseded_chamber
+        and rec.get("f") == "CH"
+        and rec.get("k") == "D"
+        and not parse_strict_opt_str(cit, "itemid")
+        and claimed_kind != "D"
+        and merits_gc_judgments
+    ):
+        # When citing by appno + claimedFormation='CH' (without pinning an itemid or claimedKind='D'),
+        # do NOT let an earlier Chamber admissibility decision mask a superseded Chamber merits judgment
+        # on the same application (e.g. Salduz 36391/02 has CH-D 001-73406, superseded CH-J 001-80303,
+        # and GC-J 001-89893; whereas Parrillo 46470/11 relinquished under Art. 30 and has NO CH-J).
+        superseded_ch_js = [
+            r for r in gc_pool
+            if r.get("f") == "CH" and r.get("k") == "J"
+            and any(r.get("d") and g.get("d", "") > r.get("d", "") for g in merits_gc_judgments)
+        ]
+        if superseded_ch_js:
+            sup_ch = sorted(superseded_ch_js, key=lambda x: x.get("d", ""), reverse=True)[0]
+            later_gcs = [g for g in merits_gc_judgments if sup_ch.get("d") and g.get("d", "") > sup_ch.get("d", "")]
+            gc = sorted(later_gcs, key=lambda x: x.get("d", ""), reverse=True)[0]
+            mismatches.append(
+                f"chamber_superseded_by_grand_chamber: Application {rec['a']} has Chamber judgment {sup_ch['id']} ({sup_ch.get('d')}) superseded by Grand Chamber judgment {gc['id']} ({gc['d']}); specify itemid or claimedKind='D' if citing admissibility decision {rec['id']}."
+            )
     elif (
         not allow_superseded_chamber
         and rec.get("f") == "CH"
@@ -738,14 +942,19 @@ def verify_citation(cit: dict, by_id: dict, by_appno: dict, by_norm_title: dict)
         }
 
     # Evaluate every candidate jointly on ALL supplied fields; pick the record with fewest mismatches
-    # (preferring Grand Chamber > Plenary Court > Chamber > Advisory Opinion > Committee > Commission).
+    # (preferring records matching claimedFormation, then judgments over decisions when claimedKind is omitted,
+    # then Grand Chamber > Plenary Court > Chamber > Advisory Opinion > Committee > Commission).
     rank = {"GC": 0, "PL_COURT": 1, "CH": 2, "AO": 3, "CM": 4, "COMM": 5, "OT": 6}
+    cf_norm = normalize_formation_alias(parse_strict_opt_str(cit, "claimedFormation"))
+    ck_norm = parse_strict_opt_str(cit, "claimedKind").upper()
     scored = []
     for rec in candidates:
         mm, nt = evaluate_record_against_citation(rec, cit, candidates, by_appno=by_appno)
-        scored.append((len(mm), rank.get(rec.get("f", "OT"), 9), rec, mm, nt))
-    scored.sort(key=lambda x: (x[0], x[1], x[2].get("d", "")))
-    _, _, primary, mismatches, notes = scored[0]
+        form_tie = 0 if (cf_norm and rec.get("f") == cf_norm) else 1
+        kind_tie = 0 if (not ck_norm and rec.get("k") == "J") else 1
+        scored.append((len(mm), form_tie, kind_tie, rank.get(rec.get("f", "OT"), 9), rec, mm, nt))
+    scored.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4].get("d", "")))
+    _, _, _, _, primary, mismatches, notes = scored[0]
 
     v_list = primary.get("v") or []
     nv_list = primary.get("nv") or []
@@ -783,7 +992,7 @@ def verify_citation(cit: dict, by_id: dict, by_appno: dict, by_norm_title: dict)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="lean-echr v0.2.1 Layer 1 + Layer 2 Neuro-Symbolic Verifier")
+    ap = argparse.ArgumentParser(description="lean-echr v0.3.0 Layer 1 + Layer 2 Neuro-Symbolic Verifier")
     ap.add_argument("--input", help="Path to JSON dossier file")
     ap.add_argument("--stdin", action="store_true", help="Read JSON dossier from stdin")
     args = ap.parse_args()
@@ -808,7 +1017,7 @@ def main():
             raise SchemaError("Field 'citations' must be a JSON array")
 
         treaty_reg = load_treaty_registry()
-        claims = enrich_protocol_claims(raw_claims, treaty_reg)
+        claims, registry_meta_by_idx = enrich_protocol_claims(raw_claims, treaty_reg)
         citations = raw_citations
 
         needs_hudoc = bool(citations) or any(
@@ -853,6 +1062,9 @@ def main():
         sys.exit(1)
 
     lean_report = json.loads(proc.stdout)
+    for idx, res in enumerate(lean_report.get("results", [])):
+        if idx in registry_meta_by_idx:
+            res["treatyRegistryRecord"] = registry_meta_by_idx[idx]
 
     cit_mismatches = sum(1 for c in citation_results if c["status"] == "mismatch")
     cit_matched = sum(1 for c in citation_results if c["status"] == "matched")
@@ -862,7 +1074,7 @@ def main():
     input_sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     out = {
-        "schemaVersion": "0.2.1",
+        "schemaVersion": "0.3.0",
         "reproducibility": {
             "inputSha256": input_sha,
             "treatyRegistryVersion": treaty_reg["schemaVersion"],
