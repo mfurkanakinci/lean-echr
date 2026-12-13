@@ -1,0 +1,38 @@
+# What Lean 4 Proves (and Does Not Prove) in `lean-echr`
+
+Formal verification in law is only credible when the boundary between **machine-checked logical proof**, **deterministic software checks**, **empirical evaluation**, and **judicial judgment** is drawn explicitly. This note records that boundary for `lean-echr`.
+
+## 1. What the Lean 4 Kernel Actually Proves
+
+Every claim below is checked directly by the Lean 4.36.0 kernel (zero Mathlib, zero `sorry`, zero `native_decide`, zero custom axioms; verified on every push by `python3 tools/audit_axioms.py --check`):
+
+- **846 public theorems across 20 modules (`632` universal, `57` zero-axiom):**
+  - **Calendar & statutory deadlines (`Echr.Core.Date`):** Gregorian date validity, leap-year clamping, Art. 35 § 1 4-month/6-month and Art. 43 § 1 3-month deadline arithmetic, Protocol No. 15 cutoff (`2022-02-01`), and rejection of invalid dates in checked arithmetic.
+  - **Four-valued verdict & information-order monotonicity (`Echr.Core.Verdict`, `Echr.Core.Partial`):** `Verdict` (`sat`, `viol`, `undet`, `conf`) with proof-carrying non-empty reason fields (`WellFormedFields`), associative `TracedVerdict` composition, and universal monotonicity proving that refining `.unknown` facts to `.yes`/`.no` can NEVER rescue a hard violation (`.viol`) or flip a definite `.sat` (`audit_monotone_viol_cannot_be_rescued_by_refinement`).
+  - **Grounded argumentation semantics (`Echr.Core.Defeasible`):** Polynomial memoized Dung grounded semantics with a universal fixpoint theorem (`stepGrounded_computeGrounded_fixpoint`), typed three-stage interference evaluation, and *Merabishvili* Art. 18 predominant-purpose logic.
+  - **Institutional formation hierarchy (`Echr.Core.Authority`):** Universal non-override theorems across the 6 ECtHR tiers (`GC` > pre-1998 `PL_COURT` > `CH` > `CM` > former `COMM`, plus non-binding Protocol 16 `AO`), proving Committees never supersede precedent, Chambers cannot depart from Grand Chamber/Plenary Court without Art. 30 / Rule 72 relinquishment, Art. 46 § 4 infringement rulings never supersede Chamber merits judgments, and Chamber splits never auto-resolve.
+  - **Temporal case-based precedent constraint (`Echr.Core.Precedent`):** Horty directional dimension/reason model with strict `< t` temporal no-future-leakage proofs, Authority-gated Grand Chamber departure proofs, Art. 5 § 3 Limb-1/Limb-2 separation, and *Chapman v. UK* [GC] § 70 tension preservation (conflicting precedents remain `.undet` / `openTexture` rather than collapsing to `.sat`).
+  - **Treaty corpus, 3-way derogability, Art. 15 register & VCLT Art. 33 EN–FR concordance (`Echr.Core.Corpus`, `Echr.Core.DerogationRegister`, `Echr.Core.Concordance`):** 57-article structural catalog with textual vs. doctrinal cross-reference separation; 3-way partition separating `.nonDerogable` (8), `.derogableRight` (21), and `.institutionalOrProcedural` (28) so institutional/delimitation clauses (e.g., Art. 1, Art. 4 § 3, Arts. 15–58) are never misclassified as derogable rights; kernel verification of 27 canonical Council of Europe Art. 15 derogation episodes across all 17 derogating States (valid chronology, explicit termination kinds, exact-day ECHR binding intervals including Greece's 1970–1974 denunciation gap, non-derogable hard-core flagging, and structural-clause flagging on Ukraine 2022 vs. 2024); and 57-article English–French structural concordance plus universal legitimate-aim parity across Arts. 8–11 (`concordance_aim_parity_en_fr`) and the *Sunday Times* (§ 48) unified French legality lock.
+  - **Level-3 defeasible modules (`M1`–`M9`) & cross-module composition (`Echr.Reasoning.Composite`):** 16-reading interpretation spaces across all 9 substantive/procedural modules, objective-only non-circular locks (preventing caller-supplied `proportionateMeasure := .yes` from forcing `.sat`), and universal cross-module non-override theorems (e.g., an Art. 15 derogation cannot substitute a prosecutor for a judicial officer under Art. 5 § 3; Rule 39 compliance cannot cure a missing automatic suspensive remedy under Art. 13).
+- **36 kernel-rejected negative controls (`NC01`–`NC36`):** Deliberately false legal claims that the Lean 4 kernel MUST reject by proof failure (`run_negative_controls.py --check`), never by syntax or import error.
+
+## 2. What Deterministic Software Tooling Checks (Not Kernel-Proved)
+
+The following layers run as deterministic, auditable software checks in CI rather than inside the Lean 4 kernel:
+
+- **Bidirectional EN–FR treaty & Rules of Court checks (`tools/verify_treaty_anchors.py`):** Verifies `60/60` verbatim phrases (`45` English + `15` authentic French) against SHA-256-pinned `data/corpus/convention_eng.txt`, `convention_fra.txt`, and `rules_court_eng.txt` alongside comment-stripped Lean 4 definitions.
+- **Pan-European Treaty Registry (`data/treaty_registry.json`, `tools/build_treaty_registry.py --validate`):** Checks `316/316` exact-day ratification/cessation bindings across `46` active CoE States + former party Russia (`2022-09-16`), `230` official reservations/declarations, and `83` Art. 56 territorial extensions.
+- **Article 15 Register Parity (`tools/verify_derogation_register.py --check`):** Parses every `DerogationEntry` and `StateBindingRecord` in `lean/Echr/Core/DerogationRegister.lean` and verifies exact structural field-by-field and article-list parity against `data/art15_derogation_register.json`, `data/treaty_registry.json`, and `data/corpus/provenance.json`.
+- **Machine-Readable Project Manifest (`formalisation.json`, `tools/verify_formalisation.py --check`):** Verifies all 8 `STANDARDS.md` Section 1 fields, 64-hex SHA-256 checksums against pinned files on disk, dual license metadata, and zero drift against committed `results/*.json` metrics.
+- **Exhaustive HUDOC Metadata Catalog (`data/hudoc_complete_catalog.json.gz`, `tools/verify_dossier.py`):** Verifies citation metadata (`itemid`, `appno`, formation tier, Grand Chamber supersession) across `83,089` official HUDOC records (metadata only, no full judgment text).
+- **Executable JSON Verifier CLI (`lake exe echr verify`, `tools/test_v02_verifier.py`):** Zero-default wire decoder mapping omitted facts strictly to `.unknown` (exit `0` clean, `2` contradicted/premature, `1` parse error), verified by `36/36` regression and fault-injection suites.
+
+## 3. What Empirical Evaluations Measure (Not Proved)
+
+- **Blind Full-Text HUDOC Scale Evaluation (`results/scale_v3_4_eval.json`):** Pre-registered blind fact-extraction experiment across `918` qualifying 1999–2021 English GC/CH judgments (`43` respondent States: `482` Art. 10, `436` pure Limb-2 Art. 5 § 3-remand). Measures how often a deterministic Lean 4 case-based reasoner constrains outcomes from blind LLM-extracted facts; it does **not** prove predictive accuracy over unseen future cases or replace judicial reasoning.
+
+## 4. What Lean 4 Deliberately Refuses to Decide
+
+- **Proportionality, "necessary in a democratic society", and the margin of appreciation:** Locked to `.undet` (`openTexture` / `requires_judicial_assessment`) in objective-only evaluators (`NC26`). Supplying `proportionateMeasure := .yes` cannot force `.sat`.
+- **Factual truth of an individual dispute:** Lean verifies the logical consequences of explicitly declared facts and treaty dates; establishing what happened in a case remains outside the kernel.
+- **Binding legal advice or official Council of Europe authority:** This repository is an academic research artifact. Authoritative texts and judgments are published by the Council of Europe Treaty Office and HUDOC.

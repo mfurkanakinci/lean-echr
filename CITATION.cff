@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or its Lean 4 formalizations of the European Convention on Human Rights, please cite it as below."
 title: "lean-echr: Formal Verification and Defeasible Legal Reasoning for the European Convention on Human Rights in Lean 4"
 type: software
-version: "0.4.1"
+version: "0.4.2"
 date-released: "2026-12-13"
 authors:
   - family-names: "Akinci"
@@ -36,7 +36,9 @@ abstract: >-
   precedent constraint with Art. 5 § 3 Limb-1/Limb-2 separation (Echr.Core.Precedent), an exact-day pan-European treaty
   registry (46 active CoE States + former party Russia, 316/316 exact-day bindings, 230 official
   reservations/declarations, 83 Art. 56 territorial extensions), an exhaustive 83,089-record
-  official HUDOC metadata catalog (1955-2026), 18 modules, 822 axiom-clean public theorems,
-  34 kernel-rejected negative controls, 45 bidirectional treaty-text checks, 12 Blueprint nodes,
+  official HUDOC metadata catalog (1955-2026), an official 27-episode / 17-State Article 15
+  derogation register (Echr.Core.DerogationRegister), a 57-article VCLT Art. 33 English-French
+  authentic text concordance (Echr.Core.Concordance), 20 modules, 846 axiom-clean public theorems,
+  36 kernel-rejected negative controls, 60 bidirectional EN-FR treaty-text checks, 13 Blueprint nodes,
   1,092 compiled decision-table verdicts, 85 Lean-TypeScript parity vectors, and a 100-case
   independent pan-European HUDOC benchmark.

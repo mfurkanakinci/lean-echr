@@ -1,7 +1,7 @@
 {
   "verifiedDate": "2026-12-13",
-  "totalControls": 34,
-  "rejectedByKernel": 34,
+  "totalControls": 36,
+  "rejectedByKernel": 36,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -309,6 +309,24 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC34_PrecedentArt53LimbCrossMatch.lean:24:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC35",
+      "file": "lean/NegativeControls/NC35_DerogationRegisterCannotBypassCore.lean",
+      "provision": "Art. 15 § 2 / DerogationRegister",
+      "falseClaim": "Purporting to derogate from Art. 4 § 1 (slavery/servitude) or treating Greece as bound during its 1970-1974 denunciation gap cannot pass register verification.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC35_DerogationRegisterCannotBypassCore.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC36",
+      "file": "lean/NegativeControls/NC36_BilingualConcordanceRejectsDrift.lean",
+      "provision": "Art. 9 § 2 / VCLT Art. 33 EN-FR Concordance",
+      "falseClaim": "Authentic French Art. 9 § 2 cannot be claimed to include national security (securite nationale) as a legitimate aim.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC36_BilingualConcordanceRejectsDrift.lean:12:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

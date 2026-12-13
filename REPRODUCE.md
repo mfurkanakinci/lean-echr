@@ -33,8 +33,10 @@ From the repository root:
 python3 tools/audit_axioms.py --check
 python3 tools/run_negative_controls.py --check
 python3 tools/build_treaty_registry.py --validate
+python3 tools/verify_derogation_register.py --check
 python3 tools/verify_treaty_anchors.py --check
 python3 tools/build_blueprint.py --check
+python3 tools/verify_formalisation.py --check
 python3 tools/test_v02_verifier.py
 node tools/verify_golden.mjs
 node tools/verify_external_cases.mjs
@@ -42,12 +44,14 @@ node tools/verify_external_cases.mjs
 
 What each gate checks:
 
-- `tools/audit_axioms.py --check`: Runs `#print axioms` across all 822 public theorems across 18 Lean modules in `lean/Echr/`, verifies zero occurrences of `sorry`, `admit`, `native_decide`, custom `axiom`, or `unsafe` in comment-stripped source, ensures only standard Lean axioms (`propext`, `Quot.sound`, `Classical.choice`) appear, and verifies zero drift against `results/axiom_audit.json`.
-- `tools/run_negative_controls.py --check`: Compiles all 34 negative controls (`lean/NegativeControls/NC01_*.lean` through `NC34_*.lean`, including `NC30`–`NC34` locking `Echr.Core.Precedent` and Art. 5 § 3 Limb-1/Limb-2 separation) and verifies every false legal claim is rejected strictly by the Lean 4 kernel (never by syntax, import, or identifier errors), matching `results/negative_controls.json`.
+- `tools/audit_axioms.py --check`: Runs `#print axioms` across all 846 public theorems across 20 Lean modules in `lean/Echr/`, verifies zero occurrences of `sorry`, `admit`, `native_decide`, custom `axiom`, or `unsafe` in comment-stripped source, ensures only standard Lean axioms (`propext`, `Quot.sound`, `Classical.choice`) appear, and verifies zero drift against `results/axiom_audit.json`.
+- `tools/run_negative_controls.py --check`: Compiles all 36 negative controls (`lean/NegativeControls/NC01_*.lean` through `NC36_*.lean`, including `NC30`–`NC34` locking `Echr.Core.Precedent` and Art. 5 § 3 Limb-1/Limb-2 separation, `NC35` locking `DerogationRegister`, and `NC36` locking VCLT Art. 33 EN–FR `Concordance`) and verifies every false legal claim is rejected strictly by the Lean 4 kernel (never by syntax, import, or identifier errors), matching `results/negative_controls.json`.
 - `tools/build_treaty_registry.py --validate`: Validates the v2.0.0 pan-European Treaty Registry (`data/treaty_registry.json`, 46 active CoE States + former party Russia, 316 exact-day ratified/ceased bindings, 0 `status_only`, 230 reservations/declarations, 83 Article 56 territorial extensions, successor continuity and historical denunciation intervals).
-- `tools/verify_treaty_anchors.py --check`: Verifies all 45 bidirectional treaty and Rules of Court checks against the official Council of Europe consolidated texts (`data/corpus/convention_eng.txt`, `data/corpus/rules_court_eng.txt`) and comment-stripped Lean 4 definitions/theorems, matching `results/treaty_anchors.json`.
-- `tools/build_blueprint.py --check`: Verifies 100% coverage across all 12 Blueprint nodes, 18 Lean modules, 822 public theorems, 34 negative controls, and 45 treaty checks, matching `results/blueprint.json`.
-- `tools/test_v02_verifier.py`: Runs the complete v0.4.1 end-to-end verification and fault-injection suite (`36/36` suites) covering all 17 `lake exe echr verify` claim kinds, fail-closed partial-input handling, 6-tier institutional precedent authority (`Echr.Core.Authority`), temporal case-based precedent constraint (`Echr.Core.Precedent`, 22 HUDOC precedents across Art. 10, Art. 5 § 3-promptness, and Art. 5 § 3-remand), authoritative treaty-registry interval/continuity overrides, joint single-record HUDOC citation checks against the exhaustive 83,089-record official HUDOC catalog, and composite Vertical A/B invariants.
+- `tools/verify_derogation_register.py --check`: Validates the 27-entry, 17-State ECHR Article 15 Derogation Register (`data/art15_derogation_register.json`) via strict field-by-field parsing against `lean/Echr/Core/DerogationRegister.lean`, `data/treaty_registry.json` binding intervals, and pinned SHA-256 CoE source snapshots in `data/corpus/provenance.json`.
+- `tools/verify_treaty_anchors.py --check`: Verifies all 60 bidirectional EN–FR treaty and Rules of Court checks (`45` English + `15` authentic French) against the official Council of Europe consolidated texts (`data/corpus/convention_eng.txt`, `data/corpus/convention_fra.txt`, `data/corpus/rules_court_eng.txt`) and comment-stripped Lean 4 definitions/theorems, matching `results/treaty_anchors.json`.
+- `tools/build_blueprint.py --check`: Verifies 100% coverage across all 13 Blueprint nodes, 20 Lean modules, 846 public theorems, 36 negative controls, and 60 treaty checks, matching `results/blueprint.json`.
+- `tools/verify_formalisation.py --check`: Validates `formalisation.json` against `STANDARDS.md` Section 1, verifying all 64-hex SHA-256 checksums on disk, dual license fields (`Apache-2.0` / `CC-BY-4.0`), and exact metric parity with `results/*.json`.
+- `tools/test_v02_verifier.py`: Runs the complete v0.4.2 end-to-end verification and fault-injection suite (`36/36` suites) covering all 17 `lake exe echr verify` claim kinds, fail-closed partial-input handling, 6-tier institutional precedent authority (`Echr.Core.Authority`), temporal case-based precedent constraint (`Echr.Core.Precedent`, 22 HUDOC precedents across Art. 10, Art. 5 § 3-promptness, and Art. 5 § 3-remand), authoritative treaty-registry interval/continuity overrides, joint single-record HUDOC citation checks against the exhaustive 83,089-record official HUDOC catalog, and composite Vertical A/B invariants.
 - `tools/verify_golden.mjs`: Verifies 85/85 deterministic Lean–TypeScript parity assertions (20 Art. 35 § 1 deadlines + 65 closed legitimate-aim checks) comparing `tools/echrCalc.ts` against `results/golden_vectors.json` generated by `lake exe echr golden`.
 - `tools/verify_external_cases.mjs`: Verifies 24/24 HUDOC-cited ECtHR benchmark cases across all 9 modules (`M1`–`M9`) against `tools/echrCalc.ts` and the compiled Lean 4 `results/atlas_16.json` (`20 × 16 = 320` coordinates).
 

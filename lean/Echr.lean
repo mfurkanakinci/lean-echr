@@ -5,6 +5,8 @@ import Echr.Core.Authority
 import Echr.Core.Defeasible
 import Echr.Core.Precedent
 import Echr.Core.Corpus
+import Echr.Core.DerogationRegister
+import Echr.Core.Concordance
 import Echr.Reasoning.JurisdictionAttributionDefeasible
 import Echr.Reasoning.AdmissibilityDefeasible
 import Echr.Reasoning.DerogationAbuseDefeasible

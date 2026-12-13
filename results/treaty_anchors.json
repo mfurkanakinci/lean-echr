@@ -2,10 +2,11 @@
   "verifiedDate": "2026-12-13",
   "corpusChecksums": {
     "convention_eng.txt": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36",
+    "convention_fra.txt": "a7c7c6617d9d95aaa81395c5f2bab4b243695354225d4a20f84c4c7820f2a007",
     "rules_court_eng.txt": "67845ac908905658b6770da1f6164796c1a3ee1b7e5c848528da1e258684709c"
   },
-  "totalChecks": 45,
-  "verifiedChecks": 45,
+  "totalChecks": 60,
+  "verifiedChecks": 60,
   "allVerified": true,
   "checks": [
     {
@@ -547,6 +548,186 @@
       "verified": true,
       "summaryEn": "Core treaty corpus and internal cross-reference graph verified to resolve cleanly.",
       "summaryTr": "Cekirdek sozlesme korpusu ve ic atif grafinin tamaminin cozumlendigi teoremle dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A46",
+      "provision": "Art. 1 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "reconnaissent à toute personne relevant de leur juridiction les droits et libertés définis au titre I",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 1 jurisdiction clause verified against convention_fra.txt.",
+      "summaryTr": "Resmi Fransizca metinde m. 1 yargi yetkisi kurali convention_fra.txt uzerinde dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A47",
+      "provision": "Art. 2 § 2 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "recours à la force rendu absolument nécessaire",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 2 § 2 absolute necessity clause verified verbatim.",
+      "summaryTr": "Resmi Fransizca metinde m. 2 § 2 mutlak zorunluluk kurali birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A48",
+      "provision": "Art. 3 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "Nul ne peut être soumis à la torture ni à des peines ou traitements inhumains ou dégradants",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 3 absolute prohibition of torture verified verbatim.",
+      "summaryTr": "Resmi Fransizca metinde m. 3 mutlak iskence yasagi birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A49",
+      "provision": "Art. 4 § 1 (FR authentic)",
+      "module": "Echr/Core/Corpus.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "Nul ne peut être tenu en esclavage ni en servitude",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 4 § 1 non-derogable slavery prohibition backed by 3-way paragraph separation.",
+      "summaryTr": "Resmi Fransizca metinde m. 4 § 1 kolelik yasagi ve uc yollu fikra ayrimi dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A50",
+      "provision": "Art. 5 § 1 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "sauf dans les cas suivants et selon les voies légales",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 5 § 1 lawful detention ('régulière' / 'selon les voies légales') verified verbatim.",
+      "summaryTr": "Resmi Fransizca metinde m. 5 § 1 kanuni usul ve duzenlilik olcutu birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A51",
+      "provision": "Art. 5 § 3 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "aussitôt traduite devant un juge ou un autre magistrat habilité par la loi",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 5 § 3 immediacy ('aussitôt') verified verbatim.",
+      "summaryTr": "Resmi Fransizca metinde m. 5 § 3 gecikmeksizin ('aussitôt') hakim onune cikarma kurali dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A52",
+      "provision": "Art. 6 § 1 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "contestations sur ses droits et obligations de caractère civil, soit du bien-fondé de toute accusation en matière pénale",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 6 § 1 civil rights and criminal charge clauses verified verbatim.",
+      "summaryTr": "Resmi Fransizca metinde m. 6 § 1 medeni haklar ve ceza isnadi kavramlari birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A53",
+      "provision": "Art. 8 § 2 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "au bien-être économique du pays, à la défense de l’ordre et à la prévention des infractions pénales",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 8 § 2 unique 'bien-être économique du pays' and 'prévention des infractions pénales' verified verbatim.",
+      "summaryTr": "Resmi Fransizca m. 8 § 2 metninde ulkenin ekonomik refahi ve suclarin onlenmesi ifadeleri birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A54",
+      "provision": "Art. 9 § 2 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "prévues par la loi, constituent des mesures nécessaires, dans une société démocratique, à la sécurité publique, à la protection de l’ordre, de la santé ou de la morale publiques, ou à la protection des droits et libertés d’autrui",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 9 § 2 exhaustive aim list omitting 'sécurité nationale' verified verbatim.",
+      "summaryTr": "Resmi Fransizca m. 9 § 2 kapali mesru amac listesinin milli guvenligi icermedigi birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A55",
+      "provision": "Art. 10 § 2 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "empêcher la divulgation d’informations confidentielles ou pour garantir l’autorité et l’impartialité du pouvoir judiciaire",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 10 § 2 confidential information and judicial authority aims verified verbatim.",
+      "summaryTr": "Resmi Fransizca m. 10 § 2 gizli bilgi ve yargi erkinin otoritesi amaclari birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A56",
+      "provision": "Art. 11 § 2 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "membres des forces armées, de la police ou de l’administration de l’État",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 11 § 2 closed aims and armed forces/police/administration clause verified verbatim.",
+      "summaryTr": "Resmi Fransizca m. 11 § 2 kapali amaclar ve silahli kuvvetler/polis/idare kaydi birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A57",
+      "provision": "Art. 15 §§ 1-2 (FR authentic)",
+      "module": "Echr/Core/DerogationRegister.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "dans la stricte mesure où la situation l’exige et à la condition que ces mesures ne soient pas en contradiction avec les autres obligations découlant du droit international. 2. La disposition précédente n’autorise aucune dérogation à l’article 2, sauf pour le cas de décès résultant d’actes licites de guerre, et aux articles 3, 4 (paragraphe 1) et 7",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 15 §§ 1-2 strict exigency and non-derogable core verified verbatim and linked to the 27-entry register.",
+      "summaryTr": "Resmi Fransizca m. 15 §§ 1-2 askiya alinamaz cekirdek metni birebir dogrulanmis ve 27 kayitlik sicile baglanmistir."
+    },
+    {
+      "id": "ECHR-A58",
+      "provision": "Art. 35 § 1 (FR authentic)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "quatre mois à partir de la date de la décision interne définitive",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Art. 35 § 1 post-Protocol 15 four-month admissibility deadline verified verbatim.",
+      "summaryTr": "Resmi Fransizca m. 35 § 1 dort aylik kabul edilebilirlik suresi birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A59",
+      "provision": "Protocol No. 13 Arts. 1-2 (FR authentic)",
+      "module": "Echr/Core/Corpus.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "La peine de mort est abolie. Nul ne peut être condamné à une telle peine ni exécuté",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Protocol No. 13 abolition of death penalty in all circumstances verified verbatim.",
+      "summaryTr": "Resmi Fransizca Protokol 13 m. 1 olum cezasinin her kosulda kaldirilmasi birebir dogrulanmistir."
+    },
+    {
+      "id": "ECHR-A60",
+      "provision": "Final Clause EN-FR Equal Authenticity (VCLT Art. 33)",
+      "module": "Echr/Core/Concordance.lean",
+      "source": "convention_fra.txt",
+      "corpusPhrase": "Fait à Rome, le 4 novembre 1950, en français et en anglais, les deux textes faisant également foi",
+      "corpusMatched": true,
+      "leanMatched": true,
+      "verified": true,
+      "summaryEn": "Authentic French Final Clause confirming English and French texts are equally authentic (Rome, 4 November 1950).",
+      "summaryTr": "4 Kasim 1950 tarihli Roma son hukmu uyarinca Ingilizce ve Fransizca metinlerin esit duzeyde baglayiciligi dogrulanmistir."
     }
   ]
 }

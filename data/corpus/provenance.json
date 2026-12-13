@@ -1,5 +1,5 @@
 {
-  "generatedDate": "2026-12-12",
+  "generatedDate": "2026-12-13",
   "sources": [
     {
       "id": "convention_eng",
@@ -9,7 +9,8 @@
       "authentic": true,
       "url": "https://www.echr.coe.int/documents/d/echr/convention_eng",
       "pdfSha256": "f4608f7ed2d505debc85866f02290cf1e1c386eb1a605833bd6a3ee4ffb3febe",
-      "textFile": "convention_eng.txt"
+      "textFile": "convention_eng.txt",
+      "textSha256": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36"
     },
     {
       "id": "convention_tur",
@@ -19,7 +20,8 @@
       "authentic": false,
       "url": "https://www.echr.coe.int/documents/d/echr/convention_tur",
       "pdfSha256": "711ce5e1cd102ffcfbcffb1f1e931ede879bcbf7f058ad2ff141491a5bc61035",
-      "textFile": "convention_tur.txt"
+      "textFile": "convention_tur.txt",
+      "textSha256": "d05e08e20c936ed8f067a515b49f790bac60bbe944661537f8e9638c44d8eee8"
     },
     {
       "id": "rules_court_eng",
@@ -29,7 +31,86 @@
       "authentic": true,
       "url": "https://www.echr.coe.int/documents/d/echr/rules_court_eng",
       "pdfSha256": "af18006ea1bb9d3e3705e2f481a9433570636a72ed1201aa00a58c735381d2f1",
-      "textFile": "rules_court_eng.txt"
+      "textFile": "rules_court_eng.txt",
+      "textSha256": "67845ac908905658b6770da1f6164796c1a3ee1b7e5c848528da1e258684709c"
+    },
+    {
+      "id": "convention_fra",
+      "title": "Convention européenne des droits de l'homme (telle qu'amendée par les Protocoles nos 11, 14 et 15; complétée par le Protocole additionnel et les Protocoles nos 4, 6, 7, 12, 13 et 16)",
+      "authority": "Council of Europe / European Court of Human Rights",
+      "language": "fr",
+      "authentic": true,
+      "url": "https://www.echr.coe.int/documents/d/echr/convention_FRA",
+      "retrievedDate": "2026-12-13",
+      "textFile": "convention_fra.txt",
+      "textSha256": "a7c7c6617d9d95aaa81395c5f2bab4b243695354225d4a20f84c4c7820f2a007"
+    },
+    {
+      "id": "coe_art15_table_2000_2022",
+      "title": "Informal Chronology of Derogations under Article 15 of the ECHR (ETS No. 5) by Country (1 January 2000 - 6 March 2022)",
+      "authority": "Council of Europe Treaty Office",
+      "language": "en",
+      "authentic": true,
+      "url": "https://rm.coe.int/echr-table-derogations-2000-2022-06-03-2022/1680a5bd43",
+      "retrievedDate": "2026-12-13",
+      "textFile": "art15_sources/coe_art15_table_2000_2022.md",
+      "textSha256": "6a9759dfd4ecaa40c22b1717a8331c51b230c58756fd4ee49bf483299c709063"
+    },
+    {
+      "id": "coe_art15_covid19_notifications",
+      "title": "Notifications under Article 15 of the Convention in the context of the COVID-19 pandemic (status as of 2 January 2023)",
+      "authority": "Council of Europe Treaty Office",
+      "language": "en",
+      "authentic": true,
+      "url": "https://www.coe.int/en/web/conventions/derogations-covid-19",
+      "retrievedDate": "2026-12-13",
+      "textFile": "art15_sources/coe_art15_covid19_notifications.md",
+      "textSha256": "60d0bb964152496007532d0e7a245a59c0e3b95b3a0c90b0199cc4d321610695"
+    },
+    {
+      "id": "coe_art15_ukraine_2022_jj9325c",
+      "title": "Notification JJ9325C Corrigendum Tr./005-287 (Ukraine Article 15 derogation registered 1 March 2022)",
+      "authority": "Council of Europe Treaty Office",
+      "language": "en",
+      "authentic": true,
+      "url": "https://rm.coe.int/1680a5b0b0",
+      "retrievedDate": "2026-12-13",
+      "textFile": "art15_sources/coe_art15_ukraine_2022_jj9325c.md",
+      "textSha256": "db5de3398fe95cdae015a38c4cb09d325876ee59f6801318c68f74643bec11b8"
+    },
+    {
+      "id": "coe_art15_ukraine_2024_jj9614c",
+      "title": "Notification JJ9614C Tr./005-325 (Ukraine partial withdrawal of Article 15 derogation, effect 4 April 2024)",
+      "authority": "Council of Europe Treaty Office",
+      "language": "en",
+      "authentic": true,
+      "url": "https://rm.coe.int/0900001680af4532",
+      "revisedNotificationUrl": "https://rm.coe.int/1680af452a",
+      "retrievedDate": "2026-12-13",
+      "textFile": "art15_sources/coe_art15_ukraine_2024_jj9614c.md",
+      "textSha256": "c487d4b8bbb3443a0fc27d3d2501a817c75e55daf770dc8b7ddb9b148a8f52c0"
+    },
+    {
+      "id": "ecthr_fs_derogation_eng",
+      "title": "ECtHR Factsheet - Derogation in time of emergency (February 2022)",
+      "authority": "European Court of Human Rights Press Unit",
+      "language": "en",
+      "authentic": false,
+      "url": "https://www.echr.coe.int/documents/d/echr/FS_Derogation_ENG",
+      "retrievedDate": "2026-12-13",
+      "textFile": "art15_sources/ecthr_fs_derogation_eng.md",
+      "textSha256": "b08837fcd13e1a451629677189860150141724b91d86f573eae0a8f600753c4a"
+    },
+    {
+      "id": "ecthr_guide_art15_eng",
+      "title": "ECtHR Case-Law Guide on Article 15 of the Convention - Derogation in time of emergency",
+      "authority": "European Court of Human Rights Directorate of the Jurisconsult",
+      "language": "en",
+      "authentic": false,
+      "url": "https://ks.echr.coe.int/documents/d/echr-ks/guide_art_15_eng",
+      "retrievedDate": "2026-12-13",
+      "textFile": "art15_sources/ecthr_guide_art15_eng.md",
+      "textSha256": "c0f78d241c4b772cd36208c50c7412a055e4d6570469e7ebc4ae786d7ca82222"
     }
   ]
 }

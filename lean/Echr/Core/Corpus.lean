@@ -52,6 +52,24 @@ inductive DerogationStatus where
   | structuralNotDerogable      -- Institutional, final, or meta-clauses (not Art. 15 § 2 rights)
   deriving DecidableEq, Repr
 
+/-- Clean 3-way derogability taxonomy separating non-derogable core rights,
+    derogable substantive rights, and institutional/procedural/meta clauses.
+    Prevents institutional or delimitation clauses (e.g., Art. 1, Art. 4 § 3,
+    Arts. 15–59, P6 Art. 3, P13 Art. 2, P16 Art. 1) from being misclassified
+    as derogable substantive rights. -/
+inductive DerogabilityClass where
+  | nonDerogable
+  | derogableRight
+  | institutionalOrProcedural
+  deriving DecidableEq, Repr
+
+def DerogationStatus.toThreeWayClass : DerogationStatus → DerogabilityClass
+  | .nonDerogableAbsolute        => .nonDerogable
+  | .nonDerogableExceptLawfulWar => .nonDerogable
+  | .partiallyNonDerogableArt4_1 => .nonDerogable
+  | .derogableUnderArt15         => .derogableRight
+  | .structuralNotDerogable      => .institutionalOrProcedural
+
 /-- Built-in treaty exception/saving profile kept distinct from Art. 15 derogability (B8).
     For example, P6 Art. 1 is non-derogable under P6 Art. 3 yet subject to the narrow
     P6 Art. 2 wartime statute saving; P7 Art. 4 is non-derogable under § 3 yet allows
@@ -282,6 +300,22 @@ def isArt15_2NonDerogableRight (code : String) : Bool :=
     | .partiallyNonDerogableArt4_1 => true
     | .derogableUnderArt15 | .structuralNotDerogable => false
 
+/-- Article-level 3-way derogability query (`nonDerogable`, `derogableRight`,
+    or `institutionalOrProcedural`). -/
+def articleDerogabilityClass (code : String) : Option DerogabilityClass :=
+  (lookupArticle code).map (fun a => a.derogation.toThreeWayClass)
+
+/-- Paragraph-level 3-way derogability query. Cleanly separates:
+    - Art. 4 § 1 -> `.nonDerogable`
+    - Art. 4 § 2 -> `.derogableRight`
+    - Art. 4 § 3 -> `.institutionalOrProcedural` (forced-labour delimitation clause)
+    - Out-of-range paragraphs -> `none`. -/
+def paragraphDerogabilityClass (code : String) (paragraph : Nat) : Option DerogabilityClass :=
+  (paragraphDerogationStatus code paragraph).map DerogationStatus.toThreeWayClass
+
+def articlesInClass (cls : DerogabilityClass) : List TreatyArticle :=
+  coreArticles.filter (fun a => a.derogation.toThreeWayClass == cls)
+
 /-! ### Structural Corpus Integrity Theorems -/
 
 theorem corpus_has_no_duplicate_codes : hasDuplicateCodes = false := by
@@ -340,6 +374,53 @@ theorem b8_derogation_separated_from_exceptions_and_paragraphs :
     isArt15_2NonDerogableRight "Art.3" = true ∧
     isArt15_2NonDerogableRight "Art.15" = false ∧
     isArt15_2NonDerogableRight "Art.16" = false := by
+  decide
+
+/-- Universal invariant: structural/institutional clauses never map to
+    `.derogableRight` in the 3-way derogability taxonomy. -/
+theorem structural_clause_never_derogable_right (s : DerogationStatus)
+    (h : s = .structuralNotDerogable) :
+    s.toThreeWayClass = .institutionalOrProcedural ∧
+    s.toThreeWayClass ≠ .derogableRight := by
+  subst h
+  simp [DerogationStatus.toThreeWayClass]
+
+/-- Universal invariant: every non-derogable status (absolute, lawful-war Art. 2,
+    or partially non-derogable Art. 4 § 1) maps strictly to `.nonDerogable`. -/
+theorem non_derogable_status_maps_to_nonDerogable (s : DerogationStatus)
+    (h : s = .nonDerogableAbsolute ∨ s = .nonDerogableExceptLawfulWar ∨ s = .partiallyNonDerogableArt4_1) :
+    s.toThreeWayClass = .nonDerogable := by
+  rcases h with rfl | rfl | rfl <;> rfl
+
+/-- Exact 3-way partition of all 57 cataloged articles:
+    8 non-derogable core provisions (including Art. 4 with § 1 core),
+    21 derogable substantive rights, and 28 institutional/procedural/meta clauses. -/
+theorem corpus_three_way_derogability_partition :
+    (articlesInClass .nonDerogable).length = 8 ∧
+    (articlesInClass .derogableRight).length = 21 ∧
+    (articlesInClass .institutionalOrProcedural).length = 28 ∧
+    (articlesInClass .nonDerogable).length +
+      (articlesInClass .derogableRight).length +
+      (articlesInClass .institutionalOrProcedural).length = coreArticles.length := by
+  decide
+
+/-- Paragraph-level 3-way separation on Art. 4 and institutional classification of
+    Arts. 1, 15, 16, 19, 34, 46, 57, P6 Art. 3, P13 Art. 2, P16 Art. 1. -/
+theorem art4_and_institutional_three_way_separation :
+    paragraphDerogabilityClass "Art.4" 1 = some .nonDerogable ∧
+    paragraphDerogabilityClass "Art.4" 2 = some .derogableRight ∧
+    paragraphDerogabilityClass "Art.4" 3 = some .institutionalOrProcedural ∧
+    paragraphDerogabilityClass "Art.4" 4 = none ∧
+    articleDerogabilityClass "Art.1" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "Art.15" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "Art.16" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "Art.19" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "Art.34" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "Art.46" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "Art.57" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "P6-Art.3" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "P13-Art.2" = some .institutionalOrProcedural ∧
+    articleDerogabilityClass "P16-Art.1" = some .institutionalOrProcedural := by
   decide
 
 end Echr.Core.Corpus

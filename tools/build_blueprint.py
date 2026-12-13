@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """ECHR Formal Blueprint & Article-to-Theorem Coverage Matrix verifier.
 
-Maps every formalized ECHR layer (Core Kernel & Corpus + 9 Level-3 Defeasible
-Reasoning Modules M1–M9) to Convention/Protocol articles, Rules of Court, key
-Lean 4 theorems, kernel-rejected negative controls (`NC01`–`NC24`), verified
-treaty-text checks (`ECHR-A01`–`ECHR-A45`), and Grand Chamber landmark cases.
+Maps every formalized ECHR layer (Core Kernel, Art. 15 Register & EN-FR Concordance,
+Precedent Layer, Composite Verifier + 9 Level-3 Defeasible Reasoning Modules M1–M9) to
+Convention/Protocol articles, Rules of Court, key Lean 4 theorems, kernel-rejected
+negative controls (`NC01`–`NC36`), verified bilingual treaty-text checks (`ECHR-A01`–`ECHR-A60`),
+and Grand Chamber landmark cases.
 
 Zero-drift invariants verified automatically:
   1. Every Lean module referenced in the Blueprint exists in `out/axiom_audit.json`
@@ -12,9 +13,9 @@ Zero-drift invariants verified automatically:
   2. 100% of theorem-bearing `Echr.*` modules in `out/axiom_audit.json` are covered.
   3. Every `keyTheorem` listed in the Blueprint exists as an actual public `theorem`
      in the comment-stripped Lean 4 source file.
-  4. 100% of negative controls (`NC01`–`NC24`) in `out/negative_controls.json` are
+  4. 100% of negative controls (`NC01`–`NC36`) in `out/negative_controls.json` are
      mapped and verified as kernel-rejected.
-  5. 100% of treaty-text checks (`ECHR-A01`–`ECHR-A45`) in `out/treaty_anchors.json`
+  5. 100% of treaty-text checks (`ECHR-A01`–`ECHR-A60`) in `out/treaty_anchors.json`
      are mapped and verified.
   6. `--check` mode compares generated Blueprint against committed `out/blueprint.json`
      (ignoring `generatedDate`) and exits non-zero on any drift.
@@ -158,10 +159,63 @@ BLUEPRINT_NODES: list[dict[str, Any]] = [
             ("Echr.Core.Corpus", "corpus_all_crossrefs_resolve"),
             ("Echr.Core.Corpus", "b6_explicit_textual_vs_doctrinal_crossrefs"),
             ("Echr.Core.Corpus", "b8_derogation_separated_from_exceptions_and_paragraphs"),
+            ("Echr.Core.Corpus", "structural_clause_never_derogable_right"),
+            ("Echr.Core.Corpus", "corpus_three_way_derogability_partition"),
+            ("Echr.Core.Corpus", "art4_and_institutional_three_way_separation"),
         ],
         "negativeControls": ["NC28"],
         "treatyAnchors": ["ECHR-A44", "ECHR-A45"],
         "dependsOn": [],
+    },
+    {
+        "id": "bp-derogation-concordance",
+        "code": "C2",
+        "level": "L1-L2",
+        "category": "bilingual_and_register",
+        "titleEn": "Article 15 Derogation Register (1957-2024) & VCLT Art. 33 EN-FR Concordance",
+        "titleTr": "Madde 15 Askiya Alma Sicili (1957-2024) ve VCLT m. 33 EN-FR Metin Uyumu",
+        "summaryEn": "Kernel-verified register of 27 canonical Council of Europe Article 15 derogation episodes across all 17 derogating States (checking valid Gregorian chronology, explicit termination kinds, exact-day ECHR binding-interval membership including Greece's 1970-1974 gap, non-derogable hard-core flagging, and structural-clause flagging on Ukraine 2022 vs 2024) paired with 57-article English-French authentic text concordance and Arts. 8-11 legitimate-aim parity.",
+        "summaryTr": "17 taraf devletin 27 resmi Avrupa Konseyi m. 15 askiya alma bildirimini takvim gecerliligi, acik sona erme turu, kesin gunlu baglayicilik araligi (Yunanistan 1970-1974 boslugu dahil), cekirdek hak kilidi ve yapisal madde bayragi (Ukrayna 2022/2024) bakimindan dogrulayan sicil ile 57 maddelik resmi Ingilizce-Fransizca VCLT m. 33 metin uyumu.",
+        "provisions": [
+            "Art. 15 §§ 1-3 (17 States, 27 episodes)",
+            "Arts. 8-11 § 2 EN-FR closed aims",
+            "Final Clause (Rome, 4 Nov 1950, EN & FR equally authentic)",
+            "VCLT Art. 33",
+        ],
+        "landmarkCases": [
+            "Lawless v. Ireland (no. 3)",
+            "Denmark, Norway, Sweden and the Netherlands v. Greece",
+            "Sunday Times v. UK (no. 1)",
+            "Brannigan and McBride v. UK",
+            "Aksoy v. Turkey",
+            "A. and Others v. UK [GC]",
+            "Nolan and K. v. Russia",
+        ],
+        "leanModules": [
+            "Echr.Core.DerogationRegister",
+            "Echr.Core.Concordance",
+        ],
+        "keyTheorems": [
+            ("Echr.Core.DerogationRegister", "nonDerogable_ref_always_flagged"),
+            ("Echr.Core.DerogationRegister", "structural_ref_always_flagged"),
+            ("Echr.Core.DerogationRegister", "no_nonDerogable_touch_implies_all_refs_not_nonDerogable"),
+            ("Echr.Core.DerogationRegister", "greece_denunciation_gap_never_bound"),
+            ("Echr.Core.DerogationRegister", "derogation_register_all_within_echr_binding_intervals"),
+            ("Echr.Core.DerogationRegister", "derogation_register_zero_non_derogable_core_derogations"),
+            ("Echr.Core.DerogationRegister", "derogation_register_ukraine_2022_flagged_and_2024_cleared"),
+            ("Echr.Core.Concordance", "concordance_covers_all_57_core_articles"),
+            ("Echr.Core.Concordance", "concordance_paragraph_counts_equal_en_fr_and_corpus"),
+            ("Echr.Core.Concordance", "concordance_aim_parity_en_fr"),
+            ("Echr.Core.Concordance", "concordance_art9_omits_national_security_both_languages"),
+            ("Echr.Core.Concordance", "concordance_sunday_times_unified_french_legality"),
+        ],
+        "negativeControls": ["NC35", "NC36"],
+        "treatyAnchors": [
+            "ECHR-A46", "ECHR-A47", "ECHR-A48", "ECHR-A49", "ECHR-A50",
+            "ECHR-A51", "ECHR-A52", "ECHR-A53", "ECHR-A54", "ECHR-A55",
+            "ECHR-A56", "ECHR-A57", "ECHR-A58", "ECHR-A59", "ECHR-A60",
+        ],
+        "dependsOn": ["bp-core"],
     },
     {
         "id": "bp-m1",

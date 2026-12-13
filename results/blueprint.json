@@ -2,15 +2,15 @@
   "generatedDate": "2026-12-13",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
-    "totalNodes": 12,
-    "totalModules": 18,
+    "totalNodes": 13,
+    "totalModules": 20,
     "reasoningModules": 9,
-    "totalPublicTheorems": 822,
-    "universalTheorems": 623,
-    "concreteCaseTheorems": 199,
-    "zeroAxiomTheorems": 52,
-    "totalNegativeControls": 34,
-    "totalTreatyAnchors": 45,
+    "totalPublicTheorems": 846,
+    "universalTheorems": 632,
+    "concreteCaseTheorems": 214,
+    "zeroAxiomTheorems": 57,
+    "totalNegativeControls": 36,
+    "totalTreatyAnchors": 60,
     "allClean": true
   },
   "nodes": [
@@ -49,7 +49,7 @@
         "ECHR-A45"
       ],
       "dependsOn": [],
-      "theoremCount": 123,
+      "theoremCount": 127,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -155,6 +155,138 @@
         {
           "module": "Echr.Core.Corpus",
           "theorem": "b8_derogation_separated_from_exceptions_and_paragraphs",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Corpus",
+          "theorem": "structural_clause_never_derogable_right",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Corpus",
+          "theorem": "corpus_three_way_derogability_partition",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Corpus",
+          "theorem": "art4_and_institutional_three_way_separation",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "bp-derogation-concordance",
+      "code": "C2",
+      "level": "L1-L2",
+      "category": "bilingual_and_register",
+      "titleEn": "Article 15 Derogation Register (1957-2024) & VCLT Art. 33 EN-FR Concordance",
+      "titleTr": "Madde 15 Askiya Alma Sicili (1957-2024) ve VCLT m. 33 EN-FR Metin Uyumu",
+      "summaryEn": "Kernel-verified register of 27 canonical Council of Europe Article 15 derogation episodes across all 17 derogating States (checking valid Gregorian chronology, explicit termination kinds, exact-day ECHR binding-interval membership including Greece's 1970-1974 gap, non-derogable hard-core flagging, and structural-clause flagging on Ukraine 2022 vs 2024) paired with 57-article English-French authentic text concordance and Arts. 8-11 legitimate-aim parity.",
+      "summaryTr": "17 taraf devletin 27 resmi Avrupa Konseyi m. 15 askiya alma bildirimini takvim gecerliligi, acik sona erme turu, kesin gunlu baglayicilik araligi (Yunanistan 1970-1974 boslugu dahil), cekirdek hak kilidi ve yapisal madde bayragi (Ukrayna 2022/2024) bakimindan dogrulayan sicil ile 57 maddelik resmi Ingilizce-Fransizca VCLT m. 33 metin uyumu.",
+      "provisions": [
+        "Art. 15 §§ 1-3 (17 States, 27 episodes)",
+        "Arts. 8-11 § 2 EN-FR closed aims",
+        "Final Clause (Rome, 4 Nov 1950, EN & FR equally authentic)",
+        "VCLT Art. 33"
+      ],
+      "landmarkCases": [
+        "Lawless v. Ireland (no. 3)",
+        "Denmark, Norway, Sweden and the Netherlands v. Greece",
+        "Sunday Times v. UK (no. 1)",
+        "Brannigan and McBride v. UK",
+        "Aksoy v. Turkey",
+        "A. and Others v. UK [GC]",
+        "Nolan and K. v. Russia"
+      ],
+      "leanModules": [
+        "Echr.Core.DerogationRegister",
+        "Echr.Core.Concordance"
+      ],
+      "negativeControls": [
+        "NC35",
+        "NC36"
+      ],
+      "treatyAnchors": [
+        "ECHR-A46",
+        "ECHR-A47",
+        "ECHR-A48",
+        "ECHR-A49",
+        "ECHR-A50",
+        "ECHR-A51",
+        "ECHR-A52",
+        "ECHR-A53",
+        "ECHR-A54",
+        "ECHR-A55",
+        "ECHR-A56",
+        "ECHR-A57",
+        "ECHR-A58",
+        "ECHR-A59",
+        "ECHR-A60"
+      ],
+      "dependsOn": [
+        "bp-core"
+      ],
+      "theoremCount": 20,
+      "axiomClean": true,
+      "keyTheorems": [
+        {
+          "module": "Echr.Core.DerogationRegister",
+          "theorem": "nonDerogable_ref_always_flagged",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.DerogationRegister",
+          "theorem": "structural_ref_always_flagged",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.DerogationRegister",
+          "theorem": "no_nonDerogable_touch_implies_all_refs_not_nonDerogable",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.DerogationRegister",
+          "theorem": "greece_denunciation_gap_never_bound",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.DerogationRegister",
+          "theorem": "derogation_register_all_within_echr_binding_intervals",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.DerogationRegister",
+          "theorem": "derogation_register_zero_non_derogable_core_derogations",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.DerogationRegister",
+          "theorem": "derogation_register_ukraine_2022_flagged_and_2024_cleared",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Concordance",
+          "theorem": "concordance_covers_all_57_core_articles",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Concordance",
+          "theorem": "concordance_paragraph_counts_equal_en_fr_and_corpus",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Concordance",
+          "theorem": "concordance_aim_parity_en_fr",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Concordance",
+          "theorem": "concordance_art9_omits_national_security_both_languages",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Concordance",
+          "theorem": "concordance_sunday_times_unified_french_legality",
           "verified": true
         }
       ]

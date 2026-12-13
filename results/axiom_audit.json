@@ -1,20 +1,20 @@
 {
   "auditedDate": "2026-12-13",
   "leanToolchain": "leanprover/lean4:v4.36.0",
-  "totalModules": 18,
-  "totalPublicTheorems": 822,
-  "universalTheorems": 623,
-  "concreteCaseTheorems": 199,
-  "zeroAxiomTheorems": 52,
+  "totalModules": 20,
+  "totalPublicTheorems": 846,
+  "universalTheorems": 632,
+  "concreteCaseTheorems": 214,
+  "zeroAxiomTheorems": 57,
   "layerCounts": {
-    "core_kernel": 135,
-    "corpus_and_structure": 6,
+    "core_kernel": 155,
+    "corpus_and_structure": 10,
     "reasoning": 681
   },
   "axiomHistogram": {
-    "Classical.choice": 175,
-    "Quot.sound": 209,
-    "propext": 770
+    "Classical.choice": 188,
+    "Quot.sound": 222,
+    "propext": 789
   },
   "allowedAxioms": [
     "Classical.choice",
@@ -34,9 +34,16 @@
       "cleanAxioms": true
     },
     {
+      "module": "Echr.Core.Concordance",
+      "layer": "core_kernel",
+      "theoremCount": 8,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
       "module": "Echr.Core.Corpus",
       "layer": "corpus_and_structure",
-      "theoremCount": 6,
+      "theoremCount": 10,
       "zeroSorry": true,
       "cleanAxioms": true
     },
@@ -51,6 +58,13 @@
       "module": "Echr.Core.Defeasible",
       "layer": "core_kernel",
       "theoremCount": 20,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Core.DerogationRegister",
+      "layer": "core_kernel",
+      "theoremCount": 12,
       "zeroSorry": true,
       "cleanAxioms": true
     },
