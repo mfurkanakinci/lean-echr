@@ -3318,4 +3318,165 @@ theorem evalArticle5_dual_derogation_no_duplicate_formal_notice
   | mk k p t rev =>
     cases k <;> cases p <;> cases t <;> cases rev <;> decide
 
+/-! ### Objective-Only Non-Circular Evaluator (Article 5 Judicial Balancing Locked to `.unknown`) -/
+
+/-- Strip all evaluative judicial-assessment fields from `Art5Ground`, locking them
+    to `.unknown` so callers cannot pre-supply proportionality, reasonable suspicion,
+    causal link, or last-resort conclusions. -/
+def stripEvaluativeArt5Ground : Art5Ground → Art5Ground
+  | .groundA_conviction p =>
+    .groundA_conviction { p with sufficientCausalLink := .unknown }
+  | .groundB_courtOrderOrObligation (.courtOrderNonCompliance p) =>
+    .groundB_courtOrderOrObligation (.courtOrderNonCompliance { p with proportionalityAndOpportunity := .unknown })
+  | .groundB_courtOrderOrObligation (.statutoryObligationFulfilment p) =>
+    .groundB_courtOrderOrObligation (.statutoryObligationFulfilment { p with necessityAndFairBalance := .unknown })
+  | .groundC_criminalSuspicionOrPrevention p =>
+    .groundC_criminalSuspicionOrPrevention
+      { p with
+        reasonableSuspicion := .unknown
+        strictlyNecessaryAndLeastIntrusive := .unknown
+        detentionNotProlongedBeyondRisk := .unknown }
+  | .groundD_minor p =>
+    .groundD_minor { p with shortInterimPreparatoryToEducationalPlace := .unknown }
+  | .groundE_socialMedical (.infectiousDisease d _) =>
+    .groundE_socialMedical (.infectiousDisease d .unknown)
+  | .groundE_socialMedical (.unsoundMind p) =>
+    .groundE_socialMedical (.unsoundMind
+      { p with
+        kindOrDegreeWarrantingCompulsoryConfinement := .unknown
+        urgentEmergencyAdmissionPendingPromptMedicalExam := .unknown })
+  | .groundE_socialMedical (.alcoholicOrDrugAddict d _) =>
+    .groundE_socialMedical (.alcoholicOrDrugAddict d .unknown)
+  | .groundE_socialMedical (.vagrant v) =>
+    .groundE_socialMedical (.vagrant v)
+  | .groundF_immigrationExtradition limb => .groundF_immigrationExtradition limb
+  | .outsideClosedList s => .outsideClosedList s
+
+/-- Strip evaluative threshold conditions (`Austin` kettling necessity/least-intrusive
+    assessment) so callers cannot smuggle `austinMet := .yes` to force `.sat` in
+    objective-only mode. -/
+def stripEvaluativeArt5Measure : LibertyMeasureKind → LibertyMeasureKind
+  | .kettlingPublicOrderCordon _ fb => .kettlingPublicOrderCordon .unknown fb
+  | other => other
+
+/-- Strip all evaluative judicial-assessment fields from `Article5Case` across Art. 5 §§ 1–4,
+    threshold *Austin* kettling / consent smuggling, and Art. 15 derogation exigencies,
+    preserving every objective statutory/treaty gate (closed ground list, domestic procedure
+    prescribed by law, judicial officer kind, 96h promptness ceiling when no material
+    impossibility is claimed, automatic review, hearing in person, binding release power,
+    structural independence, formal Art. 15 notice, and Art. 5 § 5 compensation). -/
+def stripEvaluativeArt5 (c : Article5Case) : Article5Case :=
+  let cleanedConsent :=
+    match c.validConsent with
+    | .yes => .unknown
+    | other => other
+  let cleanedRigopoulos :=
+    match c.art5_3.whollyExceptionalMaterialImpossibility with
+    | .yes => .unknown
+    | other => other
+  { c with
+    measure := stripEvaluativeArt5Measure c.measure
+    validConsent := cleanedConsent
+    ground := stripEvaluativeArt5Ground c.ground
+    lawfulness :=
+      { c.lawfulness with
+        qualityOfLawForeseeable := .unknown
+        saadi :=
+          { c.lawfulness.saadi with
+            closelyConnectedToGround := .unknown
+            reasonableDurationForPurpose := .unknown
+            strictNecessityProportionality := .unknown } }
+    derogation :=
+      { c.derogation with
+        strictlyRequiredByExigencies := .unknown
+        safeguardsAgainstAbuse := .unknown }
+    art5_2 := { c.art5_2 with informedPromptly := .unknown }
+    art5_3 :=
+      { c.art5_3 with
+        promptnessInIntermediateWindow := .unknown
+        unjustifiedAvoidableDelay := .unknown
+        whollyExceptionalMaterialImpossibility := cleanedRigopoulos
+        releasedPromptlyOnceRiskCeased := .unknown
+        reviewedLawfulnessAndMeritsForAndAgainst := .unknown
+        secondLimb :=
+          { c.art5_3.secondLimb with
+            reasonableSuspicionPersists := .unknown
+            relevantAndSufficientReasons := .unknown
+            specialDiligenceInProceedings := .unknown
+            consideredAlternativeMeasures := .unknown } }
+    art5_4 :=
+      { c.art5_4 with
+        reviewCoversLawfulnessSubstantively := .unknown
+        adversarialAndEqualityOfArms := .unknown
+        decidedSpeedily := .unknown
+        periodicReviewWhenGroundMayChange := .unknown } }
+
+/-- Non-circular objective-only Art. 5 evaluator: checks all objective treaty bars
+    while locking every evaluative judicial-balancing field to `.unknown`. -/
+def evalArt5ObjectiveOnly (r : Article5Reading) (c : Article5Case) : Verdict :=
+  evalArticle5 r (stripEvaluativeArt5 c)
+
+/-- **Universal Non-Circularity Theorem (Art. 5)**: `evalArt5ObjectiveOnly` is
+    mathematically invariant to caller-supplied evaluative fields (`qualityOfLawForeseeable`,
+    `reasonableDurationForPurpose`, `strictNecessityProportionality`, `unjustifiedAvoidableDelay`,
+    `relevantAndSufficientReasons`, `decidedSpeedily`, `strictlyRequiredByExigencies`). -/
+theorem evalArt5ObjectiveOnly_ignores_supplied_evaluative
+    (r : Article5Reading) (c : Article5Case)
+    (q1 q2 d1 d2 s1 s2 u1 u2 r1 r2 sp1 sp2 ex1 ex2 : TriBool) :
+    evalArt5ObjectiveOnly r
+      { c with
+        lawfulness :=
+          { c.lawfulness with
+            qualityOfLawForeseeable := q1
+            saadi := { c.lawfulness.saadi with
+              reasonableDurationForPurpose := d1
+              strictNecessityProportionality := s1 } }
+        derogation := { c.derogation with strictlyRequiredByExigencies := ex1 }
+        art5_3 :=
+          { c.art5_3 with
+            unjustifiedAvoidableDelay := u1
+            secondLimb := { c.art5_3.secondLimb with relevantAndSufficientReasons := r1 } }
+        art5_4 := { c.art5_4 with decidedSpeedily := sp1 } } =
+    evalArt5ObjectiveOnly r
+      { c with
+        lawfulness :=
+          { c.lawfulness with
+            qualityOfLawForeseeable := q2
+            saadi := { c.lawfulness.saadi with
+              reasonableDurationForPurpose := d2
+              strictNecessityProportionality := s2 } }
+        derogation := { c.derogation with strictlyRequiredByExigencies := ex2 }
+        art5_3 :=
+          { c.art5_3 with
+            unjustifiedAvoidableDelay := u2
+            secondLimb := { c.art5_3.secondLimb with relevantAndSufficientReasons := r2 } }
+        art5_4 := { c.art5_4 with decidedSpeedily := sp2 } } := by
+  rfl
+
+/-- Concrete Art. 5 objective-only witness: even with every evaluative field locked to
+    `.unknown`, a public prosecutor who may later prosecute (*Schiesser*/*Medvedyev* [GC])
+    still yields `.viol` across all 16 readings. -/
+theorem evalArt5ObjectiveOnly_catches_prosecutor_violation (r : Article5Reading) :
+    (evalArt5ObjectiveOnly r
+      { broganCase with
+        art5_3 := { broganCase.art5_3 with
+          posture := .broughtBeforeJudge
+          officer := .prosecutorWhoMayLaterProsecute
+          hoursBeforeOfficer := some 24 } }).status = .viol := by
+  cases r with
+  | mk k p t rev =>
+    cases k <;> cases p <;> cases t <;> cases rev <;> decide
+
+/-- Concrete Art. 5 objective-only witness: (a) smuggling `austinMet := .yes` on kettling
+    never forces `.sat` in objective-only mode; (b) 102h *Brogan* detention with
+    `whollyExceptionalMaterialImpossibility := .no` still yields `.viol` across all 16 readings. -/
+theorem evalArt5ObjectiveOnly_blocks_austin_and_catches_brogan_102h (r : Article5Reading) :
+    (evalArt5ObjectiveOnly r
+      { broganCase with
+        measure := .kettlingPublicOrderCordon .yes .clearDeprivation }).status ≠ .sat ∧
+    (evalArt5ObjectiveOnly r broganCase).status = .viol := by
+  cases r with
+  | mk k p t rev =>
+    cases k <;> cases p <;> cases t <;> cases rev <;> decide
+
 end Echr.Reasoning.Article5Defeasible

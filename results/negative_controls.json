@@ -1,7 +1,7 @@
 {
   "verifiedDate": "2026-12-13",
-  "totalControls": 29,
-  "rejectedByKernel": 29,
+  "totalControls": 33,
+  "rejectedByKernel": 33,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -264,6 +264,42 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC29_Art57Protocol13ReservationCoercedValid.lean:28:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC30",
+      "file": "lean/NegativeControls/NC30_PrecedentFutureLeakage.lean",
+      "provision": "Echr.Core.Precedent — Strict Temporal Cutoff < t",
+      "falseClaim": "A same-day or future Grand Chamber judgment (Morice v. France [GC], 2015-04-23) cannot leak into an assessment evaluated ON 2015-04-23 (`evalAt` filters strictly `< t`).",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC30_PrecedentFutureLeakage.lean:28:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC31",
+      "file": "lean/NegativeControls/NC31_PrecedentChamberDepartsGC.lean",
+      "provision": "Echr.Core.Precedent + Authority — Institutional Departure Gate",
+      "falseClaim": "A 7-judge Chamber (Art. 30 / Rule 72 § 2) cannot authorize departing from a Grand Chamber precedent (`DELFI_GC_2015`) via a `DepartureRecord`, even when registered in the case base.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC31_PrecedentChamberDepartsGC.lean:42:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC32",
+      "file": "lean/NegativeControls/NC32_PrecedentRescuesHardViolation.lean",
+      "provision": "Echr.Core.Precedent — Hard Treaty Violation Preservation",
+      "falseClaim": "A state-favoring *a fortiori* Grand Chamber precedent (`DELFI_GC_2015`) cannot erase a hard Convention violation (`Verdict.mkViol \"Art.10:no_domestic_legal_basis\"`) into `.sat`.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC32_PrecedentRescuesHardViolation.lean:26:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC33",
+      "file": "lean/NegativeControls/NC33_PrecedentChapmanTensionCollapsesToSat.lean",
+      "provision": "Echr.Core.Precedent — Chapman v. UK [GC] § 70 Tension",
+      "falseClaim": "Competing live *a fortiori* precedents on both sides (`chapmanTension`) MUST yield `.undet` (`.openTexture`), NEVER `.sat` and NEVER a hard `.viol`.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC33_PrecedentChapmanTensionCollapsesToSat.lean:27:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

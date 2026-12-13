@@ -9,9 +9,9 @@ Machine-checked Lean 4 formalization, cross-module defeasible reasoning library,
 Interactive web explorer (Turkish and English): **[echr.mfurkan.dev](https://echr.mfurkan.dev/)**
 Companion Turkish legislation formalization: **[mfurkanakinci/lean-turkish-law](https://github.com/mfurkanakinci/lean-turkish-law)**
 
-## Try the Executable Verifier in 10 Seconds (`v0.3.0`)
+## Try the Executable Verifier in 10 Seconds (`v0.4.0`)
 
-`lean-echr` is not only a proof library — it ships a zero-default compiled Lean 4 verifier (`lake exe echr verify`) with **16 claim kinds** spanning all 9 reasoning modules (`M1`–`M9`) plus 6-tier institutional precedent-hierarchy verification (`Echr.Core.Authority`), paired with a Layer 1 exact-day treaty/reservation registry & exhaustive 83,089-record HUDOC citation orchestrator (`tools/verify_dossier.py`):
+`lean-echr` is not only a proof library — it ships a zero-default compiled Lean 4 verifier (`lake exe echr verify`) with **17 claim kinds** spanning all 9 reasoning modules (`M1`–`M9`), 6-tier institutional precedent-hierarchy verification (`Echr.Core.Authority`), and temporal case-based precedent constraint (`Echr.Core.Precedent`, Horty reason/dimension model + *Chapman v. UK* [GC] § 70), paired with a Layer 1 exact-day treaty/reservation registry & exhaustive 83,089-record HUDOC citation orchestrator (`tools/verify_dossier.py`):
 
 ```bash
 cd lean && lake build -- -DwarningAsError=true && cd ..
@@ -37,13 +37,13 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Metric | Verified Value | Gate |
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build -- -DwarningAsError=true` |
-| Formalized modules | `17` (`6` core + `10` Level-3/composite + `1` verifier) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `800` (`606` universal, `52` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Formalized modules | `18` (`7` core + `10` Level-3/composite + `1` verifier) | `results/axiom_audit.json` |
+| Public axiom-clean theorems | `821` (`623` universal, `52` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
-| Kernel-rejected negative controls | `29 / 29` (`NC01`–`NC29`) | `python3 tools/run_negative_controls.py --check` |
+| Kernel-rejected negative controls | `33 / 33` (`NC01`–`NC33`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional treaty & Rules of Court checks | `45 / 45` (`ECHR-A01`–`ECHR-A45`) | `python3 tools/verify_treaty_anchors.py --check` |
-| Formal Blueprint matrix nodes | `11 / 11` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
-| v0.3.0 Verifier regression & fault-injection suite | `33 / 33` suites (16 CLI claim kinds across M1–M9 + 6-tier Authority + Treaty Registry v2.0.0 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
+| Formal Blueprint matrix nodes | `12 / 12` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
+| v0.4.0 Verifier regression & fault-injection suite | `36 / 36` suites (17 CLI claim kinds across M1–M9 + 6-tier Authority + Horty/Chapman Precedent Constraint + Treaty Registry v2.0.0 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
 | Exhaustive official HUDOC metadata catalog | `83,089` records (`29,507` judgments · `53,512` decisions · `70` advisory-opinion collection records: 24 opinion texts, 14 request/competence decisions, 32 legal summaries in ENG/FRE; 6-tier `originatingbody` hierarchy: `564` GC · `104` Plenary Court 1959–1994 · `42,733` Chamber · `70` AO · `28,295` Committee · `11,302` former Commission 1955–1998 · `21` unclassified, `1955-09-23` to `2026-12-10`) | `results/hudoc_catalog_manifest.json` |
 | Pan-European Treaty Registry (`v2.0.0`) | `46` active CoE States + former party `RUS` (`2022-09-16` cessation), `316/316` exact-day bindings (`0` `status_only`), `230` official reservations/declarations, `83` Art. 56 territorial extensions (cross-verified via `verdragenbank.overheid.nl` & UNTS Reg. No. 2889) | `python3 tools/build_treaty_registry.py --validate` |
 | Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
@@ -72,15 +72,16 @@ A common first-glance misconception about legal formalization is that it reduces
 | Core | `Echr.Core.Partial` | Information-order monotonicity (`TriBool.infoLe`, `StatusTag.infoLe`), orthogonal `AuditVerdict` meta-layer | 30 | — |
 | Core | `Echr.Core.Authority` | 6-tier ECtHR formation hierarchy (`GC`, `PL_COURT`, `CH`, `AO`, `CM`, `COMM`), Art. 28/30/43/44 & P16 Art. 5 | 13 | `NC28` |
 | Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
+| P1 | `Echr.Core.Precedent` | Horty directional dimension/reason model + *Chapman* § 70, strict `< t` temporal filter, Authority-gated GC departures, 15 HUDOC precedents | 17 | `NC30`–`NC33` |
 | Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, paragraph derogability | 6 | — |
 | M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Belilos*, *Silih*/*Janowiec*, *Quark Fishing* | 92 | `NC01`–`NC02`, `NC25`, `NC29` |
 | M2 | `Echr.Reasoning.AdmissibilityDefeasible` | Arts. 34–35, 4/6-month rule (*Orhan*), COVID extensions (*Saakashvili*/*Kryuk*/*Hajili*), Rule 47 | 78 | `NC03`–`NC05` |
 | M3 | `Echr.Reasoning.DerogationAbuseDefeasible` | Arts. 15–18, non-derogable hard core, *Perincek*/*Piermont*, *Merabishvili*/*Demirtas No. 2* | 72 | `NC06`–`NC08` |
 | M4 | `Echr.Reasoning.RemediesExecutionDefeasible` | Rule 39, Art. 37 / Rule 43, Art. 41 / Rule 60, Art. 30 / Rule 72, Art. 43, Art. 46 / Rule 61, P16 | 72 | `NC09`–`NC10` |
 | M5 | `Echr.Reasoning.Articles2to4Defeasible` | Arts. 2, 3, 4, Protocols 6 & 13 (*McCann*, *Osman*, *Bouyid*, *Gafgen*, *Saadi*, *Ocalan*, *S.M.*) | 61 | `NC11`–`NC13` |
-| M6 | `Echr.Reasoning.Article5Defeasible` | Art. 5 §§ 1–5 (*Guzzardi*, *Austin*, *S., V. and A.*, *Brogan*, *Medvedyev*, *Alparslan Altan*) | 59 | `NC14`–`NC15` |
+| M6 | `Echr.Reasoning.Article5Defeasible` | Art. 5 §§ 1–5 (*Guzzardi*, *Austin*, *S., V. and A.*, *Brogan*, *Medvedyev*, *Alparslan Altan*), `evalArt5ObjectiveOnly` lock | 62 | `NC14`–`NC15` |
 | M7 | `Echr.Reasoning.Articles6and7Defeasible` | Arts. 6 & 7 (*Engel*, *Eskelinen*, *Astradsson*, *Allen*, *Salduz*/*Beuze*, *Scoppola No. 2*, *Kononov*) | 61 | `NC16`–`NC18` |
-| M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), objective-only & Art. 17 locks | 81 | `NC19`–`NC21`, `NC26` |
+| M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), objective-only & Art. 17 locks | 82 | `NC19`–`NC21`, `NC26` |
 | M9 | `Echr.Reasoning.Articles13_14_ProtocolsDefeasible` | Arts. 12–14 & Protocols 1, 4, 7, 12, date-derived `deriveProtocolBinding`, objective-only locks | 87 | `NC22`–`NC24` |
 | V2 | `Echr.Reasoning.Composite` & `Echr.Verify` | Vertical A (M3×M6×M2×M4) & Vertical B (M5×M4×M9×M2+M8) composite theorems + zero-default JSON CLI verifier | 14 | `NC27` |
 
@@ -104,7 +105,7 @@ For step-by-step instructions and artifact details, see [REPRODUCE.md](REPRODUCE
 
 ```text
 lean-echr/
-├── .github/workflows/ci.yml           # Full Lean 4 + axiom + NC + treaty-text + Blueprint + v0.3.0 verifier CI
+├── .github/workflows/ci.yml           # Full Lean 4 + axiom + NC + treaty-text + Blueprint + v0.4.0 verifier CI
 ├── data/
 │   ├── corpus/                        # Official Council of Europe texts + SHA-256 provenance
 │   ├── hudoc_complete_catalog.json.gz # Exhaustive 83,089-record official HUDOC catalog (6-tier originatingbody, 1955-2026)

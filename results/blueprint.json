@@ -2,14 +2,14 @@
   "generatedDate": "2026-12-13",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
-    "totalNodes": 11,
-    "totalModules": 17,
+    "totalNodes": 12,
+    "totalModules": 18,
     "reasoningModules": 9,
-    "totalPublicTheorems": 800,
-    "universalTheorems": 606,
-    "concreteCaseTheorems": 194,
+    "totalPublicTheorems": 821,
+    "universalTheorems": 623,
+    "concreteCaseTheorems": 198,
     "zeroAxiomTheorems": 52,
-    "totalNegativeControls": 29,
+    "totalNegativeControls": 33,
     "totalTreatyAnchors": 45,
     "allClean": true
   },
@@ -567,7 +567,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 59,
+      "theoremCount": 62,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -704,7 +704,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 81,
+      "theoremCount": 82,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -809,6 +809,102 @@
         {
           "module": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
           "theorem": "a_and_b_v_norway_gc_reading_divergence",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "bp-precedent",
+      "code": "P1",
+      "level": "L2-Precedent",
+      "category": "precedent_reasoning",
+      "titleEn": "Case-Based Precedent Constraint & Temporal Evolution (Horty + Chapman § 70)",
+      "titleTr": "Olay Temelli Emsal Kisiti ve Zamansal Evrim (Horty + Chapman § 70)",
+      "summaryEn": "Horty directional dimension/reason model of Strasbourg precedent layered directly on top of Echr.Core.Authority and MarginOfAppreciation scrutiny width. Enforces strict `< t` temporal non-leakage, *a fortiori* monotonicity, zero silent precedent elimination, *Chapman v. UK* [GC] § 70 tension preservation (`.undet` open texture), base-verdict/hard-violation preservation, and Authority-gated Grand Chamber departures across 15 HUDOC-verified Art. 10 & Art. 5 § 3 precedents.",
+      "summaryTr": "Echr.Core.Authority kurumsal hiyerarsisi ve MarginOfAppreciation inceleme genisligi uzerine kurulu Horty yonlu boyut/gerekce modeli. Kesin `< t` zamansal sizintisizlik, *a fortiori* monotonluk, sifir sessiz eleme, *Chapman* [GC] § 70 gerilimi (`.undet`), temel ihlal korumasi ve Authority kapili Buyuk Daire ayrilma kayitlarini 15 HUDOC dogrulamali m. 10 ve m. 5 § 3 emsaliyle birlikte kanitlar.",
+      "provisions": [
+        "Art. 5 § 3",
+        "Art. 10 § 2",
+        "Art. 30",
+        "Art. 43",
+        "Rule 72 § 2"
+      ],
+      "landmarkCases": [
+        "Chapman v. the United Kingdom [GC]",
+        "Cumpana and Mazare v. Romania [GC]",
+        "Morice v. France [GC]",
+        "Delfi AS v. Estonia [GC]",
+        "Buzadji v. the Republic of Moldova [GC]"
+      ],
+      "leanModules": [
+        "Echr.Core.Precedent"
+      ],
+      "negativeControls": [
+        "NC30",
+        "NC31",
+        "NC32",
+        "NC33"
+      ],
+      "treatyAnchors": [],
+      "dependsOn": [
+        "bp-core"
+      ],
+      "theoremCount": 17,
+      "axiomClean": true,
+      "keyTheorems": [
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "evalAt_temporal_no_future_leakage_case",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "evalAt_temporal_no_future_leakage_departure",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "evalAt_a_fortiori_and_fact_preservation",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "evalAt_gc_departure_preserves_history",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "evalAt_preserves_all_conflicting_precedents",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "evalAt_preserves_base_verdict_and_open_texture",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "authority_gates_precedent_departure",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "witness_cumpana_art43_temporal_evolution",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "witness_morice_art43_strict_lt_flip",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "witness_spoofed_departure_rejected",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "witness_hard_violation_never_rescued_by_state_precedent",
           "verified": true
         }
       ]

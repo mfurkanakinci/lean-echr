@@ -21,6 +21,7 @@ import Echr.Core.Date
 import Echr.Core.Verdict
 import Echr.Core.Partial
 import Echr.Core.Authority
+import Echr.Core.Precedent
 import Echr.Core.Corpus
 import Echr.Reasoning.JurisdictionAttributionDefeasible
 import Echr.Reasoning.AdmissibilityDefeasible
@@ -596,7 +597,8 @@ private def decodeCandidateAim (fieldName : String) (s : String) : Except String
   | "territorialIntegrity" | "territorial_integrity" => .ok .territorialIntegrity
   | "publicSafety" | "public_safety" => .ok .publicSafety
   | "economicWellBeingOfCountry" | "economic_well_being" => .ok .economicWellBeingOfCountry
-  | "preventionOfDisorderOrCrime" | "prevention_of_disorder_or_crime" => .ok .preventionOfDisorderOrCrime
+  | "preventionOfDisorderOrCrime" | "prevention_of_disorder_or_crime"
+  | "preventionOfCrime" | "prevention_of_crime" => .ok .preventionOfDisorderOrCrime
   | "protectionOfPublicOrder" | "public_order" => .ok .protectionOfPublicOrder
   | "protectionOfHealthOrMorals" | "health_or_morals" => .ok .protectionOfHealthOrMorals
   | "protectionOfRightsAndFreedomsOfOthers" | "rights_of_others" => .ok .protectionOfRightsAndFreedomsOfOthers
@@ -890,9 +892,41 @@ private def verifyArt9Objective (claimId : String) (obj : Json) : Except String 
       } ic
   return (av, [])
 
+private def decodeArt10SpeechCategory (obj : Json) : Except String (Art10SpeechCategory × String) := do
+  match ← getOptString obj "speechCategory" with
+  | none => .ok (.artisticOrAcademic, "artistic_or_academic")
+  | some raw =>
+    match raw.trimAscii.toString.toLower with
+    | "political_or_public_interest_press" | "political" | "press" =>
+      .ok (.politicalOrPublicInterestPress, "political_or_public_interest_press")
+    | "artistic_or_academic" | "artistic" | "academic" =>
+      .ok (.artisticOrAcademic, "artistic_or_academic")
+    | "commercial" =>
+      .ok (.commercial, "commercial")
+    | "hate_speech_allegation" | "hate_speech" =>
+      .ok (.hateSpeechAllegation, "hate_speech_allegation")
+    | "intermediary_platform_liability" | "intermediary" | "delfi" =>
+      let c : DelfiIntermediaryCriteria := {
+        contextManifestlyUnlawfulHateOrViolence := ← getTriBool obj "contextManifestlyUnlawfulHateOrViolence"
+        intermediaryPreventiveMeasuresInsufficient := ← getTriBool obj "intermediaryPreventiveMeasuresInsufficient"
+        actualAuthorLiabilityUnfeasible := ← getTriBool obj "actualAuthorLiabilityUnfeasible"
+        sanctionModerateNotChilling := ← getTriBool obj "sanctionModerateNotChilling"
+      }
+      .ok (.intermediaryPlatformLiability c, "intermediary_platform_liability")
+    | "public_interest_access_to_information" | "access_to_information" | "magyar_helsinki" =>
+      let c : MagyarHelsinkiCriteria := {
+        purposeOfRequestContributesToPublicDebate := ← getTriBool obj "purposeOfRequestContributesToPublicDebate"
+        natureOfInfoMeetsPublicInterestTest := ← getTriBool obj "natureOfInfoMeetsPublicInterestTest"
+        roleOfApplicantSocialWatchdog := ← getTriBool obj "roleOfApplicantSocialWatchdog"
+        informationReadyAndAvailable := ← getTriBool obj "informationReadyAndAvailable"
+      }
+      .ok (.publicInterestAccessToInformation c, "public_interest_access_to_information")
+    | other => .error s!"Field 'speechCategory': unsupported Art. 10 speechCategory '{other}'"
+
 private def verifyArt10Objective (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
   let asserted ← decodeAssertedConclusion claimId "art10_objective" false obj
   let ic ← getStringList obj "internalContradictions"
+  let (speechCat, speechCatCode) ← decodeArt10SpeechCategory obj
   let interf ← getTriBool obj "interference"
   let art17 ← getTriBool obj "art17DestructionOfRightsAimed"
   let domLaw ← getTriBool obj "domesticLegalBasis"
@@ -907,10 +941,12 @@ private def verifyArt10Objective (claimId : String) (obj : Json) : Except String
   let prop ← getTriBool obj "proportionateMeasure"
   let art18 ← getTriBool obj "ulteriorPurposeArt18"
   let broadcast ← getBoolOrFalse obj "broadcastingLicensing"
+  let priorRestraint ← getBoolOrFalse obj "priorRestraintOrChillingCriminalSanction"
   let baseInp : Art10Input := {
-    speechCategory := .artisticOrAcademic
+    speechCategory := speechCat
     interference := interf
     art17DestructionOfRightsAimed := art17
+    priorRestraintOrChillingCriminalSanction := priorRestraint
     domesticLegalBasis := domLaw
     lawAccessibleAndForeseeable := quality
     invokedAim := aim
@@ -923,7 +959,7 @@ private def verifyArt10Objective (claimId : String) (obj : Json) : Except String
   let av :=
     match aimStrOpt with
     | none =>
-      if domLaw == .no || art17 == .yes then
+      if interf == .no || domLaw == .no || art17 == .yes then
         auditArt10Objective Echr.Reasoning.Articles8to11Defeasible.r_orthodox asserted baseInp ic
       else
         let v0 := evalArt10ObjectiveOnly Echr.Reasoning.Articles8to11Defeasible.r_orthodox baseInp
@@ -932,7 +968,7 @@ private def verifyArt10Objective (claimId : String) (obj : Json) : Except String
           ["evalArt10ObjectiveOnly_ignores_supplied_balancing"]
     | some _ =>
       auditArt10Objective Echr.Reasoning.Articles8to11Defeasible.r_orthodox asserted baseInp ic
-  return (av, [])
+  return (av, [("speechCategory", toJson speechCatCode)])
 
 private def verifyArt15Derogation (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
   let asserted ← decodeAssertedConclusion claimId "art15_derogation" false obj
@@ -2002,6 +2038,212 @@ private def verifyP7Art4NeBisInIdem (claimId : String) (obj : Json) : Except Str
       let av := auditFromVerdict .applicable asserted v ic v.violations thms
       return (av, [("derivedBinding", toJson "bound_at_relevant_date")])
 
+private def normalizePrecedentArticle (s : String) : Except String String :=
+  match s.trimAscii.toString.toLower with
+  | "art.10" | "art10" | "article 10" | "10" => .ok "Art.10"
+  | "art.5§3" | "art5_3" | "art.5_3" | "article 5 § 3" | "5-3" => .ok "Art.5§3"
+  | other => .error s!"Field 'article': unsupported precedent_constraint article '{other}' (supported: Art.10, Art.5§3)"
+
+private def decodeDimensionVal (specs : List Echr.Core.Precedent.DimensionSpec) (article : String)
+    (dimId : String) (j : Json) : Except String Echr.Core.Precedent.DimAssignment := do
+  let sp ←
+    match Echr.Core.Precedent.lookupSpec specs dimId with
+    | some sp =>
+      if sp.article == article then .ok sp
+      else .error s!"Dimension '{dimId}' belongs to '{sp.article}', not '{article}'"
+    | none => .error s!"Unknown precedent dimension '{dimId}' for '{article}'"
+  let v : Echr.Core.Precedent.DimensionVal ←
+    match j with
+    | Json.str s =>
+      match s.trimAscii.toString.toLower with
+      | "unknown" | "" => .ok .unknown
+      | "not_applicable" | "notapplicable" | "na" => .ok .notApplicable
+      | other => .error s!"Dimension '{dimId}': unsupported string value '{other}' (expected integer 0..{sp.maxLevel}, 'not_applicable', or 'unknown')"
+    | Json.num n =>
+      if n.exponent == 0 && n.mantissa >= 0 then
+        let k := n.mantissa.toNat
+        if k <= sp.maxLevel then .ok (.known k)
+        else .error s!"Dimension '{dimId}': level {k} exceeds schema maxLevel {sp.maxLevel}"
+      else
+        .error s!"Dimension '{dimId}': expected non-negative integer 0..{sp.maxLevel}"
+    | Json.null => .ok .unknown
+    | _ => .error s!"Dimension '{dimId}': expected integer 0..{sp.maxLevel}, 'not_applicable', or 'unknown'"
+  return { dimId := dimId, val := v }
+
+private def decodeExtraDeparture (idx : Nat) (j : Json) : Except String Echr.Core.Precedent.DepartureRecord := do
+  let depId := (← getOptString j "departureId").getD s!"extra_dep_{idx + 1}"
+  let departingCaseId ←
+    match ← getOptString j "departingCaseId" with
+    | some s => if s.isEmpty then .error s!"extraDepartures[{idx}]: empty departingCaseId" else .ok s
+    | none => .error s!"extraDepartures[{idx}]: missing departingCaseId"
+  let departedCaseId ←
+    match ← getOptString j "departedCaseId" with
+    | some s => if s.isEmpty then .error s!"extraDepartures[{idx}]: empty departedCaseId" else .ok s
+    | none => .error s!"extraDepartures[{idx}]: missing departedCaseId"
+  let departingFormation ←
+    match ← getOptString j "departingFormation" with
+    | some s => decodeFormationTier "departingFormation" s
+    | none => .error s!"extraDepartures[{idx}]: missing departingFormation"
+  let departingDocKind ←
+    match ← getOptString j "departingDocKind" with
+    | none => .ok .judgment
+    | some s => decodeDocumentKind "departingDocKind" s
+  let departureDate ←
+    match ← getOptDate j "departureDate" with
+    | some d => .ok d
+    | none => .error s!"extraDepartures[{idx}]: missing departureDate"
+  let sameApp ← getTriBool j "sameApplication"
+  let sameProc ←
+    match ← getOptString j "sameApplicationProceeding" with
+    | none => .ok .unknownProceeding
+    | some s => decodeSameAppProceeding "sameApplicationProceeding" s
+  let within3m ← getTriBool j "art43ReferralWithin3Months"
+  let sameIssue ← getTriBool j "sameLegalIssue"
+  let explicitReasoned ← getBoolOrFalse j "explicitReasonedDeparture"
+  let paraRef := (← getOptString j "paragraphRef").getD ""
+  return {
+    departureId := depId
+    departingCaseId := departingCaseId
+    departedCaseId := departedCaseId
+    departingFormation := departingFormation
+    departingDocKind := departingDocKind
+    departureDate := departureDate
+    sameApplication := sameApp
+    sameApplicationProceeding := sameProc
+    art43ReferralWithin3Months := within3m
+    sameLegalIssue := sameIssue
+    explicitReasonedDeparture := explicitReasoned
+    paragraphRef := paraRef
+  }
+
+private def marginToCode : Echr.Core.Defeasible.MarginOfAppreciation → String
+  | .narrow   => "narrow"
+  | .moderate => "moderate"
+  | .wide     => "wide"
+
+private def statusCode : StatusTag → String
+  | .sat   => "sat"
+  | .viol  => "viol"
+  | .undet => "undet"
+  | .conf  => "conf"
+
+private def pad2 (n : Nat) : String :=
+  if n < 10 then s!"0{n}" else toString n
+
+private def pad4 (n : Nat) : String :=
+  if n < 10 then s!"000{n}"
+  else if n < 100 then s!"00{n}"
+  else if n < 1000 then s!"0{n}"
+  else toString n
+
+private def fmtIsoDate (d : SimpleDate) : String :=
+  s!"{pad4 d.year}-{pad2 d.month}-{pad2 d.day}"
+
+private def verifyPrecedentConstraint (claimId : String) (obj : Json) :
+    Except String (AuditVerdict × List (String × Json)) := do
+  let asserted ← decodeAssertedConclusion claimId "precedent_constraint" false obj
+  let ic ← getStringList obj "internalContradictions"
+  let artRaw ←
+    match ← getOptString obj "article" with
+    | some s => .ok s
+    | none => .error s!"Claim '{claimId}': missing required field 'article'"
+  let article ← normalizePrecedentArticle artRaw
+  let qDateOpt ← getOptDate obj "queryDate"
+  let dims : List Echr.Core.Precedent.DimAssignment ←
+    match getOptJson obj "dimensions" with
+    | none => .ok []
+    | some (Json.obj kvs) =>
+      kvs.toList.mapM fun (k, v) =>
+        decodeDimensionVal Echr.Core.Precedent.defaultStrasbourgCaseBase.specs article k v
+    | some _ => .error s!"Claim '{claimId}': field 'dimensions' must be a JSON object"
+  let extraDeps : List Echr.Core.Precedent.DepartureRecord ←
+    match getOptJson obj "extraDepartures" with
+    | none => .ok []
+    | some (Json.arr arr) =>
+      let mut out : List Echr.Core.Precedent.DepartureRecord := []
+      let mut k : Nat := 0
+      for item in arr.toList do
+        let d ← decodeExtraDeparture k item
+        out := out ++ [d]
+        k := k + 1
+      .ok out
+    | some _ => .error s!"Claim '{claimId}': field 'extraDepartures' must be a JSON array"
+  let baseVerdict : Verdict ←
+    match ← getOptString obj "baseVerdictStatus" with
+    | none | some "sat" => .ok Verdict.mkSat
+    | some "viol" =>
+      let code := (← getOptString obj "baseViolationCode").getD s!"{article}:base_treaty_violation"
+      .ok (Verdict.mkViol code)
+    | some "undet_open_texture" =>
+      .ok (Verdict.mkOpenTexture (.custom s!"{article}:base_judicial_balancing_required"))
+    | some "undet_missing" =>
+      .ok (Verdict.mkMissing s!"{article}:base_missing_fact")
+    | some other => .error s!"Claim '{claimId}': unsupported baseVerdictStatus '{other}'"
+  let cb : Echr.Core.Precedent.CaseBase := {
+    Echr.Core.Precedent.defaultStrasbourgCaseBase with
+    departures := Echr.Core.Precedent.defaultStrasbourgCaseBase.departures ++ extraDeps
+  }
+  match qDateOpt with
+  | none =>
+    let v := Verdict.and baseVerdict (Verdict.mkMissing "Precedent:query_date_fact")
+    let av := auditFromVerdict .applicable asserted v ic v.violations
+      ["evalAt_temporal_no_future_leakage_case"]
+    return (av, [
+      ("article", toJson article),
+      ("precedentStatus", toJson "unconstrained"),
+      ("supportingApplicant", Json.arr #[]),
+      ("supportingState", Json.arr #[]),
+      ("excludedCount", toJson cb.cases.length),
+      ("effectiveScrutiny", toJson "moderate")
+    ])
+  | some qDate =>
+    let q : Echr.Core.Precedent.TargetCase := { article := article, dims := dims }
+    let res := Echr.Core.Precedent.evalAt cb qDate q baseVerdict
+    let anyKnownDim := dims.any fun d =>
+      match d.val with
+      | .known _ | .notApplicable => true
+      | .unknown => false
+    let auditV : Verdict :=
+      match res.combinedVerdict.status with
+      | .viol | .conf => res.combinedVerdict
+      | .undet => res.combinedVerdict
+      | .sat =>
+        match res.precedentStatus with
+        | .constrainedApplicant =>
+          Verdict.mkViol "Precedent:constrained_toward_violation_by_a_fortiori_precedent"
+        | .constrainedState =>
+          Verdict.mkSat
+        | .chapmanTension =>
+          res.combinedVerdict
+        | .unconstrained =>
+          if !anyKnownDim then
+            Verdict.mkMissing "Precedent:dimension_facts"
+          else
+            Verdict.mkOpenTexture (.custom "Precedent:no_a_fortiori_precedent_constrains_target")
+    let thms : List String :=
+      let baseThms := [
+        "evalAt_temporal_no_future_leakage_case",
+        "evalAt_preserves_all_conflicting_precedents",
+        "evalAt_preserves_base_verdict_and_open_texture"
+      ]
+      if !extraDeps.isEmpty then baseThms ++ ["authority_gates_precedent_departure", "evalAt_gc_departure_preserves_history"]
+      else baseThms
+    let av := auditFromVerdict .applicable asserted auditV ic auditV.violations thms
+    let exclJson := res.excluded.map fun e =>
+      Json.mkObj [("caseId", toJson e.caseId), ("reason", toJson e.reason)]
+    return (av, [
+      ("article", toJson article),
+      ("queryDate", toJson (fmtIsoDate qDate)),
+      ("precedentStatus", toJson res.precedentStatus.toCode),
+      ("baseVerdictStatus", toJson (statusCode res.baseVerdict.status)),
+      ("combinedVerdictStatus", toJson (statusCode res.combinedVerdict.status)),
+      ("supportingApplicant", Json.arr (res.supportingApplicant.map toJson).toArray),
+      ("supportingState", Json.arr (res.supportingState.map toJson).toArray),
+      ("excludedCount", toJson res.excluded.length),
+      ("excluded", Json.arr exclJson.toArray),
+      ("effectiveScrutiny", toJson (marginToCode res.effectiveScrutiny))
+    ])
+
 /-! ### 6. Top-Level Batch Claim Runner -/
 
 /-- Run verification over one JSON claim object. Unknown claim kinds fail cleanly (exit 1). -/
@@ -2029,6 +2271,7 @@ def verifySingleClaim (idx : Nat) (j : Json) : Except String (AuditEntailment ×
     | "p7_art4_ne_bis_in_idem" => verifyP7Art4NeBisInIdem claimId j
     | "protocol_binding" => verifyProtocolBinding claimId j
     | "precedent_authority" => verifyPrecedentAuthority claimId j
+    | "precedent_constraint" => verifyPrecedentConstraint claimId j
     | other =>
       .error s!"Claim '{claimId}': unknown claim kind '{other}'"
   return (av.entailment, auditResultToJson claimId kind av extra)
@@ -2062,7 +2305,7 @@ def runVerifyJson (rawInput : String) : Except String (UInt32 × String) := do
   let exitCode : UInt32 :=
     if nContradicted > 0 || nPremature > 0 then 2 else 0
   let out := Json.mkObj [
-    ("schemaVersion", toJson "0.3.0"),
+    ("schemaVersion", toJson "0.4.0"),
     ("engine", toJson "lean-echr"),
     ("exitCode", toJson exitCode.toNat),
     ("summary", Json.mkObj [

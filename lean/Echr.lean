@@ -3,6 +3,7 @@ import Echr.Core.Verdict
 import Echr.Core.Partial
 import Echr.Core.Authority
 import Echr.Core.Defeasible
+import Echr.Core.Precedent
 import Echr.Core.Corpus
 import Echr.Reasoning.JurisdictionAttributionDefeasible
 import Echr.Reasoning.AdmissibilityDefeasible

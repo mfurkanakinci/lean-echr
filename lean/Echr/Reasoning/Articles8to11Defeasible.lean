@@ -2289,10 +2289,11 @@ def stripEvaluativeArt9 (inp : Art9Input) : Art9Input :=
 
 /-- Strip all evaluative judicial-balancing fields from `Art10Input`, including
     evaluative *Delfi* intermediary-liability factors (`contextManifestlyUnlawfulHateOrViolence`,
-    `intermediaryPreventiveMeasuresInsufficient`, `sanctionModerateNotChilling`) when
-    `speechCategory` is `.intermediaryPlatformLiability`, and preventing callers from
-    smuggling an evaluative Art. 17 guillotine (`art17DestructionOfRightsAimed = .yes`)
-    to bypass Art. 10 § 2 legality and closed-aim gates. -/
+    `intermediaryPreventiveMeasuresInsufficient`, `sanctionModerateNotChilling`),
+    evaluative *Magyar Helsinki* access-to-information factors (`purposeOfRequestContributesToPublicDebate`,
+    `natureOfInfoMeetsPublicInterestTest`) so callers cannot force an out-of-scope `.sat`
+    bypass over hard legality violations, and preventing callers from smuggling an evaluative
+    Art. 17 guillotine (`art17DestructionOfRightsAimed = .yes`). -/
 def stripEvaluativeArt10 (inp : Art10Input) : Art10Input :=
   let cleanedCat :=
     match inp.speechCategory with
@@ -2302,6 +2303,11 @@ def stripEvaluativeArt10 (inp : Art10Input) : Art10Input :=
           contextManifestlyUnlawfulHateOrViolence := .unknown
           intermediaryPreventiveMeasuresInsufficient := .unknown
           sanctionModerateNotChilling := .unknown }
+    | .publicInterestAccessToInformation c =>
+      .publicInterestAccessToInformation
+        { c with
+          purposeOfRequestContributesToPublicDebate := .unknown
+          natureOfInfoMeetsPublicInterestTest := .unknown }
     | other => other
   let cleanedArt17 :=
     match inp.art17DestructionOfRightsAimed with
@@ -2436,5 +2442,20 @@ theorem evalArt10ObjectiveOnly_blocks_art17_smuggling
     (evalArt10ObjectiveOnly r { inp with art17DestructionOfRightsAimed := .yes }).status = .undet := by
   simp [evalArt10ObjectiveOnly, stripEvaluativeArt10, evalArt10, hInt,
         Verdict.mkOpenTexture, Verdict.mkUndet]
+
+/-- **Universal *Magyar Helsinki* Evaluative Scope Lock**: `evalArt10ObjectiveOnly` is
+    mathematically invariant to caller-supplied `purposeOfRequestContributesToPublicDebate`
+    and `natureOfInfoMeetsPublicInterestTest` values, preventing callers from forcing
+    out-of-scope `.sat` to bypass Art. 10 § 2 legality/aim gates. -/
+theorem evalArt10ObjectiveOnly_ignores_magyar_helsinki_evaluative
+    (r : Articles8to11Reading) (inp : Art10Input) (c : MagyarHelsinkiCriteria)
+    (p1 p2 n1 n2 : TriBool) :
+    let c1 : MagyarHelsinkiCriteria :=
+      { c with purposeOfRequestContributesToPublicDebate := p1, natureOfInfoMeetsPublicInterestTest := n1 }
+    let c2 : MagyarHelsinkiCriteria :=
+      { c with purposeOfRequestContributesToPublicDebate := p2, natureOfInfoMeetsPublicInterestTest := n2 }
+    evalArt10ObjectiveOnly r { inp with speechCategory := .publicInterestAccessToInformation c1 } =
+    evalArt10ObjectiveOnly r { inp with speechCategory := .publicInterestAccessToInformation c2 } := by
+  rfl
 
 end Echr.Reasoning.Articles8to11Defeasible

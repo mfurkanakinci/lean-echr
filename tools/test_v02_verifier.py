@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Automated regression & controlled fault-injection test suite for lean-echr v0.3.0:
-  - Layer 2 compiled `echr verify` (16 claim kinds, zero-default wire decoding, Vertical A + Vertical B)
+"""Automated regression & controlled fault-injection test suite for lean-echr v0.4.0:
+  - Layer 2 compiled `echr verify` (17 claim kinds, zero-default wire decoding, Vertical A + Vertical B + Echr.Core.Precedent)
   - Layer 1 Treaty Registry v2.0.0 (`data/treaty_registry.json`, 46 active CoE States + Russia, 316 exact-day bindings)
   - Layer 1 Complete HUDOC Citation Checker (`data/hudoc_complete_catalog.json.gz`, 83,089 records, 6-tier `originatingbody` hierarchy)
   - Covers every P0 and P1 security/soundness boundary (protocol ratifications,
     authoritative treaty overrides, single-record HUDOC matching, authority ID integrity,
+    precedent non-leakage & anti-spoofing departures, Magyar Helsinki objective-only lock,
     theorem name integrity, CLI usage errors).
 """
 import gzip
@@ -1740,7 +1741,408 @@ def main():
     assert by_cit["cgas_ch_superseded_by_gc_inadmissible"]["status"] == "mismatch", f"Got {by_cit['cgas_ch_superseded_by_gc_inadmissible']}"
     passed += 1
 
-    print(f"OK: {passed}/33 v0.3.0 verifier regression & fault-injection suites PASSED.")
+    # Test 34 (v0.4.0): precedent_constraint temporal evolution (Cumpana Art. 43 + Buzadji [GC] strict < t departure)
+    cumpana_dims = {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 4,
+        "art10_factual_basis_good_faith": 3,
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 2,
+    }
+    morice_dims = {
+        "art10_speech_public_interest": 3,
+        "art10_sanction_severity": 3,
+        "art10_factual_basis_good_faith": 2,
+        "art10_hate_violence_incitement": 0,
+        "art10_domestic_balancing_quality": 2,
+    }
+    wemhoff_dims = {
+        "art5_3_custody_duration_band": 3,
+        "art5_3_individualised_reasons": 2,
+        "art5_3_alternatives_considered": 1,
+        "art5_3_special_diligence": 2,
+    }
+    buzadji_dims = {
+        "art5_3_custody_duration_band": 2,
+        "art5_3_individualised_reasons": 1,
+        "art5_3_alternatives_considered": 0,
+        "art5_3_special_diligence": 1,
+    }
+    # Automated 15/15 HUDOC ground-truth check for every precedent in strasbourgCases
+    precedent_lean_src = open(os.path.join(ROOT, "lean", "Echr", "Core", "Precedent.lean"), encoding="utf-8").read()
+    import re
+    prec_blocks = re.findall(
+        r'caseId := "([^"]+)", hudocItemId := "([^"]+)",.*?article := "([^"]+)",.*?decisionDate := ⟨(\d+), (\d+), (\d+)⟩, formation := \.([a-zA-Z]+), holding := \.([a-zA-Z]+)',
+        precedent_lean_src,
+        flags=re.S,
+    )
+    assert len(prec_blocks) == 15, f"Expected 15 precedents in Precedent.lean, found {len(prec_blocks)}"
+    form_map = {"grandChamber": "GC", "plenaryCourt": "PL_COURT", "chamber": "CH"}
+    for cid_p, hid_p, art_p, y_p, m_p, d_p, f_p, h_p in prec_blocks:
+        rec = cat_by_id[hid_p]
+        iso_p = f"{int(y_p):04d}-{int(m_p):02d}-{int(d_p):02d}"
+        assert rec["d"] == iso_p, f"{cid_p}: date {iso_p} != HUDOC {rec['d']}"
+        assert rec["f"] == form_map[f_p], f"{cid_p}: formation {f_p} != HUDOC {rec['f']}"
+        art_code = "10" if art_p == "Art.10" else "5-3"
+        v_list = rec.get("v") or []
+        nv_list = rec.get("nv") or []
+        if h_p == "applicant":
+            assert any(x == art_code or x.startswith(art_code + "-") for x in v_list), f"{cid_p} ({hid_p}): expected violation of {art_code}, HUDOC v={v_list}"
+        else:
+            assert any(x == art_code or x.startswith(art_code + "-") for x in nv_list) and not any(x == art_code or x.startswith(art_code + "-") for x in v_list), f"{cid_p} ({hid_p}): expected non-violation of {art_code}, HUDOC v={v_list} nv={nv_list}"
+
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "cumpana_before_gc_tension",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2004-06-01",
+                "dimensions": cumpana_dims,
+            },
+            {
+                "claimId": "cumpana_after_gc_compliant_contradicted",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2005-01-15",
+                "dimensions": cumpana_dims,
+            },
+            {
+                "claimId": "cumpana_after_gc_violation_consistent",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "violation",
+                "article": "Art.10",
+                "queryDate": "2005-01-15",
+                "dimensions": cumpana_dims,
+            },
+            {
+                "claimId": "morice_day_before_state",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2015-04-22",
+                "dimensions": morice_dims,
+            },
+            {
+                "claimId": "morice_same_day_strict_lt_still_state",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2015-04-23",
+                "dimensions": morice_dims,
+            },
+            {
+                "claimId": "morice_day_after_flipped_applicant",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "violation",
+                "article": "Art.10",
+                "queryDate": "2015-04-24",
+                "dimensions": morice_dims,
+            },
+            {
+                "claimId": "wemhoff_ch_state_precedent",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.5§3",
+                "queryDate": "1980-01-01",
+                "dimensions": wemhoff_dims,
+            },
+            {
+                "claimId": "buzadji_applicant_precedent",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "violation",
+                "article": "Art.5§3",
+                "queryDate": "2016-07-06",
+                "dimensions": buzadji_dims,
+            },
+        ]
+    })
+    assert rc == 2
+    assert out["schemaVersion"] == "0.4.0"
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["cumpana_before_gc_tension"]["precedentStatus"] == "chapman_tension"
+    assert by_id["cumpana_before_gc_tension"]["entailment"] == "requires_judicial_assessment"
+    assert by_id["cumpana_before_gc_tension"]["combinedVerdictStatus"] == "undet"
+    assert by_id["cumpana_after_gc_compliant_contradicted"]["precedentStatus"] == "constrained_applicant"
+    assert by_id["cumpana_after_gc_compliant_contradicted"]["entailment"] == "contradicted"
+    assert "CUMPANA_GC_2004" in by_id["cumpana_after_gc_compliant_contradicted"]["supportingApplicant"]
+    assert "CUMPANA_CH_2003" not in by_id["cumpana_after_gc_compliant_contradicted"]["supportingState"]
+    assert by_id["cumpana_after_gc_violation_consistent"]["entailment"] == "consistent_with_model"
+    assert by_id["morice_day_before_state"]["precedentStatus"] == "constrained_state"
+    assert by_id["morice_day_before_state"]["entailment"] == "consistent_with_model"
+    assert by_id["morice_same_day_strict_lt_still_state"]["precedentStatus"] == "constrained_state"
+    assert by_id["morice_same_day_strict_lt_still_state"]["entailment"] == "consistent_with_model"
+    assert by_id["morice_day_after_flipped_applicant"]["precedentStatus"] == "constrained_applicant"
+    assert by_id["morice_day_after_flipped_applicant"]["entailment"] == "consistent_with_model"
+    assert "MORICE_GC_2015" in by_id["morice_day_after_flipped_applicant"]["supportingApplicant"]
+    assert by_id["wemhoff_ch_state_precedent"]["precedentStatus"] == "constrained_state"
+    assert "WEMHOFF_CH_1968" in by_id["wemhoff_ch_state_precedent"]["supportingState"]
+    assert by_id["buzadji_applicant_precedent"]["precedentStatus"] == "constrained_applicant"
+    assert "BUZADJI_GC_2016" in by_id["buzadji_applicant_precedent"]["supportingApplicant"]
+    passed += 1
+
+    # Test 35 (v0.4.0): Authority-gated departures, anti-spoofing guards, Theorem 5 base-verdict preservation & fail-closed validation
+    delfi_dims = {
+        "art10_speech_public_interest": 2,
+        "art10_sanction_severity": 1,
+        "art10_hate_violence_incitement": 3,
+        "art10_domestic_balancing_quality": 3,
+    }
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "chamber_cannot_depart_delfi_gc",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2024-01-01",
+                "dimensions": delfi_dims,
+                "extraDepartures": [{
+                    "departureId": "ILLEGAL_CH_DEP",
+                    "departingCaseId": "MORICE_CH_2013",
+                    "departedCaseId": "DELFI_GC_2015",
+                    "departingFormation": "CH",
+                    "departureDate": "2022-05-01",
+                    "sameApplication": "no",
+                    "sameLegalIssue": "yes",
+                    "explicitReasonedDeparture": True,
+                }],
+            },
+            {
+                "claimId": "spoofed_handyside_art46_rejected",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "violation",
+                "article": "Art.5§3",
+                "queryDate": "2024-01-01",
+                "dimensions": buzadji_dims,
+                "extraDepartures": [{
+                    "departureId": "SPOOF_HANDYSIDE_ART46",
+                    "departingCaseId": "HANDYSIDE_1976",
+                    "departedCaseId": "BUZADJI_GC_2016",
+                    "departingFormation": "GC",
+                    "departingDocKind": "judgment",
+                    "departureDate": "2022-05-01",
+                    "sameApplication": "no",
+                    "sameApplicationProceeding": "art46_4_infringement",
+                    "sameLegalIssue": "yes",
+                    "explicitReasonedDeparture": True,
+                }],
+            },
+            {
+                "claimId": "spoofed_decision_dockind_rejected",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2024-01-01",
+                "dimensions": delfi_dims,
+                "extraDepartures": [{
+                    "departureId": "SPOOF_DECISION_DEP",
+                    "departingCaseId": "PERINCEK_GC_2015",
+                    "departedCaseId": "DELFI_GC_2015",
+                    "departingFormation": "GC",
+                    "departingDocKind": "decision",
+                    "departureDate": "2015-10-15",
+                    "sameApplication": "no",
+                    "sameLegalIssue": "yes",
+                    "explicitReasonedDeparture": True,
+                }],
+            },
+            {
+                "claimId": "spoofed_invented_case_rejected",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2024-01-01",
+                "dimensions": delfi_dims,
+                "extraDepartures": [{
+                    "departureId": "SPOOF_INVENTED_DEP",
+                    "departingCaseId": "INVENTED_2021",
+                    "departedCaseId": "DELFI_GC_2015",
+                    "departingFormation": "GC",
+                    "departingDocKind": "judgment",
+                    "departureDate": "2021-01-01",
+                    "sameApplication": "no",
+                    "sameLegalIssue": "yes",
+                    "explicitReasonedDeparture": True,
+                }],
+            },
+            {
+                "claimId": "gc_authorized_departure_removes_delfi",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "none",
+                "article": "Art.10",
+                "queryDate": "2024-01-01",
+                "dimensions": delfi_dims,
+                "extraDepartures": [{
+                    "departureId": "VALID_GC_DEP",
+                    "departingCaseId": "PERINCEK_GC_2015",
+                    "departedCaseId": "DELFI_GC_2015",
+                    "departingFormation": "GC",
+                    "departingDocKind": "judgment",
+                    "departureDate": "2015-10-15",
+                    "sameApplication": "no",
+                    "sameLegalIssue": "yes",
+                    "explicitReasonedDeparture": True,
+                }],
+            },
+            {
+                "claimId": "hard_viol_never_rescued_by_delfi",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2020-01-01",
+                "dimensions": delfi_dims,
+                "baseVerdictStatus": "viol",
+                "baseViolationCode": "Art.10:no_domestic_legal_basis",
+            },
+            {
+                "claimId": "open_texture_never_collapsed_by_delfi",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2020-01-01",
+                "dimensions": delfi_dims,
+                "baseVerdictStatus": "undet_open_texture",
+            },
+            {
+                "claimId": "invalid_query_date_fail_closed",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2023-02-29",
+                "dimensions": delfi_dims,
+            },
+            {
+                "claimId": "empty_dims_fail_closed",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "compliant",
+                "article": "Art.10",
+                "queryDate": "2020-01-01",
+                "dimensions": {},
+            },
+        ]
+    })
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert "DELFI_GC_2015" in by_id["chamber_cannot_depart_delfi_gc"]["supportingState"]
+    assert "BUZADJI_GC_2016" in by_id["spoofed_handyside_art46_rejected"]["supportingApplicant"]
+    assert by_id["spoofed_handyside_art46_rejected"]["precedentStatus"] == "constrained_applicant"
+    assert "DELFI_GC_2015" in by_id["spoofed_decision_dockind_rejected"]["supportingState"]
+    assert "DELFI_GC_2015" in by_id["spoofed_invented_case_rejected"]["supportingState"]
+    assert "DELFI_GC_2015" not in by_id["gc_authorized_departure_removes_delfi"]["supportingState"]
+    assert by_id["hard_viol_never_rescued_by_delfi"]["precedentStatus"] == "constrained_state"
+    assert by_id["hard_viol_never_rescued_by_delfi"]["combinedVerdictStatus"] == "viol"
+    assert by_id["hard_viol_never_rescued_by_delfi"]["entailment"] == "contradicted"
+    assert by_id["open_texture_never_collapsed_by_delfi"]["combinedVerdictStatus"] == "undet"
+    assert by_id["open_texture_never_collapsed_by_delfi"]["entailment"] == "requires_judicial_assessment"
+    assert by_id["invalid_query_date_fail_closed"]["entailment"] == "premature_conclusion"
+    assert "Precedent:invalid_query_date" in by_id["invalid_query_date_fail_closed"]["missingFacts"]
+    assert by_id["empty_dims_fail_closed"]["entailment"] == "premature_conclusion"
+    assert "Precedent:dimension_facts" in by_id["empty_dims_fail_closed"]["missingFacts"]
+    # Invalid dimension level / unknown dimension / cross-article dimension MUST fail cleanly (exit 1)
+    for bad_dims in (
+        {"art10_speech_public_interest": 99},
+        {"fabricated_dim": 1},
+        {"art5_3_custody_duration_band": 2},
+    ):
+        rc_bad, _, _ = run_lean_raw(json.dumps({
+            "claims": [{
+                "claimId": "bad_dim",
+                "kind": "precedent_constraint",
+                "assertedConclusion": "none",
+                "article": "Art.10",
+                "queryDate": "2020-01-01",
+                "dimensions": bad_dims,
+            }]
+        }))
+        assert rc_bad == 1, f"Expected exit 1 for {bad_dims}, got {rc_bad}"
+    passed += 1
+
+    # Test 36 (v0.4.0): art10_objective speechCategory decoding, Magyar Helsinki evaluative lock & prevention_of_crime aim
+    rc, out, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "art10_political_prevention_of_crime",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "political_or_public_interest_press",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "prevention_of_crime",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateMeasure": "yes",
+            },
+            {
+                "claimId": "art10_delfi_cat_objective_locked",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "intermediary_platform_liability",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "reputation_or_rights_of_others",
+                "aimFactuallyGenuine": "yes",
+                "actualAuthorLiabilityUnfeasible": "yes",
+                "contextManifestlyUnlawfulHateOrViolence": "no",
+                "sanctionModerateNotChilling": "no",
+            },
+            {
+                "claimId": "art10_magyar_helsinki_missing_info_ready",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "public_interest_access_to_information",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "purposeOfRequestContributesToPublicDebate": "yes",
+                "natureOfInfoMeetsPublicInterestTest": "yes",
+                "roleOfApplicantSocialWatchdog": "yes",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "confidential_info",
+                "aimFactuallyGenuine": "yes",
+            },
+            {
+                "claimId": "art10_magyar_helsinki_no_bypass_on_no_law",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "public_interest_access_to_information",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "purposeOfRequestContributesToPublicDebate": "no",
+                "natureOfInfoMeetsPublicInterestTest": "no",
+                "roleOfApplicantSocialWatchdog": "yes",
+                "informationReadyAndAvailable": "yes",
+                "domesticLegalBasis": "no",
+                "lawAccessibleAndForeseeable": "no",
+                "invokedAim": "economic_well_being",
+                "aimFactuallyGenuine": "no",
+            },
+        ]
+    })
+    assert rc == 2
+    by_id = {r["claimId"]: r for r in out["claimResults"]}
+    assert by_id["art10_political_prevention_of_crime"]["speechCategory"] == "political_or_public_interest_press"
+    assert by_id["art10_political_prevention_of_crime"]["entailment"] == "requires_judicial_assessment"
+    assert by_id["art10_delfi_cat_objective_locked"]["speechCategory"] == "intermediary_platform_liability"
+    assert by_id["art10_delfi_cat_objective_locked"]["underlyingStatus"] == "undet"
+    assert by_id["art10_magyar_helsinki_missing_info_ready"]["speechCategory"] == "public_interest_access_to_information"
+    assert by_id["art10_magyar_helsinki_missing_info_ready"]["entailment"] == "premature_conclusion"
+    assert "Art.10_MagyarHelsinki:information_ready_and_available_fact" in by_id["art10_magyar_helsinki_missing_info_ready"]["missingFacts"]
+    assert by_id["art10_magyar_helsinki_no_bypass_on_no_law"]["underlyingStatus"] == "undet", f"Magyar Helsinki bypass! Got {by_id['art10_magyar_helsinki_no_bypass_on_no_law']}"
+    assert by_id["art10_magyar_helsinki_no_bypass_on_no_law"]["entailment"] != "consistent_with_model"
+    rc_bad_cat, _, _ = run_lean_raw(json.dumps({
+        "claims": [{"claimId": "bad_cat", "kind": "art10_objective", "speechCategory": "fabricated_category"}]
+    }))
+    assert rc_bad_cat == 1
+    passed += 1
+
+    print(f"OK: {passed}/36 v0.4.0 verifier regression & fault-injection suites PASSED.")
 
 
 if __name__ == "__main__":
