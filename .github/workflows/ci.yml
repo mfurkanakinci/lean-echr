@@ -59,11 +59,11 @@ jobs:
           lake build -- -DwarningAsError=true
           lake exe echr
 
-      - name: Verify full #print axioms audit (all 846 public theorems)
+      - name: Verify full #print axioms audit (all 869 public theorems across 22 modules)
         run: |
           python3 tools/audit_axioms.py --check
 
-      - name: Run Lean 4 kernel negative controls (36/36 must reject false legal claims)
+      - name: Run Lean 4 kernel negative controls (39/39 must reject false legal claims)
         run: |
           python3 tools/run_negative_controls.py --check
 
@@ -74,6 +74,14 @@ jobs:
       - name: Validate ECHR Article 15 Derogation Register (27 episodes, 17 States, strict Lean/JSON & treaty_registry parity)
         run: |
           python3 tools/verify_derogation_register.py --check
+
+      - name: Verify Reading-Invariant Precedent Reasoning across 918 blind HUDOC cases (Mode A + Mode B)
+        run: |
+          python3 tools/eval_reading_invariance.py --check
+
+      - name: Verify offline proof-carrying ECHR claim bundles (160 real bundles + 500 corruptions, 100% rejection)
+        run: |
+          python3 tools/verify_claim_bundles.py --check
 
       - name: Validate root formalisation.json manifest (STANDARDS.md Section 1, 64-hex SHA-256 & metrics parity)
         run: |

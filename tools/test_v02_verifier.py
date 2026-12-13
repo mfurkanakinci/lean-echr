@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated regression & controlled fault-injection test suite for lean-echr v0.4.2:
+"""Automated regression & controlled fault-injection test suite for lean-echr v0.5.0:
   - Layer 2 compiled `echr verify` (17 claim kinds, zero-default wire decoding, Vertical A + Vertical B + Echr.Core.Precedent)
   - Layer 1 Treaty Registry v2.0.0 (`data/treaty_registry.json`, 46 active CoE States + Russia, 316 exact-day bindings)
   - Layer 1 Complete HUDOC Citation Checker (`data/hudoc_complete_catalog.json.gz`, 83,089 records, 6-tier `originatingbody` hierarchy)
@@ -1886,7 +1886,7 @@ def main():
         ]
     })
     assert rc == 2
-    assert out["schemaVersion"] == "0.4.1"
+    assert out["schemaVersion"] == "0.5.0"
     by_id = {r["claimId"]: r for r in out["claimResults"]}
     assert by_id["cumpana_before_gc_tension"]["precedentStatus"] == "chapman_tension"
     assert by_id["cumpana_before_gc_tension"]["entailment"] == "requires_judicial_assessment"
@@ -2177,7 +2177,7 @@ def main():
     assert rc_bad_cat == 1
     passed += 1
 
-    print(f"OK: {passed}/36 v0.4.2 verifier regression & fault-injection suites PASSED.")
+    print(f"OK: {passed}/36 v0.5.0 verifier regression & fault-injection suites PASSED.")
 
 
 if __name__ == "__main__":

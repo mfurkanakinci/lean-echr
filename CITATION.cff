@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or its Lean 4 formalizations of the European Convention on Human Rights, please cite it as below."
 title: "lean-echr: Formal Verification and Defeasible Legal Reasoning for the European Convention on Human Rights in Lean 4"
 type: software
-version: "0.4.2"
+version: "0.5.0"
 date-released: "2026-12-13"
 authors:
   - family-names: "Akinci"

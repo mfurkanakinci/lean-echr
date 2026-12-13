@@ -992,7 +992,7 @@ def verify_citation(cit: dict, by_id: dict, by_appno: dict, by_norm_title: dict)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="lean-echr v0.4.1 Layer 1 + Layer 2 Neuro-Symbolic Verifier")
+    ap = argparse.ArgumentParser(description="lean-echr v0.5.0 Layer 1 + Layer 2 Neuro-Symbolic Verifier")
     ap.add_argument("--input", help="Path to JSON dossier file")
     ap.add_argument("--stdin", action="store_true", help="Read JSON dossier from stdin")
     args = ap.parse_args()
@@ -1074,7 +1074,7 @@ def main():
     input_sha = hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     out = {
-        "schemaVersion": "0.4.1",
+        "schemaVersion": "0.5.0",
         "reproducibility": {
             "inputSha256": input_sha,
             "treatyRegistryVersion": treaty_reg["schemaVersion"],

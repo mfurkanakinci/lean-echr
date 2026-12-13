@@ -1,7 +1,7 @@
 {
-  "verifiedDate": "2026-12-13",
-  "totalControls": 36,
-  "rejectedByKernel": 36,
+  "verifiedDate": "2026-12-14",
+  "totalControls": 39,
+  "rejectedByKernel": 39,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -327,6 +327,33 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC36_BilingualConcordanceRejectsDrift.lean:12:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC37",
+      "file": "lean/NegativeControls/NC37_ReadingInvarianceDisagreementClaimedInvariant.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC37_ReadingInvarianceDisagreementClaimedInvariant.lean:58:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC38",
+      "file": "lean/NegativeControls/NC38_ReadingInvarianceMaximalRatioExtension.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC38_ReadingInvarianceMaximalRatioExtension.lean:49:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC39",
+      "file": "lean/NegativeControls/NC39_ClaimBundleMissingParagraphRefs.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC39_ClaimBundleMissingParagraphRefs.lean:33:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

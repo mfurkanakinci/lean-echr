@@ -1,20 +1,20 @@
 {
-  "auditedDate": "2026-12-13",
+  "auditedDate": "2026-12-14",
   "leanToolchain": "leanprover/lean4:v4.36.0",
-  "totalModules": 20,
-  "totalPublicTheorems": 846,
-  "universalTheorems": 632,
+  "totalModules": 22,
+  "totalPublicTheorems": 869,
+  "universalTheorems": 655,
   "concreteCaseTheorems": 214,
   "zeroAxiomTheorems": 57,
   "layerCounts": {
-    "core_kernel": 155,
+    "core_kernel": 178,
     "corpus_and_structure": 10,
     "reasoning": 681
   },
   "axiomHistogram": {
-    "Classical.choice": 188,
-    "Quot.sound": 222,
-    "propext": 789
+    "Classical.choice": 210,
+    "Quot.sound": 244,
+    "propext": 812
   },
   "allowedAxioms": [
     "Classical.choice",
@@ -26,6 +26,13 @@
   "missingAxiomOutputs": [],
   "allClean": true,
   "modules": [
+    {
+      "module": "Echr.ClaimBundle",
+      "layer": "core_kernel",
+      "theoremCount": 11,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
     {
       "module": "Echr.Core.Authority",
       "layer": "core_kernel",
@@ -79,6 +86,13 @@
       "module": "Echr.Core.Precedent",
       "layer": "core_kernel",
       "theoremCount": 18,
+      "zeroSorry": true,
+      "cleanAxioms": true
+    },
+    {
+      "module": "Echr.Core.ReadingInvariance",
+      "layer": "core_kernel",
+      "theoremCount": 12,
       "zeroSorry": true,
       "cleanAxioms": true
     },

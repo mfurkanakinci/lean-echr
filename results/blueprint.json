@@ -1,15 +1,15 @@
 {
-  "generatedDate": "2026-12-13",
+  "generatedDate": "2026-12-14",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
-    "totalNodes": 13,
-    "totalModules": 20,
+    "totalNodes": 15,
+    "totalModules": 22,
     "reasoningModules": 9,
-    "totalPublicTheorems": 846,
-    "universalTheorems": 632,
+    "totalPublicTheorems": 869,
+    "universalTheorems": 655,
     "concreteCaseTheorems": 214,
     "zeroAxiomTheorems": 57,
-    "totalNegativeControls": 36,
+    "totalNegativeControls": 39,
     "totalTreatyAnchors": 60,
     "allClean": true
   },
@@ -1050,6 +1050,88 @@
       ]
     },
     {
+      "id": "bp-reading-invariance",
+      "code": "P2",
+      "level": "L2-ReadingSpace",
+      "category": "precedent_reasoning",
+      "titleEn": "Reading-Invariant Precedent Reasoning & Counterfactual Flip Synthesis",
+      "titleTr": "Okumadan Bagimsiz Emsal Muhakemesi ve Karsi-Olgusal Degisim Sentezi",
+      "summaryEn": "Polynomial-time universal quantification over exponential product spaces of admissible ratio decidendi readings (∏ R(p)), proving exact soundness, constructive two-reading separation on reading-sensitive targets, refinement monotonicity, base hard-violation and open-texture preservation, strict < t no-future-leakage, maximal applicable ratio maximality, distinguishing-factors equivalence, and smallest single-dimension counterfactual flip witnesses.",
+      "summaryTr": "Kabul edilebilir ratio decidendi okumalarinin ustel carpim uzayi (∏ R(p)) uzerinde polinom zamanda evrensel niceleme; tam saglamlik, okumaya duyarli hedeflerde yapici iki-okuma ayirimi, daraltma monotonlugu, kesin ihlal ve acik doku korunumu, < t gelecek sizintisi yasagi, en buyuk uygulanabilir gerekce maksimalligi ve en kucuk tek-boyutlu karsi-olgusal degisim taniklari.",
+      "provisions": [
+        "Art. 5 § 3",
+        "Art. 10 § 2",
+        "Art. 30",
+        "Art. 43"
+      ],
+      "landmarkCases": [
+        "Chapman v. the United Kingdom [GC]",
+        "Morice v. France [GC]",
+        "Delfi AS v. Estonia [GC]",
+        "Buzadji v. the Republic of Moldova [GC]"
+      ],
+      "leanModules": [
+        "Echr.Core.ReadingInvariance"
+      ],
+      "negativeControls": [
+        "NC37",
+        "NC38"
+      ],
+      "treatyAnchors": [],
+      "dependsOn": [
+        "bp-precedent"
+      ],
+      "theoremCount": 12,
+      "axiomClean": true,
+      "keyTheorems": [
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "readingInvariant_soundness",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "readingInvariant_sensitive_separates",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "readingInvariant_monotone_under_refinement",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "readingInvariant_preserves_hard_viol",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "readingInvariant_preserves_open_texture",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "readingInvariant_no_future_leakage",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "maximalApplicableRatio_maximal",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "distinguishingFactors_empty_iff_applies",
+          "verified": true
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "counterfactualFlip_witness_sound",
+          "verified": true
+        }
+      ]
+    },
+    {
       "id": "bp-verifier",
       "code": "V2",
       "level": "L3-Composite",
@@ -1136,6 +1218,84 @@
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "art10_art17_smuggling_yields_requires_judicial_assessment",
+          "verified": true
+        }
+      ]
+    },
+    {
+      "id": "bp-claim-bundles",
+      "code": "V3",
+      "level": "L3-ClaimBundle",
+      "category": "composite_verifier",
+      "titleEn": "Offline Proof-Carrying Legal Claim Bundles (Zero-Default Provenance & Replay)",
+      "titleTr": "Cevrimdisi Kanit-Tasiyan Hukuki Iddia Paketleri (Sifir Varsayilanli Koken ve Tekrar)",
+      "summaryEn": "Fail-closed offline proof-carrying claim bundles (`lake exe echr verify-bundle --stdin`, `schemas/claim_bundle.schema.json`) requiring non-empty paragraphRefs, Unicode-whitespace-clean verbatim spans, 64-hex digests, pinned Convention/CoE source metadata, authoritative Lean theorem allowlist membership, and deterministic kernel verdict replay across 5 ECHR claim kinds.",
+      "summaryTr": "Bos olmayan paragraf referanslari, Unicode bosluk korumali birebir alintilar, 64 haneli ozetler, sabitlenmis Sozlesme/AK kaynak ustverisi, denetlenmis Lean teorem sicili ve 5 AIHS iddia turunde deterministik cekirdek tekrari arayan cevrimdisi kanit-tasiyan hukuki iddia paketleri.",
+      "provisions": [
+        "Art. 5 § 3",
+        "Art. 10 § 1",
+        "Art. 15 §§ 1-3",
+        "Art. 35 § 1",
+        "Art. 43 § 1",
+        "Art. 44 § 1"
+      ],
+      "landmarkCases": [
+        "Lawless v. Ireland (no. 3)",
+        "Salduz v. Turkey [GC]",
+        "Morice v. France [GC]"
+      ],
+      "leanModules": [
+        "Echr.ClaimBundle"
+      ],
+      "negativeControls": [
+        "NC39"
+      ],
+      "treatyAnchors": [],
+      "dependsOn": [
+        "bp-verifier",
+        "bp-reading-invariance"
+      ],
+      "theoremCount": 11,
+      "axiomClean": true,
+      "keyTheorems": [
+        {
+          "module": "Echr.ClaimBundle",
+          "theorem": "isHex64_implies_length_64",
+          "verified": true
+        },
+        {
+          "module": "Echr.ClaimBundle",
+          "theorem": "verifyEchrProvenance_rejects_empty_anchors",
+          "verified": true
+        },
+        {
+          "module": "Echr.ClaimBundle",
+          "theorem": "verifyEchrProvenance_rejects_empty_paragraph_refs",
+          "verified": true
+        },
+        {
+          "module": "Echr.ClaimBundle",
+          "theorem": "verifyEchrProvenance_rejects_unregistered_rule",
+          "verified": true
+        },
+        {
+          "module": "Echr.ClaimBundle",
+          "theorem": "verifyEchrProvenance_rejects_unpinned_source",
+          "verified": true
+        },
+        {
+          "module": "Echr.ClaimBundle",
+          "theorem": "verifyEchrClaimCore_accepted_iff",
+          "verified": true
+        },
+        {
+          "module": "Echr.ClaimBundle",
+          "theorem": "verifyEchrClaimCore_missing_premise_never_accepted",
+          "verified": true
+        },
+        {
+          "module": "Echr.ClaimBundle",
+          "theorem": "verifyEchrClaimCore_contradicted_rejected",
           "verified": true
         }
       ]

@@ -106,16 +106,21 @@
     "data": "CC-BY-4.0"
   },
   "metrics": {
-    "modules": 20,
-    "publicTheorems": 846,
-    "universalTheorems": 632,
+    "modules": 22,
+    "publicTheorems": 869,
+    "universalTheorems": 655,
     "zeroAxiomTheorems": 57,
-    "negativeControls": 36,
+    "negativeControls": 39,
     "treatyTextChecksEnFr": 60,
-    "blueprintNodes": 13,
+    "blueprintNodes": 15,
     "derogationRegisterEntries": 27,
     "derogatingStatesCovered": 17,
     "hudocMetadataRecords": 83089,
-    "blindScaleEvalJudgments": 918
+    "blindScaleEvalJudgments": 918,
+    "readingInvarianceCasesEvaluated": 918,
+    "readingInvarianceModeASensitive": 282,
+    "readingInvarianceModeBSensitive": 388,
+    "claimBundlesVerified": 160,
+    "claimBundlesCorruptedRejected": 500
   }
 }

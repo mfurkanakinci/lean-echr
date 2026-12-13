@@ -10,9 +10,9 @@ Machine-checked Lean 4 formalization, cross-module defeasible reasoning library,
 Interactive web explorer (Turkish and English): **[echr.mfurkan.dev](https://echr.mfurkan.dev/)**
 Companion Turkish legislation formalization: **[mfurkanakinci/lean-turkish-law](https://github.com/mfurkanakinci/lean-turkish-law)**
 
-## Try the Executable Verifier in 10 Seconds (`v0.4.2`)
+## Try the Executable Verifier in 10 Seconds (`v0.5.0`)
 
-`lean-echr` is not only a proof library — it ships a zero-default compiled Lean 4 verifier (`lake exe echr verify`) with **17 claim kinds** spanning all 9 reasoning modules (`M1`–`M9`), 6-tier institutional precedent-hierarchy verification (`Echr.Core.Authority`), and temporal case-based precedent constraint (`Echr.Core.Precedent`, Horty reason/dimension model + *Chapman v. UK* [GC] § 70), paired with a Layer 1 exact-day treaty/reservation registry & exhaustive 83,089-record HUDOC citation orchestrator (`tools/verify_dossier.py`):
+`lean-echr` is not only a proof library — it ships a zero-default compiled Lean 4 verifier (`lake exe echr verify`, `reading-invariance`, and `verify-bundle`) with **17 claim kinds** spanning all 9 reasoning modules (`M1`–`M9`), 6-tier institutional precedent-hierarchy verification (`Echr.Core.Authority`), temporal case-based precedent constraint (`Echr.Core.Precedent`, Horty reason/dimension model + *Chapman v. UK* [GC] § 70), polynomial-time reading-invariant precedent reasoning over exponential product reading spaces (`Echr.Core.ReadingInvariance`), and offline proof-carrying legal claim bundles (`Echr.ClaimBundle`, `schemas/claim_bundle.schema.json`), paired with a Layer 1 exact-day treaty/reservation registry & exhaustive 83,089-record HUDOC citation orchestrator (`tools/verify_dossier.py`):
 
 ```bash
 cd lean && lake build -- -DwarningAsError=true && cd ..
@@ -38,15 +38,17 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Metric | Verified Value | Gate |
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build -- -DwarningAsError=true` |
-| Formalized modules | `20` (`9` core + `10` Level-3/composite + `1` verifier) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `846` (`632` universal, `57` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Formalized modules | `22` (`10` core + `10` Level-3/composite + `2` verifier/claim-bundle) | `results/axiom_audit.json` |
+| Public axiom-clean theorems | `869` (`655` universal, `57` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
-| Kernel-rejected negative controls | `36 / 36` (`NC01`–`NC36`) | `python3 tools/run_negative_controls.py --check` |
+| Kernel-rejected negative controls | `39 / 39` (`NC01`–`NC39`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional EN–FR treaty & Rules of Court checks | `60 / 60` (`ECHR-A01`–`ECHR-A60`: `45` EN + `15` FR authentic) | `python3 tools/verify_treaty_anchors.py --check` |
-| Formal Blueprint matrix nodes | `13 / 13` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
+| Formal Blueprint matrix nodes | `15 / 15` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
 | Article 15 Derogation Register (`1957`–`2024`) | `27` canonical CoE episodes across all `17` derogating States (`17/17` `treaty_registry` binding-interval parity, explicit `TerminationKind`, `0` non-derogable core derogations, Ukraine 2022 structural-clause flag cleared in 2024) | `python3 tools/verify_derogation_register.py --check` |
 | VCLT Art. 33 EN–FR authentic concordance | `57/57` articles paragraph-equal, Arts. 8–11 closed legitimate-aim parity in both authentic languages, `12` VCLT Art. 33 doctrinal pairs | `lean/Echr/Core/Concordance.lean` |
-| v0.4.2 Verifier regression & fault-injection suite | `36 / 36` suites (17 CLI claim kinds across M1–M9 + 6-tier Authority + Art. 5 § 3 Limb-1/Limb-2 separated Horty/Chapman Precedent Constraint + Treaty Registry v2.0.0 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
+| v0.5.0 Verifier regression & fault-injection suite | `36 / 36` suites (17 CLI claim kinds across M1–M9 + 6-tier Authority + Art. 5 § 3 Limb-1/Limb-2 separated Horty/Chapman Precedent Constraint + Treaty Registry v2.0.0 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
+| Reading-Invariant Precedent Reasoning (`Echr.Core.ReadingInvariance`) | `918 / 918` blind HUDOC cases over canonical product space `∏ R(p)` (`0` soundness violations): Mode A `84/97` (`86.60%`) invariant-constrained, `282` reading-sensitive exposed, `727` with 1-step counterfactual flip; Mode B (`199` `< t` LFO pool) `30/36` (`83.33%`) invariant-constrained, `388` reading-sensitive | `python3 tools/eval_reading_invariance.py --check` |
+| Offline Proof-Carrying Claim Bundles (`Echr.ClaimBundle`) | `160 / 160` real ECHR bundles verified across `5` claim kinds (two-stage: offline pinned-source SHA-256 + verbatim substring + non-empty `paragraphRefs` + Lean kernel replay), `500 / 500` corrupted bundles rejected (`100.0%`, `0` false accepts) | `python3 tools/verify_claim_bundles.py --check` |
 | Exhaustive official HUDOC metadata catalog | `83,089` records (`29,507` judgments · `53,512` decisions · `70` advisory-opinion collection records: 24 opinion texts, 14 request/competence decisions, 32 legal summaries in ENG/FRE; 6-tier `originatingbody` hierarchy: `564` GC · `104` Plenary Court 1959–1994 · `42,733` Chamber · `70` AO · `28,295` Committee · `11,302` former Commission 1955–1998 · `21` unclassified, `1955-09-23` to `2026-12-10`) | `results/hudoc_catalog_manifest.json` |
 | Pan-European Treaty Registry (`v2.0.0`) | `46` active CoE States + former party `RUS` (`2022-09-16` cessation), `316/316` exact-day bindings (`0` `status_only`), `230` official reservations/declarations, `83` Art. 56 territorial extensions (cross-verified via `verdragenbank.overheid.nl` & UNTS Reg. No. 2889) | `python3 tools/build_treaty_registry.py --validate` |
 | Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
@@ -77,6 +79,7 @@ A common first-glance misconception about legal formalization is that it reduces
 | Core | `Echr.Core.Authority` | 6-tier ECtHR formation hierarchy (`GC`, `PL_COURT`, `CH`, `AO`, `CM`, `COMM`), Art. 28/30/43/44 & P16 Art. 5 | 13 | `NC28` |
 | Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
 | P1 | `Echr.Core.Precedent` | Horty directional dimension/reason model + *Chapman* § 70, strict `< t` temporal filter, Art. 5 § 3 Limb-1/Limb-2 split, Authority-gated GC departures, 22 HUDOC precedents | 18 | `NC30`–`NC34` |
+| P2 | `Echr.Core.ReadingInvariance` | Polynomial-time universal quantification over exponential product reading spaces `∏ R(p)`, constructive separation witness, refinement monotonicity, maximal applicable ratio, counterfactual flips | 12 | `NC37`–`NC38` |
 | Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, 3-way derogability partition (`8` non-derogable / `21` derogable / `28` institutional) | 10 | — |
 | C2 | `Echr.Core.DerogationRegister` | 27 canonical CoE Art. 15 derogation episodes across 17 States (1957–2024), exact-day binding intervals, termination kinds, non-derogable & structural-clause flags | 12 | `NC35` |
 | C2 | `Echr.Core.Concordance` | 57-article EN–FR authentic text concordance (VCLT Art. 33), Arts. 8–11 closed-aim bilingual parity, 12 doctrinal pairs | 8 | `NC36` |
@@ -90,6 +93,7 @@ A common first-glance misconception about legal formalization is that it reduces
 | M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), objective-only & Art. 17 locks | 82 | `NC19`–`NC21`, `NC26` |
 | M9 | `Echr.Reasoning.Articles13_14_ProtocolsDefeasible` | Arts. 12–14 & Protocols 1, 4, 7, 12, date-derived `deriveProtocolBinding`, objective-only locks | 87 | `NC22`–`NC24` |
 | V2 | `Echr.Reasoning.Composite` & `Echr.Verify` | Vertical A (M3×M6×M2×M4) & Vertical B (M5×M4×M9×M2+M8) composite theorems + zero-default JSON CLI verifier | 14 | `NC27` |
+| V3 | `Echr.ClaimBundle` | Offline proof-carrying claim bundles (`verify-bundle --stdin`), Unicode blank/paragraphRefs/pinned-source/theorem-allowlist guards & kernel replay | 11 | `NC39` |
 
 ## Quick Verification
 
@@ -104,6 +108,8 @@ python3 tools/build_treaty_registry.py --validate
 python3 tools/verify_derogation_register.py --check
 python3 tools/verify_treaty_anchors.py --check
 python3 tools/build_blueprint.py --check
+python3 tools/eval_reading_invariance.py --check
+python3 tools/verify_claim_bundles.py --check
 python3 tools/verify_formalisation.py --check
 python3 tools/test_v02_verifier.py
 ```
@@ -114,7 +120,7 @@ For step-by-step instructions and artifact details, see [REPRODUCE.md](REPRODUCE
 
 ```text
 lean-echr/
-├── .github/workflows/ci.yml           # Full Lean 4 + axiom + NC + EN-FR treaty-text + Art. 15 register + Blueprint + v0.4.2 verifier CI
+├── .github/workflows/ci.yml           # Full Lean 4 + axiom + NC + EN-FR treaty-text + Art. 15 register + ReadingInvariance + ClaimBundles + Blueprint + v0.5.0 verifier CI
 ├── data/
 │   ├── corpus/                        # Official Council of Europe EN/FR/TR texts, Art. 15 snapshots + SHA-256 provenance
 │   ├── art15_derogation_register.json # Curated register of 27 CoE Art. 15 derogation episodes across 17 States (1957-2024)

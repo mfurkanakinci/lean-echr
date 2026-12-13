@@ -4,6 +4,7 @@ import Echr.Core.Partial
 import Echr.Core.Authority
 import Echr.Core.Defeasible
 import Echr.Core.Precedent
+import Echr.Core.ReadingInvariance
 import Echr.Core.Corpus
 import Echr.Core.DerogationRegister
 import Echr.Core.Concordance
@@ -18,3 +19,4 @@ import Echr.Reasoning.Articles8to11Defeasible
 import Echr.Reasoning.Articles13_14_ProtocolsDefeasible
 import Echr.Reasoning.Composite
 import Echr.Verify
+import Echr.ClaimBundle

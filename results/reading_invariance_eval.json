@@ -1,0 +1,281 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceEvaluation": "results/scale_v3_4_eval.json",
+  "leanModule": "Echr.Core.ReadingInvariance",
+  "evaluatedCases": 918,
+  "lfoExtraPoolSize": 199,
+  "productSpaceScaleNote": {
+    "modeAArt10SeedCount": 11,
+    "modeAArt10ProductSpaceLog10Exact": 9.0,
+    "modeAArt53RemandSeedCount": 7,
+    "modeAArt53RemandProductSpaceLog10Exact": 5.4,
+    "modeBArt10ExtraCases": 105,
+    "modeBArt53RemandExtraCases": 94,
+    "modeBArt10FullPoolEntries": 116,
+    "modeBArt53RemandFullPoolEntries": 101,
+    "modeBArt10ProductSpaceLog10Exact": 97.8,
+    "modeBArt53RemandProductSpaceLog10Exact": 78.6
+  },
+  "modeA_seedBase22_readingInvariant": {
+    "totalCases": 918,
+    "statusCounts": {
+      "invariant_applicant": 89,
+      "invariant_state": 8,
+      "invariant_chapman_tension": 0,
+      "invariant_unconstrained": 539,
+      "reading_sensitive": 282
+    },
+    "invariantConstrainedTotal": 97,
+    "invariantConstrainedAligned": 84,
+    "invariantConstrainedAlignmentRate": 0.866,
+    "invariantApplicantAligned": 79,
+    "invariantApplicantTotal": 89,
+    "invariantStateAligned": 5,
+    "invariantStateTotal": 8,
+    "baselineSoundnessConsistent": true,
+    "counterfactualFlips": {
+      "casesWithAnyFlip": 741,
+      "casesWithStep1Flip": 727,
+      "flipsByDimension": {
+        "art10_domestic_balancing_quality": 308,
+        "art10_factual_basis_good_faith": 148,
+        "art10_hate_violence_incitement": 227,
+        "art10_sanction_severity": 178,
+        "art10_speech_public_interest": 245,
+        "art5_3_alternatives_considered": 514,
+        "art5_3_individualised_reasons": 142,
+        "art5_3_remand_duration_band": 178,
+        "art5_3_special_diligence": 512
+      }
+    },
+    "byArticle": {
+      "Art.10": {
+        "total": 482,
+        "invariant_applicant": 16,
+        "invariant_state": 7,
+        "invariant_chapman_tension": 0,
+        "invariant_unconstrained": 324,
+        "reading_sensitive": 135,
+        "invariantConstrainedAligned": 18,
+        "invariantConstrainedTotal": 23,
+        "invariantConstrainedAlignmentRate": 0.7826
+      },
+      "Art.5§3-remand": {
+        "total": 436,
+        "invariant_applicant": 73,
+        "invariant_state": 1,
+        "invariant_chapman_tension": 0,
+        "invariant_unconstrained": 215,
+        "reading_sensitive": 147,
+        "invariantConstrainedAligned": 66,
+        "invariantConstrainedTotal": 74,
+        "invariantConstrainedAlignmentRate": 0.8919
+      }
+    }
+  },
+  "modeB_chronologicalLFO_readingInvariant": {
+    "totalCases": 918,
+    "statusCounts": {
+      "invariant_applicant": 33,
+      "invariant_state": 3,
+      "invariant_chapman_tension": 101,
+      "invariant_unconstrained": 393,
+      "reading_sensitive": 388
+    },
+    "invariantConstrainedTotal": 36,
+    "invariantConstrainedAligned": 30,
+    "invariantConstrainedAlignmentRate": 0.8333,
+    "invariantApplicantAligned": 28,
+    "invariantApplicantTotal": 33,
+    "invariantStateAligned": 2,
+    "invariantStateTotal": 3,
+    "baselineSoundnessConsistent": true,
+    "counterfactualFlips": {
+      "casesWithAnyFlip": 790,
+      "casesWithStep1Flip": 777,
+      "flipsByDimension": {
+        "art10_domestic_balancing_quality": 405,
+        "art10_factual_basis_good_faith": 470,
+        "art10_hate_violence_incitement": 316,
+        "art10_sanction_severity": 219,
+        "art10_speech_public_interest": 190,
+        "art5_3_alternatives_considered": 524,
+        "art5_3_individualised_reasons": 162,
+        "art5_3_remand_duration_band": 130,
+        "art5_3_special_diligence": 519
+      }
+    },
+    "byArticle": {
+      "Art.10": {
+        "total": 482,
+        "invariant_applicant": 21,
+        "invariant_state": 1,
+        "invariant_chapman_tension": 39,
+        "invariant_unconstrained": 225,
+        "reading_sensitive": 196,
+        "invariantConstrainedAligned": 18,
+        "invariantConstrainedTotal": 22,
+        "invariantConstrainedAlignmentRate": 0.8182
+      },
+      "Art.5§3-remand": {
+        "total": 436,
+        "invariant_applicant": 12,
+        "invariant_state": 2,
+        "invariant_chapman_tension": 62,
+        "invariant_unconstrained": 168,
+        "reading_sensitive": 192,
+        "invariantConstrainedAligned": 12,
+        "invariantConstrainedTotal": 14,
+        "invariantConstrainedAlignmentRate": 0.8571
+      }
+    }
+  },
+  "readingSensitiveExamples": [
+    {
+      "blindId": "SCALE34-0004",
+      "hudocItemId": "001-148225",
+      "article": "Art.5§3-remand",
+      "decisionDate": "2014-11-27",
+      "groundTruth": "no_violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "WEMHOFF_CH_1968",
+        "W_CH_1993"
+      ],
+      "readingInvariantModeB": "reading_sensitive",
+      "step1FlipCountModeA": 6
+    },
+    {
+      "blindId": "SCALE34-0005",
+      "hudocItemId": "001-82173",
+      "article": "Art.5§3-remand",
+      "decisionDate": "2007-09-06",
+      "groundTruth": "no_violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "readingInvariantModeB": "reading_sensitive",
+      "step1FlipCountModeA": 4
+    },
+    {
+      "blindId": "SCALE34-0006",
+      "hudocItemId": "001-197216",
+      "article": "Art.10",
+      "decisionDate": "2019-11-05",
+      "groundTruth": "violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "HANDYSIDE_1976"
+      ],
+      "readingInvariantModeB": "reading_sensitive",
+      "step1FlipCountModeA": 3
+    },
+    {
+      "blindId": "SCALE34-0012",
+      "hudocItemId": "001-81686",
+      "article": "Art.5§3-remand",
+      "decisionDate": "2007-07-17",
+      "groundTruth": "violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "readingInvariantModeB": "reading_sensitive",
+      "step1FlipCountModeA": 3
+    },
+    {
+      "blindId": "SCALE34-0015",
+      "hudocItemId": "001-139484",
+      "article": "Art.5§3-remand",
+      "decisionDate": "2013-12-19",
+      "groundTruth": "violation",
+      "baselineModeA": "constrained_applicant",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "readingInvariantModeB": "reading_sensitive",
+      "step1FlipCountModeA": 4
+    },
+    {
+      "blindId": "SCALE34-0017",
+      "hudocItemId": "001-78892",
+      "article": "Art.10",
+      "decisionDate": "2007-01-09",
+      "groundTruth": "violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "CUMPANA_GC_2004"
+      ],
+      "readingInvariantModeB": "invariant_applicant",
+      "step1FlipCountModeA": 3
+    },
+    {
+      "blindId": "SCALE34-0019",
+      "hudocItemId": "001-126555",
+      "article": "Art.5§3-remand",
+      "decisionDate": "2013-10-01",
+      "groundTruth": "violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "readingInvariantModeB": "invariant_chapman_tension",
+      "step1FlipCountModeA": 2
+    },
+    {
+      "blindId": "SCALE34-0020",
+      "hudocItemId": "001-84259",
+      "article": "Art.5§3-remand",
+      "decisionDate": "2008-01-08",
+      "groundTruth": "violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "LABITA_GC_2000",
+        "KUDLA_GC_2000"
+      ],
+      "readingInvariantModeB": "reading_sensitive",
+      "step1FlipCountModeA": 3
+    },
+    {
+      "blindId": "SCALE34-0024",
+      "hudocItemId": "001-166939",
+      "article": "Art.10",
+      "decisionDate": "2016-10-04",
+      "groundTruth": "no_violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "PERINCEK_GC_2015"
+      ],
+      "readingInvariantModeB": "reading_sensitive",
+      "step1FlipCountModeA": 4
+    },
+    {
+      "blindId": "SCALE34-0026",
+      "hudocItemId": "001-90248",
+      "article": "Art.10",
+      "decisionDate": "2008-12-16",
+      "groundTruth": "violation",
+      "baselineModeA": "unconstrained",
+      "readingInvariantModeA": "reading_sensitive",
+      "readingSensitiveSeeds": [
+        "HANDYSIDE_1976"
+      ],
+      "readingInvariantModeB": "reading_sensitive",
+      "step1FlipCountModeA": 3
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://echr.mfurkan.dev/schemas/claim_bundle.schema.json",
+  "title": "lean-echr Proof-Carrying Legal Claim Bundle",
+  "description": "Self-contained, offline-verifiable ECHR legal claim bundle binding pinned Convention/Rules/CoE/HUDOC textual provenance (with non-empty paragraphRefs) to a verified Lean 4 rule theorem and deterministic kernel replay.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "bundleId",
+    "claimKind",
+    "ruleModule",
+    "ruleTheorem",
+    "counterRuleOrAuthorityNote",
+    "anchors",
+    "premises",
+    "assertedVerdict"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "bundleId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claimKind": {
+      "type": "string",
+      "enum": [
+        "art35_timelimit",
+        "art15_derogation",
+        "precedent_authority",
+        "precedent_constraint",
+        "reading_invariant_precedent"
+      ]
+    },
+    "ruleModule": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ruleTheorem": {
+      "type": "string",
+      "minLength": 1
+    },
+    "counterRuleOrAuthorityNote": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anchors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "sourceVersion",
+          "sourceSha256",
+          "provisionOrHudocRef",
+          "paragraphRefs",
+          "verbatimSpan",
+          "spanSha256"
+        ],
+        "properties": {
+          "sourceId": { "type": "string", "minLength": 1 },
+          "sourceVersion": { "type": "string", "minLength": 1 },
+          "sourceSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "provisionOrHudocRef": { "type": "string", "minLength": 1 },
+          "paragraphRefs": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "verbatimSpan": { "type": "string", "minLength": 1 },
+          "spanSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "premises": {
+      "type": "object"
+    },
+    "assertedVerdict": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

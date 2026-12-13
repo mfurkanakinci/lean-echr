@@ -1,0 +1,317 @@
+{
+  "schemaVersion": "1.0.0",
+  "leanModule": "Echr.ClaimBundle",
+  "schemaFile": "schemas/claim_bundle.schema.json",
+  "scopeNote": "Offline proof-carrying ECHR claim bundles verified in two independent stages: (1) offline cryptographic file SHA-256, pinned sourceVersion, exact verbatim substring membership against authentic committed ECHR/CoE source texts (`convention_eng`, `convention_fra`, `coe_art15_ukraine_2022_jj9325c`), non-empty paragraphRefs, spanSha256, and verified Lean theorem registry membership; and (2) compiled Lean 4 kernel derivation (`lake exe echr verify-bundle --stdin`). Verbatim span membership certifies textual provenance only, NOT semantic legal support.",
+  "pinnedSources": {
+    "convention_eng": {
+      "version": "2026-12-12",
+      "sha256": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36"
+    },
+    "convention_fra": {
+      "version": "2026-12-13",
+      "sha256": "a7c7c6617d9d95aaa81395c5f2bab4b243695354225d4a20f84c4c7820f2a007"
+    },
+    "coe_art15_ukraine_2022_jj9325c": {
+      "version": "2026-12-13",
+      "sha256": "db5de3398fe95cdae015a38c4cb09d325876ee59f6801318c68f74643bec11b8"
+    }
+  },
+  "summary": {
+    "claimKindsCount": 5,
+    "realBundlesTotal": 160,
+    "realBundlesVerified": 160,
+    "corruptedBundlesTotal": 500,
+    "corruptedBundlesRejected": 500,
+    "corruptionRejectionRate": 1.0,
+    "falseAccepts": 0,
+    "extraGuardrailsPassed": 5
+  },
+  "realBundlesByKind": {
+    "art15_derogation": 30,
+    "art35_timelimit": 30,
+    "precedent_authority": 30,
+    "precedent_constraint": 35,
+    "reading_invariant_precedent": 35
+  },
+  "corruptedBundlesByKind": {
+    "art15_derogation": 100,
+    "art35_timelimit": 100,
+    "precedent_authority": 100,
+    "precedent_constraint": 100,
+    "reading_invariant_precedent": 100
+  },
+  "corruptionFamilies": {
+    "fabricated_span_with_valid_digest": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 0
+    },
+    "tampered_source_version": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 50
+    },
+    "unregistered_rule_theorem": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 50
+    },
+    "unicode_nbsp_blank_span": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 50
+    },
+    "empty_paragraph_refs": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 50
+    },
+    "tampered_pinned_source_sha256": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 50
+    },
+    "malformed_63hex_source_sha256": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 50
+    },
+    "empty_anchors": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 50
+    },
+    "swapped_asserted_verdict": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 0,
+      "rejectedByLean": 50
+    },
+    "unknown_top_level_field": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 0,
+      "rejectedByLean": 50
+    }
+  },
+  "sampleVerifiedBundles": [
+    {
+      "schemaVersion": "1.0.0",
+      "bundleId": "ECHR-A35-001",
+      "claimKind": "art35_timelimit",
+      "ruleModule": "Echr.Reasoning.AdmissibilityDefeasible",
+      "ruleTheorem": "regimeMonths_pre_p15_is_six",
+      "counterRuleOrAuthorityNote": "Protocol No. 15 Art. 4 & Art. 8 § 3 transitional cutoff (2022-02-01) and Rule 47 completeness",
+      "anchors": [
+        {
+          "sourceId": "convention_eng",
+          "sourceVersion": "2026-12-12",
+          "sourceSha256": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36",
+          "provisionOrHudocRef": "Art.35",
+          "paragraphRefs": [
+            "Art. 35 § 1"
+          ],
+          "verbatimSpan": "1. The Court may only deal with the matter after all domestic\nremedies have been exhausted, according to the generally\nrecognised rules of international law, and within a period of four\nmonths from the date on which the final decision was taken.",
+          "spanSha256": "3505da26512bba2281bdff1eef6e6e70c76a662bbe0d53e33f1d5a48dfa92fdc"
+        },
+        {
+          "sourceId": "convention_fra",
+          "sourceVersion": "2026-12-13",
+          "sourceSha256": "a7c7c6617d9d95aaa81395c5f2bab4b243695354225d4a20f84c4c7820f2a007",
+          "provisionOrHudocRef": "Art.35",
+          "paragraphRefs": [
+            "Art. 35 § 1"
+          ],
+          "verbatimSpan": "1. La Cour ne peut être saisie qu’après l’épuisement des voies \nde recours internes, tel qu’il est entendu selon les principes de \ndroit international généralement reconnus, et dans un délai de \nquatre mois à partir de la date de la décision interne définitive.",
+          "spanSha256": "5325f76bb4f0690fef124c094b865d00be6cbbea41adc5ff30932fe8c6031b52"
+        }
+      ],
+      "premises": {
+        "claimId": "ECHR-A35-001",
+        "kind": "art35_timelimit",
+        "assertedConclusion": "compliant",
+        "finalDecisionTakenDate": "2021-01-10",
+        "timeLimitStartDate": "2021-01-10",
+        "applicationDate": "2021-06-15",
+        "continuingSituation": "no",
+        "rule47Complete": "yes"
+      },
+      "assertedVerdict": "consistent_with_model:sat"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "bundleId": "ECHR-A15-001",
+      "claimKind": "art15_derogation",
+      "ruleModule": "Echr.Reasoning.DerogationAbuseDefeasible",
+      "ruleTheorem": "art15_strictly_non_derogable_always_violates",
+      "counterRuleOrAuthorityNote": "ECHR Art. 15 § 2 non-derogable core (Arts. 2, 3, 4 § 1, 7) and Art. 15 § 3 CoE notification duty",
+      "anchors": [
+        {
+          "sourceId": "convention_eng",
+          "sourceVersion": "2026-12-12",
+          "sourceSha256": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36",
+          "provisionOrHudocRef": "Art.15",
+          "paragraphRefs": [
+            "Art. 15 § 2"
+          ],
+          "verbatimSpan": "No derogation from Article 2, except in respect of\ndeaths resulting from lawful acts of war, or from Articles 3, 4\n(paragraph 1) and 7 shall be made under this provision.",
+          "spanSha256": "ac7a82ef142638bf1cf9966e6fa74f778924f98f24dee62e4eb9108f63191de1"
+        },
+        {
+          "sourceId": "coe_art15_ukraine_2022_jj9325c",
+          "sourceVersion": "2026-12-13",
+          "sourceSha256": "db5de3398fe95cdae015a38c4cb09d325876ee59f6801318c68f74643bec11b8",
+          "provisionOrHudocRef": "JJ9325C",
+          "paragraphRefs": [
+            "Note Verbale 28.02.2022"
+          ],
+          "verbatimSpan": "martial law on the entire territory of Ukraine and derogation measures from its obligation under the \nConvention for the Protection of Human Rights and Fundamental Freedoms.",
+          "spanSha256": "41851b1bbe0e997db57eb48e98dfb86eedf8a3ad3f9d4a13ba1f94ea75b20510"
+        }
+      ],
+      "premises": {
+        "claimId": "ECHR-A15-001",
+        "kind": "art15_derogation",
+        "assertedConclusion": "compliant",
+        "targetRight": "art2",
+        "involvesDeathPenalty": "no",
+        "publicEmergency": "yes",
+        "strictlyRequired": "yes",
+        "unjustifiablyDiscriminatory": "no",
+        "consistentWithOtherIntlLaw": "yes",
+        "noticeStatus": "prompt"
+      },
+      "assertedVerdict": "premature_conclusion:undet"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "bundleId": "ECHR-AUTH-001",
+      "claimKind": "precedent_authority",
+      "ruleModule": "Echr.Core.Authority",
+      "ruleTheorem": "chamber_never_supersedes_supreme_court",
+      "counterRuleOrAuthorityNote": "ECHR Arts. 28, 30, 43, 44, 46 § 4, P16 Art. 5 & Protocol 11 era chronology",
+      "anchors": [
+        {
+          "sourceId": "convention_eng",
+          "sourceVersion": "2026-12-12",
+          "sourceSha256": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36",
+          "provisionOrHudocRef": "Art.43",
+          "paragraphRefs": [
+            "Art. 43 § 1"
+          ],
+          "verbatimSpan": "Within a period of three months from the date of the judgment\nof the Chamber, any party to the case may, in exceptional cases,\nrequest that the case be referred to the Grand Chamber.",
+          "spanSha256": "81d1150295405135a93e85890b0a6175780216060ea98dc8390384039cf249f0"
+        },
+        {
+          "sourceId": "convention_eng",
+          "sourceVersion": "2026-12-12",
+          "sourceSha256": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36",
+          "provisionOrHudocRef": "Art.44",
+          "paragraphRefs": [
+            "Art. 44 § 1"
+          ],
+          "verbatimSpan": "The judgment of the Grand Chamber shall be final.",
+          "spanSha256": "5b0bdb054a525920048b79b7f8e162a63d3e5216095c03c59c07834f4c6efb2b"
+        }
+      ],
+      "premises": {
+        "claimId": "ECHR-AUTH-001",
+        "kind": "precedent_authority",
+        "assertedConclusion": "compliant",
+        "challengerFormation": "GC",
+        "challengerDocKind": "judgment",
+        "challengerDate": "2008-11-27",
+        "baselineFormation": "CH",
+        "baselineDocKind": "judgment",
+        "baselineDate": "2007-04-26",
+        "sameApplication": "yes",
+        "sameApplicationProceeding": "art43_referral",
+        "art43ReferralWithin3Months": "yes"
+      },
+      "assertedVerdict": "consistent_with_model:sat"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "bundleId": "ECHR-PC-001",
+      "claimKind": "precedent_constraint",
+      "ruleModule": "Echr.Core.Precedent",
+      "ruleTheorem": "evalAt_temporal_no_future_leakage_case",
+      "counterRuleOrAuthorityNote": "Strict < t chronological cutoff (2017-03-07) + Chapman § 70 open-texture preservation",
+      "anchors": [
+        {
+          "sourceId": "convention_eng",
+          "sourceVersion": "2026-12-12",
+          "sourceSha256": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36",
+          "provisionOrHudocRef": "Art.10",
+          "paragraphRefs": [
+            "Art.10 (001-171773, 2017-03-07)"
+          ],
+          "verbatimSpan": "1. Everyone has the right to freedom of expression. This right\nshall include freedom to hold opinions and to receive and impart\ninformation and ideas without interference by public authority\nand regardless of frontiers.",
+          "spanSha256": "9ad22949880559ef1324548c7872eb2368cd586b56f9bde329ee082cae8ef6b3"
+        }
+      ],
+      "premises": {
+        "claimId": "ECHR-PC-001",
+        "kind": "precedent_constraint",
+        "assertedConclusion": "violation",
+        "article": "Art.10",
+        "queryDate": "2017-03-07",
+        "dimensions": {
+          "art10_speech_public_interest": 3,
+          "art10_sanction_severity": 4,
+          "art10_factual_basis_good_faith": "unknown",
+          "art10_hate_violence_incitement": 0,
+          "art10_domestic_balancing_quality": 0
+        }
+      },
+      "assertedVerdict": "consistent_with_model:viol"
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "bundleId": "ECHR-RI-001",
+      "claimKind": "reading_invariant_precedent",
+      "ruleModule": "Echr.Core.ReadingInvariance",
+      "ruleTheorem": "readingInvariant_soundness",
+      "counterRuleOrAuthorityNote": "Universal reading invariance over canonical product space ∏ R(p) with strict < t (2016-06-28)",
+      "anchors": [
+        {
+          "sourceId": "convention_eng",
+          "sourceVersion": "2026-12-12",
+          "sourceSha256": "ee048c06255f6869e49c125472d5910f5ef7829e125708f1bbd727aa7304bf36",
+          "provisionOrHudocRef": "Art.10",
+          "paragraphRefs": [
+            "Art.10 (001-164315, 2016-06-28)"
+          ],
+          "verbatimSpan": "1. Everyone has the right to freedom of expression. This right\nshall include freedom to hold opinions and to receive and impart\ninformation and ideas without interference by public authority\nand regardless of frontiers.",
+          "spanSha256": "9ad22949880559ef1324548c7872eb2368cd586b56f9bde329ee082cae8ef6b3"
+        }
+      ],
+      "premises": {
+        "kind": "reading_invariant_precedent",
+        "queryId": "ECHR-RI-001",
+        "article": "Art.10",
+        "queryDate": "2016-06-28",
+        "dimensions": {
+          "art10_speech_public_interest": 2,
+          "art10_sanction_severity": 2,
+          "art10_factual_basis_good_faith": 2,
+          "art10_hate_violence_incitement": 1,
+          "art10_domestic_balancing_quality": 1
+        },
+        "includeSeeds": true,
+        "expandSeeds": true,
+        "computeCounterfactuals": false
+      },
+      "assertedVerdict": "invariant_unconstrained"
+    }
+  ]
+}

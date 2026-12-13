@@ -2393,7 +2393,7 @@ def runVerifyJson (rawInput : String) : Except String (UInt32 × String) := do
   let exitCode : UInt32 :=
     if nContradicted > 0 || nPremature > 0 then 2 else 0
   let out := Json.mkObj [
-    ("schemaVersion", toJson "0.4.1"),
+    ("schemaVersion", toJson "0.5.0"),
     ("engine", toJson "lean-echr"),
     ("exitCode", toJson exitCode.toNat),
     ("summary", Json.mkObj [

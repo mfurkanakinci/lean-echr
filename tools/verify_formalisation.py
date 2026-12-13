@@ -47,6 +47,11 @@ def main() -> int:
     if not sources:
         errors.append("sources list is empty")
 
+    source_ids = {s.get("id") for s in sources}
+    for req_sid in ("convention_eng", "convention_fra", "rules_court_eng", "treaty_registry", "coe_art15_ukraine_2022_jj9325c"):
+        if req_sid not in source_ids:
+            errors.append(f"Missing required pinned source entry in formalisation.json: {req_sid}")
+
     for s in sources:
         sid = s.get("id", "<unnamed>")
         sha = s.get("sha256", "")
@@ -71,6 +76,8 @@ def main() -> int:
     reg = json.loads((REPO_ROOT / "data" / "art15_derogation_register.json").read_text(encoding="utf-8"))
     hud = json.loads((REPO_ROOT / "results" / "hudoc_catalog_manifest.json").read_text(encoding="utf-8"))
     sc = json.loads((REPO_ROOT / "results" / "scale_v3_4_eval.json").read_text(encoding="utf-8"))
+    ri = json.loads((REPO_ROOT / "results" / "reading_invariance_eval.json").read_text(encoding="utf-8"))
+    cb = json.loads((REPO_ROOT / "results" / "claim_bundles_eval.json").read_text(encoding="utf-8"))
 
     expected_metrics = {
         "modules": len(ax["modules"]),
@@ -84,6 +91,11 @@ def main() -> int:
         "derogatingStatesCovered": reg["distinctStates"],
         "hudocMetadataRecords": hud["totalRecords"],
         "blindScaleEvalJudgments": sc["evaluatedCases"],
+        "readingInvarianceCasesEvaluated": ri["evaluatedCases"],
+        "readingInvarianceModeASensitive": ri["modeA_seedBase22_readingInvariant"]["statusCounts"]["reading_sensitive"],
+        "readingInvarianceModeBSensitive": ri["modeB_chronologicalLFO_readingInvariant"]["statusCounts"]["reading_sensitive"],
+        "claimBundlesVerified": cb["summary"]["realBundlesVerified"],
+        "claimBundlesCorruptedRejected": cb["summary"]["corruptedBundlesRejected"],
     }
     if f.get("metrics") != expected_metrics:
         errors.append(f"metrics mismatch:\n  formalisation.json={f.get('metrics')}\n  expected={expected_metrics}")

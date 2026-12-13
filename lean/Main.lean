@@ -2125,6 +2125,26 @@ def main (args : List String) : IO UInt32 := do
   | "verify" :: _ =>
     IO.eprintln "Usage: echr verify (--input <path.json> | --stdin)"
     return 1
+  | ["reading-invariance", "--stdin"] =>
+    let stdin ← IO.getStdin
+    let raw ← stdin.readToEnd
+    match Echr.Core.ReadingInvariance.runReadingInvarianceJson raw with
+    | .ok (code, outJson) =>
+      IO.println outJson
+      return code
+    | .error msg =>
+      IO.eprintln s!"echr reading-invariance error: {msg}"
+      return 1
+  | ["verify-bundle", "--stdin"] =>
+    let stdin ← IO.getStdin
+    let raw ← stdin.readToEnd
+    match Echr.ClaimBundle.runVerifyBundleJson raw with
+    | .ok (code, outJson) =>
+      IO.println outJson
+      return code
+    | .error msg =>
+      IO.eprintln s!"echr verify-bundle error: {msg}"
+      return 1
   | ["atlas"] =>
     IO.println Echr.Export.buildAtlasJson
     return 0
