@@ -1,7 +1,8 @@
 # lean-echr
 
 [![Lean 4 CI](https://github.com/mfurkanakinci/lean-echr/actions/workflows/ci.yml/badge.svg)](https://github.com/mfurkanakinci/lean-echr/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Code License: Apache 2.0](https://img.shields.io/badge/Code_License-Apache_2.0-blue.svg)](LICENSE)
+[![Data & Docs: CC BY 4.0](https://img.shields.io/badge/Data_%26_Docs-CC_BY_4.0-lightgrey.svg)](LICENSE-DATA)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0-informational.svg)](lean/lean-toolchain)
 
 Machine-checked Lean 4 formalization, cross-module defeasible reasoning library, and executable neuro-symbolic legal verifier for the **European Convention on Human Rights (ECHR)**, **Protocols Nos. 1, 4, 6, 7, 12, 13, and 16**, and the **ECtHR Rules of Court** (edition entering into force 15 September 2025).
@@ -115,11 +116,14 @@ lean-echr/
 ├── results/                           # Committed zero-drift JSON audit, Blueprint & manifest artifacts
 ├── tools/                             # Verifier CLI, HUDOC/treaty fetchers & independent --check CI scripts
 ├── CITATION.cff
-├── LICENSE
+├── LICENSE                            # Apache License 2.0 (Lean 4 & tools code)
+├── LICENSE-DATA                       # CC BY 4.0 (curated datasets, benchmarks & docs)
+├── NOTICE                             # Mandatory Apache 2.0 Section 4(d) attribution notice
 ├── README.md
 └── REPRODUCE.md
 ```
 
-## License
+## License and Attribution
 
-MIT License — see [LICENSE](LICENSE). Official Council of Europe treaty texts and HUDOC case-law metadata remain the property of the Council of Europe and are cited for academic and research verification purposes.
+- **Software & Lean 4 formalizations (`lean/`, `tools/`):** Licensed under the **[Apache License, Version 2.0](LICENSE)**. Redistributions and derivative works must retain the attribution notices in **[NOTICE](NOTICE)** pursuant to Section 4(d).
+- **Curated datasets, treaty/reservation registries, golden vectors & documentation (`data/`, `results/`, `*.md`):** Licensed under **[Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-DATA)** — any public distribution, interface, dataset, or research work using or adapting these materials must give visible attribution (`CITATION.cff`) and indicate if changes were made. Official Council of Europe treaty texts and HUDOC case-law metadata remain the property of the Council of Europe and are cited for academic and research verification purposes.

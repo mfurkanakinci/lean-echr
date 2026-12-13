@@ -1,0 +1,23 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Muhammed Furkan Akinci
+
+Official Council of Europe treaty texts, ECtHR Rules of Court, and official
+HUDOC case-law metadata remain the property of the Council of Europe and are
+referenced for academic and research verification purposes.
+
+All original structured compilations, exact-day treaty/reservation registries,
+golden parity vectors, benchmark scenarios, Blueprint matrices, and
+documentation in this repository (`data/`, `results/`, and `*.md` files) are
+licensed under the Creative Commons Attribution 4.0 International License
+(CC BY 4.0), while software and Lean 4 source code (`lean/`, `tools/`) are
+licensed under the Apache License, Version 2.0 (`LICENSE` and `NOTICE`).
+
+Under CC BY 4.0 Section 3(a), any public distribution, adaptation, dataset,
+interface, or research work incorporating or derived from these materials must:
+1. Give appropriate visible credit to Muhammed Furkan Akinci, linking to
+   https://github.com/mfurkanakinci/lean-echr and https://echr.mfurkan.dev/ ;
+2. Provide a link to https://creativecommons.org/licenses/by/4.0/ ; and
+3. Indicate if changes were made, without implying endorsement by the author.
+
+Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
