@@ -89,6 +89,32 @@ assert(
   `Assertion count mismatch (checked=${total}, golden=${golden.totalAssertions})`,
 );
 
+// Direct single-step month-addition calendar regression (no step-by-step Jan 31 -> Feb 28/29 -> May 28/29 drift!)
+const dl2025 = calc.evaluateArt35Deadline('2025-01-31', '2025-01-31', '2025-05-31');
+const dl2024 = calc.evaluateArt35Deadline('2024-01-31', '2024-01-31', '2024-05-31');
+assert(
+  dl2025.valid && dl2025.regimeMonths === 4 && dl2025.ordinaryDeadline === '2025-05-31' && dl2025.timely === true,
+  `Calendar regression 2025-01-31 + 4m expected 2025-05-31 timely, got ${JSON.stringify(dl2025)}`,
+);
+assert(
+  dl2024.valid && dl2024.regimeMonths === 4 && dl2024.ordinaryDeadline === '2024-05-31' && dl2024.timely === true,
+  `Calendar regression 2024-01-31 + 4m expected 2024-05-31 timely, got ${JSON.stringify(dl2024)}`,
+);
+let step2025 = calc.parseIsoDate('2025-01-31');
+let step2024 = calc.parseIsoDate('2024-01-31');
+for (let i = 0; i < 4; i += 1) {
+  step2025 = calc.addMonthsChecked(step2025, 1);
+  step2024 = calc.addMonthsChecked(step2024, 1);
+}
+assert(
+  calc.formatIsoDate(step2025) === '2025-05-28',
+  `Expected step-by-step drift witness 2025-05-28, got ${calc.formatIsoDate(step2025)}`,
+);
+assert(
+  calc.formatIsoDate(step2024) === '2024-05-29',
+  `Expected step-by-step drift witness 2024-05-29, got ${calc.formatIsoDate(step2024)}`,
+);
+
 console.log(
-  `OK: Lean-TS golden parity passed (${deadlineChecked} Art. 35 § 1 deadline vectors + ${aimChecks} closed-aim checks = ${total} assertions).`,
+  `OK: Lean-TS golden parity passed (${deadlineChecked} Art. 35 § 1 deadline vectors + ${aimChecks} closed-aim checks = ${total} assertions; + 2 Jan-31+4m calendar regressions).`,
 );

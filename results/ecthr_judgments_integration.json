@@ -349,6 +349,7 @@
       "internalCitedCases": 670
     },
     "blindPrecedentVsEcTHRCitations": {
+      "citationFunctionCaveat": "Upstream citation links record syntactic case-citation occurrences with paragraph numbers, not semantic citation polarity; they do not automatically distinguish applied holdings, distinguished precedents, or party submissions without paragraph-context classification.",
       "fullJudgment": {
         "modeA_seedBase22": {
           "constrainedCases": 155,

@@ -107,8 +107,8 @@
   },
   "metrics": {
     "modules": 22,
-    "publicTheorems": 869,
-    "universalTheorems": 655,
+    "publicTheorems": 871,
+    "universalTheorems": 657,
     "zeroAxiomTheorems": 57,
     "negativeControls": 39,
     "treatyTextChecksEnFr": 60,
@@ -121,6 +121,6 @@
     "readingInvarianceModeASensitive": 282,
     "readingInvarianceModeBSensitive": 388,
     "claimBundlesVerified": 160,
-    "claimBundlesCorruptedRejected": 500
+    "claimBundlesCorruptedRejected": 550
   }
 }

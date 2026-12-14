@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "leanModule": "Echr.ClaimBundle",
   "schemaFile": "schemas/claim_bundle.schema.json",
-  "scopeNote": "Offline proof-carrying ECHR claim bundles verified in two independent stages: (1) offline cryptographic file SHA-256, pinned sourceVersion, exact verbatim substring membership against authentic committed ECHR/CoE source texts (`convention_eng`, `convention_fra`, `coe_art15_ukraine_2022_jj9325c`), non-empty paragraphRefs, spanSha256, and verified Lean theorem registry membership; and (2) compiled Lean 4 kernel derivation (`lake exe echr verify-bundle --stdin`). Verbatim span membership certifies textual provenance only, NOT semantic legal support.",
+  "scopeNote": "Offline proof-carrying ECHR claim bundles verified in two independent stages: (1) offline cryptographic file SHA-256, pinned sourceVersion, exact verbatim substring membership localized strictly inside the claimed article/paragraph section of authentic committed ECHR/CoE source texts (`convention_eng`, `convention_fra`, `coe_art15_ukraine_2022_jj9325c`), non-empty paragraphRefs, spanSha256, and verified Lean theorem registry membership; and (2) compiled Lean 4 kernel derivation (`lake exe echr verify-bundle --stdin`). Verbatim span membership certifies textual provenance only, NOT semantic legal support.",
   "pinnedSources": {
     "convention_eng": {
       "version": "2026-12-12",
@@ -21,8 +21,8 @@
     "claimKindsCount": 5,
     "realBundlesTotal": 160,
     "realBundlesVerified": 160,
-    "corruptedBundlesTotal": 500,
-    "corruptedBundlesRejected": 500,
+    "corruptedBundlesTotal": 550,
+    "corruptedBundlesRejected": 550,
     "corruptionRejectionRate": 1.0,
     "falseAccepts": 0,
     "extraGuardrailsPassed": 5
@@ -35,11 +35,11 @@
     "reading_invariant_precedent": 35
   },
   "corruptedBundlesByKind": {
-    "art15_derogation": 100,
-    "art35_timelimit": 100,
-    "precedent_authority": 100,
-    "precedent_constraint": 100,
-    "reading_invariant_precedent": 100
+    "art15_derogation": 110,
+    "art35_timelimit": 110,
+    "precedent_authority": 110,
+    "precedent_constraint": 110,
+    "reading_invariant_precedent": 110
   },
   "corruptionFamilies": {
     "fabricated_span_with_valid_digest": {
@@ -101,6 +101,12 @@
       "rejected": 50,
       "rejectedByStage1": 0,
       "rejectedByLean": 50
+    },
+    "wrong_paragraph_ref_for_valid_span": {
+      "total": 50,
+      "rejected": 50,
+      "rejectedByStage1": 50,
+      "rejectedByLean": 0
     }
   },
   "sampleVerifiedBundles": [

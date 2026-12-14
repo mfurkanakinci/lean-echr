@@ -106,12 +106,110 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def load_pinned_sources() -> dict[str, dict[str, str]]:
+def index_source_sections(source_id: str, text: str) -> dict[tuple[str, ...], str]:
+    """Deterministically index authentic pinned source texts into article/paragraph or note sections."""
+    sections: dict[tuple[str, ...], str] = {}
+
+    if source_id == "coe_art15_ukraine_2022_jj9325c":
+        marker = "PERMANENT REPRESENTATION OF UKRAINE"
+        idx = text.find(marker)
+        if idx == -1:
+            raise RuntimeError("Could not locate Ukraine Note Verbale section boundary in JJ9325C")
+        sections[("note_verbale", "02.03.2022")] = text[:idx]
+        sections[("note_verbale", "28.02.2022")] = text[idx:]
+        return sections
+
+    def split_numbered_paragraphs(art_num: str, block: str) -> None:
+        sections[("art", art_num, "")] = block
+        para_matches = list(re.finditer(r"(?m)^\x0c?(\d+)\.(?:\s+|$)", block))
+        for i, m in enumerate(para_matches):
+            pnum = m.group(1)
+            start = m.start()
+            end = para_matches[i + 1].start() if i + 1 < len(para_matches) else len(block)
+            # Keep the first occurrence per paragraph number inside the article
+            sections.setdefault(("art", art_num, pnum), block[start:end])
+
+    if source_id == "convention_fra":
+        proto_m = re.search(r"(?m)^#+\s*PROTOCOLE\b", text)
+        main_txt = text[: proto_m.start()] if proto_m else text
+        hdrs = list(re.finditer(r"(?m)^####\s+ARTICLE\s+(\d+)\s*$", main_txt))
+        for i, m in enumerate(hdrs):
+            anum = m.group(1)
+            start = m.start()
+            end = hdrs[i + 1].start() if i + 1 < len(hdrs) else len(main_txt)
+            split_numbered_paragraphs(anum, main_txt[start:end])
+        return sections
+
+    if source_id == "convention_eng":
+        proto_m = re.search(r"(?m)^\x0c?PROTOCOL\s*$", text)
+        main_txt = text[: proto_m.start()] if proto_m else text
+        # Extract two-column-interleaved Art. 12 paragraph cleanly so Art. 10 NEVER contains Art. 12 text!
+        art12_pat = re.compile(
+            r"Men and women of marriageable age have the right to marry and\s+"
+            r"to found a family, according to the national laws governing the\s+"
+            r"exercise of this right\.",
+            re.S,
+        )
+        m12 = art12_pat.search(main_txt)
+        if not m12:
+            raise RuntimeError("Could not locate Art. 12 paragraph in convention_eng")
+        sections[("art", "12", "")] = m12.group(0)
+        sections[("art", "12", "1")] = m12.group(0)
+
+        # Canonical English Convention article titles (handles two-column PDF extraction order cleanly)
+        canonical_titles: list[tuple[str, str, str]] = [
+            ("5", r"Right to liberty and security", r"(?m)^\x0c?ARTICLE\s+6\s*$"),
+            ("10", r"Freedom of expression", r"(?m)^\x0c?ARTICLE\s+11\s*$"),
+            ("11", r"Freedom of assembly and association", r"(?m)^\x0c?ARTICLE\s+13\s*$"),
+            ("15", r"Derogation in time of emergency", r"(?m)^\x0c?ARTICLE\s+(?:16|19)\s*$"),
+            ("35", r"Admissibility criteria", r"(?m)^\x0c?ARTICLE\s+36\s*$"),
+            ("43", r"Referral to the Grand Chamber", r"(?m)^\x0c?ARTICLE\s+44\s*$"),
+            ("44", r"Final judgments", r"(?m)^Just satisfaction\s*$"),
+        ]
+        for anum, start_pat, end_pat in canonical_titles:
+            sm = re.search(start_pat, main_txt)
+            if not sm:
+                raise RuntimeError(f"Could not locate Art. {anum} ({start_pat}) in convention_eng")
+            em = re.search(end_pat, main_txt[sm.start() :])
+            end_pos = sm.start() + em.start() if em else len(main_txt)
+            block = main_txt[sm.start() : end_pos]
+            if anum == "10":
+                block = art12_pat.sub("", block)
+                block = re.sub(r"(?m)^Right to marry\s*$", "", block)
+            if anum == "15":
+                block = re.sub(r"(?m)^SECTION II\s*\nEUROPEAN COURT OF HUMAN RIGHTS\s*$", "", block)
+            split_numbered_paragraphs(anum, block)
+        return sections
+
+    raise RuntimeError(f"No section indexer registered for pinned source '{source_id}'")
+
+
+def parse_paragraph_ref(source_id: str, pref: str) -> tuple[str, ...] | None:
+    s = pref.strip()
+    if source_id in ("convention_eng", "convention_fra"):
+        m = re.fullmatch(
+            r"Art\.?\s*(\d+)(?:\s*§\s*(\d+)(?:-remand)?)?(?:\s*\((?:001-\d+,\s*\d{4}-\d{2}-\d{2}|swapped-ref)\))?",
+            s,
+        )
+        if not m:
+            return None
+        anum = m.group(1)
+        pnum = m.group(2) or ""
+        return ("art", anum, pnum)
+    if source_id == "coe_art15_ukraine_2022_jj9325c":
+        m = re.fullmatch(r"Note\s+Verbale\s+(\d{2}\.\d{2}\.\d{4})", s)
+        if not m:
+            return None
+        return ("note_verbale", m.group(1))
+    return None
+
+
+def load_pinned_sources() -> dict[str, dict[str, Any]]:
     if not FORMALISATION_PATH.exists():
         raise RuntimeError(f"Missing required {FORMALISATION_PATH}")
     f = json.loads(FORMALISATION_PATH.read_text(encoding="utf-8"))
     by_id = {s["id"]: s for s in f.get("sources", []) if "id" in s}
-    loaded: dict[str, dict[str, str]] = {}
+    loaded: dict[str, dict[str, Any]] = {}
     for sid in REQUIRED_SOURCE_IDS:
         if sid not in by_id:
             raise RuntimeError(f"Required pinned source '{sid}' missing from formalisation.json")
@@ -127,11 +225,13 @@ def load_pinned_sources() -> dict[str, dict[str, str]]:
             raise RuntimeError(
                 f"SHA-256 mismatch for pinned source '{sid}': formalisation.json={entry.get('sha256')} vs live={live_sha}"
             )
+        txt = full_path.read_text(encoding="utf-8")
         loaded[sid] = {
             "id": sid,
             "version": entry["retrieved"],
             "sha256": live_sha,
-            "text": full_path.read_text(encoding="utf-8"),
+            "text": txt,
+            "sections": index_source_sections(sid, txt),
         }
     return loaded
 
@@ -593,6 +693,16 @@ def verify_offline_provenance(
             return f"anchor_{i}_pinned_source_sha256_mismatch"
         if span not in src["text"]:
             return f"anchor_{i}_span_not_in_source_text"
+        sections = src.get("sections", {})
+        for pref in prefs:
+            sec_key = parse_paragraph_ref(sid, pref)
+            if sec_key is None:
+                return f"anchor_{i}_unrecognized_paragraph_ref"
+            sec_txt = sections.get(sec_key)
+            if sec_txt is None:
+                return f"anchor_{i}_unknown_paragraph_ref_section"
+            if span not in sec_txt:
+                return f"anchor_{i}_span_outside_claimed_paragraph_ref"
     return None
 
 
@@ -610,8 +720,8 @@ def run_lean_verify_batch(bundles: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def build_corrupted_bundles(real_bundles: list[dict[str, Any]]) -> list[tuple[str, dict[str, Any]]]:
-    """Generate 500 deliberately corrupted bundles balanced evenly across ALL 5 ECHR claim kinds
-    (10 base bundles per kind * 5 kinds * 10 adversarial corruption families = 500)."""
+    """Generate 550 deliberately corrupted bundles balanced evenly across ALL 5 ECHR claim kinds
+    (10 base bundles per kind * 5 kinds * 11 adversarial corruption families = 550)."""
     by_kind: dict[str, list[dict[str, Any]]] = {}
     for b in real_bundles:
         by_kind.setdefault(b["claimKind"], []).append(b)
@@ -686,7 +796,26 @@ def build_corrupted_bundles(real_bundles: list[dict[str, Any]]) -> list[tuple[st
         c10["rogueUncheckedField"] = True
         corrupted.append(("unknown_top_level_field", c10))
 
-    assert len(corrupted) == 500
+        # 11. Valid verbatimSpan + valid spanSha256 paired with a WRONG article/paragraphRef in the same file
+        #     (passes global substring check, MUST be rejected by Stage 1 paragraph-location lock!)
+        c11 = copy.deepcopy(b)
+        orig_pref = c11["anchors"][0]["paragraphRefs"][0]
+        if orig_pref.startswith("Art. 35 § 1"):
+            swapped_pref = "Art. 35 § 2"
+        elif orig_pref.startswith("Art. 15 § 2"):
+            swapped_pref = "Art. 15 § 1"
+        elif orig_pref.startswith("Art. 43 § 1"):
+            swapped_pref = "Art. 43 § 2"
+        elif orig_pref.startswith("Art.10"):
+            swapped_pref = orig_pref.replace("Art.10", "Art. 11 § 1", 1)
+        elif orig_pref.startswith("Art.5§3"):
+            swapped_pref = orig_pref.replace("Art.5§3", "Art. 5 § 2", 1)
+        else:
+            swapped_pref = "Art. 44 § 2"
+        c11["anchors"][0]["paragraphRefs"] = [swapped_pref]
+        corrupted.append(("wrong_paragraph_ref_for_valid_span", c11))
+
+    assert len(corrupted) == 550
     return corrupted
 
 
@@ -757,6 +886,38 @@ def main() -> int:
         print(f"ERROR: Extra Lean guardrails failed: {guard_res}", file=sys.stderr)
         return 1
 
+    # Stage 1 extra paragraph-location lock guardrails:
+    # (a) CoE JJ9325C cover letter vs Ukraine Note Verbale
+    sample_a15 = next(b for b in real_bundles if b["claimKind"] == "art15_derogation")
+    bad_ukr_sec = copy.deepcopy(sample_a15)
+    bad_ukr_sec["anchors"][1]["paragraphRefs"] = ["Note Verbale 02.03.2022"]
+    ukr_err = verify_offline_provenance(bad_ukr_sec, sources, verified_theorems)
+    if ukr_err != "anchor_1_span_outside_claimed_paragraph_ref":
+        print(f"ERROR: CoE Note Verbale wrong-section guardrail failed: got {ukr_err}", file=sys.stderr)
+        return 1
+
+    # (b) Two-column interleaved Art. 12 text claimed under Art. 10 § 1 MUST be rejected!
+    art12_span = sources["convention_eng"]["sections"][("art", "12", "1")]
+    sample_pc_a10 = next(
+        b for b in real_bundles if b["claimKind"] == "precedent_constraint" and b["premises"]["article"] == "Art.10"
+    )
+    bad_art12_under_10 = copy.deepcopy(sample_pc_a10)
+    bad_art12_under_10["anchors"][0]["paragraphRefs"] = ["Art. 10 § 1"]
+    bad_art12_under_10["anchors"][0]["verbatimSpan"] = art12_span
+    bad_art12_under_10["anchors"][0]["spanSha256"] = sha256_str(art12_span)
+    art12_err = verify_offline_provenance(bad_art12_under_10, sources, verified_theorems)
+    if art12_err != "anchor_0_span_outside_claimed_paragraph_ref":
+        print(f"ERROR: Art. 12 under Art. 10 § 1 guardrail failed: got {art12_err}", file=sys.stderr)
+        return 1
+
+    # (c) Malformed paragraph ref `Art. 35 § xx` MUST be rejected!
+    bad_malformed_pref = copy.deepcopy(sample_a35_pre)
+    bad_malformed_pref["anchors"][0]["paragraphRefs"] = ["Art. 35 § xx"]
+    mal_err = verify_offline_provenance(bad_malformed_pref, sources, verified_theorems)
+    if mal_err != "anchor_0_unrecognized_paragraph_ref":
+        print(f"ERROR: Malformed paragraphRef `Art. 35 § xx` guardrail failed: got {mal_err}", file=sys.stderr)
+        return 1
+
     # Verify all 500 corrupted bundles
     corrupted_pairs = build_corrupted_bundles(real_bundles)
     corr_bundles = [b for _, b in corrupted_pairs]
@@ -794,9 +955,10 @@ def main() -> int:
         "scopeNote": (
             "Offline proof-carrying ECHR claim bundles verified in two independent stages: "
             "(1) offline cryptographic file SHA-256, pinned sourceVersion, exact verbatim substring membership "
-            "against authentic committed ECHR/CoE source texts (`convention_eng`, `convention_fra`, "
-            "`coe_art15_ukraine_2022_jj9325c`), non-empty paragraphRefs, spanSha256, and verified Lean theorem "
-            "registry membership; and (2) compiled Lean 4 kernel derivation (`lake exe echr verify-bundle --stdin`). "
+            "localized strictly inside the claimed article/paragraph section of authentic committed ECHR/CoE "
+            "source texts (`convention_eng`, `convention_fra`, `coe_art15_ukraine_2022_jj9325c`), non-empty "
+            "paragraphRefs, spanSha256, and verified Lean theorem registry membership; and (2) compiled Lean 4 "
+            "kernel derivation (`lake exe echr verify-bundle --stdin`). "
             "Verbatim span membership certifies textual provenance only, NOT semantic legal support."
         ),
         "pinnedSources": {

@@ -24,8 +24,11 @@ Zero-drift invariants verified automatically:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -51,7 +54,6 @@ def strip_lean_comments(src: str) -> str:
     i = 0
     n = len(src)
     block = 0
-    in_str = False
     while i < n:
         if block > 0:
             if src[i : i + 2] == "/-":
@@ -65,17 +67,6 @@ def strip_lean_comments(src: str) -> str:
                     out.append("\n")
                 i += 1
             continue
-        if in_str:
-            out.append(src[i])
-            if src[i] == "\\" and i + 1 < n:
-                out.append(src[i + 1])
-                i += 2
-            elif src[i] == '"':
-                in_str = False
-                i += 1
-            else:
-                i += 1
-            continue
         if src[i : i + 2] == "/-":
             block = 1
             i += 2
@@ -84,8 +75,36 @@ def strip_lean_comments(src: str) -> str:
             while i < n and src[i] != "\n":
                 i += 1
             continue
+        if src[i] == "r" and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] in "_'")):
+            j = i + 1
+            while j < n and src[j] == "#":
+                j += 1
+            if j > i + 1 and j < n and src[j] == '"':
+                closing = '"' + ("#" * (j - (i + 1)))
+                i = j + 1
+                while i < n:
+                    if src.startswith(closing, i):
+                        i += len(closing)
+                        break
+                    if src[i] == "\n":
+                        out.append("\n")
+                    i += 1
+                continue
         if src[i] == '"':
-            in_str = True
+            out.append('"')
+            i += 1
+            while i < n:
+                if src[i] == "\\" and i + 1 < n:
+                    out.append("\n" if src[i + 1] == "\n" else " ")
+                    i += 2
+                elif src[i] == '"':
+                    out.append('"')
+                    i += 1
+                    break
+                else:
+                    out.append("\n" if src[i] == "\n" else " ")
+                    i += 1
+            continue
         out.append(src[i])
         i += 1
     return "".join(out)
@@ -107,6 +126,88 @@ def extract_public_theorems(module_name: str) -> set[str]:
             continue
         found.add(m.group(2))
     return found
+
+
+def query_compiled_key_theorem_types(pairs: list[tuple[str, str]]) -> dict[tuple[str, str], tuple[str, str]]:
+    """Query the compiled Lean 4 kernel in one batch for exact full constant names and canonical type SHA-256 digests."""
+    env = os.environ.copy()
+    for c in (env.get("ELAN_HOME"), os.path.expanduser("~/.elan")):
+        if c and Path(c, "bin", "lake").exists():
+            env["ELAN_HOME"] = c
+            env["PATH"] = f"{c}/bin:{env.get('PATH', '')}"
+            break
+
+    unique_mods = sorted({m for m, _ in pairs})
+    unique_pairs = sorted(set(pairs))
+    lines = [f"import {m}" for m in unique_mods]
+    lines.append("import Lean")
+    lines.append("open Lean in")
+    lines.append("partial def bpExprAst : Expr → String")
+    lines.append('  | .bvar i => s!"(bvar {i})"')
+    lines.append('  | .fvar id => s!"(fvar {id.name})"')
+    lines.append('  | .mvar id => s!"(mvar {id.name})"')
+    lines.append('  | .sort u => s!"(sort {u})"')
+    lines.append('  | .const n us => s!"(const {n} [{String.intercalate "," (us.map toString)}])"')
+    lines.append('  | .app f a => s!"(app {bpExprAst f} {bpExprAst a})"')
+    lines.append('  | .lam _ d b bi => s!"(lam {reprStr bi} {bpExprAst d} {bpExprAst b})"')
+    lines.append('  | .forallE _ d b bi => s!"(forall {reprStr bi} {bpExprAst d} {bpExprAst b})"')
+    lines.append('  | .letE _ t v b nd => s!"(let {nd} {bpExprAst t} {bpExprAst v} {bpExprAst b})"')
+    lines.append('  | .lit (.natVal v) => s!"(nat {v})"')
+    lines.append('  | .lit (.strVal s) => s!"(str {s.toUTF8.toList})"')
+    lines.append('  | .mdata _ e => bpExprAst e')
+    lines.append('  | .proj t i e => s!"(proj {t} {i} {bpExprAst e})"')
+    lines.append("open Lean in")
+    lines.append("#eval show MetaM Unit from do")
+    lines.append("  let env ← getEnv")
+    lines.append("  let targets : List (String × Name × String) := [")
+    for mod, thm in unique_pairs:
+        lines.append(f'    ("{mod}::{thm}", `{mod}, "{thm}"),')
+    lines.append("  ]")
+    lines.append("  for (label, modNm, thmStr) in targets do")
+    lines.append("    match env.getModuleIdx? modNm with")
+    lines.append('    | none => IO.println s!"BP_MOD_MISSING|{label}"')
+    lines.append("    | some modIdx =>")
+    lines.append("      let consts := env.header.moduleData[modIdx.toNat]!.constNames")
+    lines.append('      let suffix := "." ++ thmStr')
+    lines.append("      let mut hits : Array (Name × List Name × Expr) := #[]")
+    lines.append("      for c in consts do")
+    lines.append("        if isPrivateName c then continue")
+    lines.append("        let s := c.toString")
+    lines.append("        if s == thmStr || s.endsWith suffix then")
+    lines.append("          match env.find? c with")
+    lines.append("          | some (ConstantInfo.thmInfo info) => hits := hits.push (c, info.levelParams, info.type)")
+    lines.append("          | _ => pure ()")
+    lines.append("      if h : hits.size = 1 then")
+    lines.append("        let (fullNm, lps, ty) := hits[0]")
+    lines.append('        let lpStr := String.intercalate "," (lps.map toString)')
+    lines.append('        let tyStr := s!"[{lpStr}]|{bpExprAst ty}"')
+    lines.append('        IO.println s!"BP_THM_OK|{label}|{fullNm}|{tyStr.replace \"\\n\" \" \"}"')
+    lines.append("      else if hits.size = 0 then")
+    lines.append('        IO.println s!"BP_THM_MISSING|{label}"')
+    lines.append("      else")
+    lines.append('        IO.println s!"BP_THM_AMBIGUOUS|{label}|{hits.size}"')
+    probe_src = "\n".join(lines) + "\n"
+
+    proc = subprocess.run(
+        ["lake", "env", "lean", "--stdin"],
+        cwd=str(LEAN_DIR),
+        env=env,
+        input=probe_src,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"Lean kernel Blueprint signature query failed (rc={proc.returncode}): {proc.stdout}\n{proc.stderr}")
+
+    digests: dict[tuple[str, str], tuple[str, str]] = {}
+    for ln in proc.stdout.splitlines():
+        if ln.startswith("BP_THM_OK|"):
+            _, label, full_nm, ty = ln.split("|", 3)
+            mod, thm = label.split("::", 1)
+            sig_payload = f"{full_nm} : {ty}"
+            digests[(mod, thm)] = (full_nm, hashlib.sha256(sig_payload.encode("utf-8")).hexdigest())
+    return digests
 
 
 BLUEPRINT_NODES: list[dict[str, Any]] = [
@@ -668,6 +769,9 @@ def main() -> int:
     covered_anchors: set[str] = set()
     theorem_cache: dict[str, set[str]] = {}
 
+    all_key_pairs = [(mod, thm) for node in BLUEPRINT_NODES for mod, thm in node["keyTheorems"]]
+    compiled_sigs = query_compiled_key_theorem_types(all_key_pairs)
+
     enriched_nodes: list[dict[str, Any]] = []
     for node in BLUEPRINT_NODES:
         thm_total = 0
@@ -689,9 +793,20 @@ def main() -> int:
             if mod not in theorem_cache:
                 theorem_cache[mod] = extract_public_theorems(mod)
             exists = thm in theorem_cache[mod]
+            compiled = compiled_sigs.get((mod, thm))
             if not exists:
-                errors.append(f"{node['id']}: keyTheorem {mod}.{thm} not found as public theorem")
-            key_thms_out.append({"module": mod, "theorem": thm, "verified": exists})
+                errors.append(f"{node['id']}: keyTheorem {mod}.{thm} not found as public theorem in source")
+            if compiled is None:
+                errors.append(f"{node['id']}: keyTheorem {mod}.{thm} not found as unique public compiled theorem")
+            entry: dict[str, Any] = {
+                "module": mod,
+                "theorem": thm,
+                "verified": exists and (compiled is not None),
+            }
+            if compiled is not None:
+                entry["fullName"] = compiled[0]
+                entry["typeSha256"] = compiled[1]
+            key_thms_out.append(entry)
 
         for nc_id in node["negativeControls"]:
             covered_ncs.add(nc_id)

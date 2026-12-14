@@ -904,6 +904,285 @@ theorem evalAt_gc_departure_preserves_history
         (cb.cases.foldl (evalAtStep cb.specs (cb'.before t).cases (cb'.before t).departures t q) ([], [], [], [])).2.1
     exact hEx
 
+private theorem findActiveDeparture_append_other_id
+    (activeCases : List PrecedentCase) (activeDeps : List DepartureRecord)
+    (d : DepartureRecord) (p : PrecedentCase)
+    (hNe : d.departedCaseId ≠ p.caseId) :
+    findActiveDeparture activeCases (activeDeps ++ [d]) p =
+      findActiveDeparture activeCases activeDeps p := by
+  unfold findActiveDeparture
+  have hFalse : isAuthorizedDepartureIn activeCases d p = false := by
+    unfold isAuthorizedDepartureIn
+    have hb : (d.departedCaseId != p.caseId) = true := by
+      simp [bne_iff_ne, hNe]
+    simp [hb]
+  induction activeDeps with
+  | nil => simp [hFalse]
+  | cons x xs ih =>
+    simp only [List.cons_append, List.find?]
+    cases isAuthorizedDepartureIn activeCases x p with
+    | true => rfl
+    | false => exact ih
+
+private theorem classifyPrecedent_add_departure_other_id
+    (specs : List DimensionSpec) (activeCases : List PrecedentCase)
+    (activeDeps : List DepartureRecord) (queryDate : SimpleDate)
+    (q : TargetCase) (d : DepartureRecord) (p : PrecedentCase)
+    (hNe : d.departedCaseId ≠ p.caseId) :
+    classifyPrecedent specs activeCases (activeDeps ++ [d]) queryDate q p =
+      classifyPrecedent specs activeCases activeDeps queryDate q p := by
+  unfold classifyPrecedent
+  simp only [findActiveDeparture_append_other_id activeCases activeDeps d p hNe]
+
+private theorem foldl_preserves_member_after_other_departure
+    (specs : List DimensionSpec) (activeCases : List PrecedentCase)
+    (activeDeps : List DepartureRecord) (queryDate : SimpleDate)
+    (q : TargetCase) (d : DepartureRecord) (targetId : String)
+    (hNeTarget : d.departedCaseId ≠ targetId) (ps : List PrecedentCase) :
+    ∀ (a1 a2 s1 s2 : List String) (e1 e2 : List ExcludedPrecedent) (m1 m2 : List PrecedentCase),
+      (targetId ∈ a1 → targetId ∈ a2) →
+      (targetId ∈ s1 → targetId ∈ s2) →
+      (targetId ∈ (ps.foldl (evalAtStep specs activeCases activeDeps queryDate q) (a1, s1, e1, m1)).1 →
+       targetId ∈ (ps.foldl (evalAtStep specs activeCases (activeDeps ++ [d]) queryDate q) (a2, s2, e2, m2)).1) ∧
+      (targetId ∈ (ps.foldl (evalAtStep specs activeCases activeDeps queryDate q) (a1, s1, e1, m1)).2.1 →
+       targetId ∈ (ps.foldl (evalAtStep specs activeCases (activeDeps ++ [d]) queryDate q) (a2, s2, e2, m2)).2.1) := by
+  induction ps with
+  | nil =>
+    intro a1 a2 s1 s2 e1 e2 m1 m2 hA hS
+    exact ⟨hA, hS⟩
+  | cons p ps ih =>
+    intro a1 a2 s1 s2 e1 e2 m1 m2 hA hS
+    simp only [List.foldl_cons, evalAtStep]
+    by_cases hp : p.caseId = targetId
+    · have hNeP : d.departedCaseId ≠ p.caseId := by rw [hp]; exact hNeTarget
+      rw [classifyPrecedent_add_departure_other_id specs activeCases activeDeps queryDate q d p hNeP]
+      cases classifyPrecedent specs activeCases activeDeps queryDate q p with
+      | inl sd =>
+        cases sd with
+        | applicant =>
+          apply ih
+          · intro hIn
+            simp only [List.mem_append, List.mem_singleton] at hIn ⊢
+            exact hIn.elim (Or.inl ∘ hA) Or.inr
+          · exact hS
+        | state =>
+          apply ih
+          · exact hA
+          · intro hIn
+            simp only [List.mem_append, List.mem_singleton] at hIn ⊢
+            exact hIn.elim (Or.inl ∘ hS) Or.inr
+      | inr _ =>
+        exact ih a1 a2 s1 s2 _ _ m1 m2 hA hS
+    · cases classifyPrecedent specs activeCases activeDeps queryDate q p with
+      | inl sd1 =>
+        cases classifyPrecedent specs activeCases (activeDeps ++ [d]) queryDate q p with
+        | inl sd2 =>
+          cases sd1 <;> cases sd2 <;> apply ih
+          all_goals
+            first
+            | (intro hIn; simp only [List.mem_append, List.mem_singleton] at hIn ⊢;
+               exact hIn.elim (fun x => Or.inl (hA x)) (fun heq => absurd heq.symm hp))
+            | (intro hIn; simp only [List.mem_append, List.mem_singleton] at hIn ⊢;
+               exact hIn.elim (fun x => Or.inl (hS x)) (fun heq => absurd heq.symm hp))
+            | (intro hIn; simp only [List.mem_append, List.mem_singleton] at hIn ⊢;
+               exact hIn.elim hA (fun heq => absurd heq.symm hp))
+            | (intro hIn; simp only [List.mem_append, List.mem_singleton] at hIn ⊢;
+               exact hIn.elim hS (fun heq => absurd heq.symm hp))
+            | (intro hIn; exact List.mem_append_left _ (hA hIn))
+            | (intro hIn; exact List.mem_append_left _ (hS hIn))
+            | exact hA
+            | exact hS
+        | inr _ =>
+          cases sd1 <;> apply ih
+          · intro hIn; simp only [List.mem_append, List.mem_singleton] at hIn
+            exact hIn.elim hA (fun heq => absurd heq.symm hp)
+          · exact hS
+          · exact hA
+          · intro hIn; simp only [List.mem_append, List.mem_singleton] at hIn
+            exact hIn.elim hS (fun heq => absurd heq.symm hp)
+      | inr _ =>
+        cases classifyPrecedent specs activeCases (activeDeps ++ [d]) queryDate q p with
+        | inl sd2 =>
+          cases sd2 <;> apply ih
+          · intro hIn; exact List.mem_append_left _ (hA hIn)
+          · exact hS
+          · exact hA
+          · intro hIn; exact List.mem_append_left _ (hS hIn)
+        | inr _ => exact ih a1 a2 s1 s2 _ _ m1 m2 hA hS
+
+/-- **Universal Theorem 3b (Partial Authorized Departure Preserves Sibling Holding)**:
+    For any two distinct holdings (`p1.caseId ≠ p2.caseId`, including sibling holdings from the
+    same HUDOC judgment), an authorized departure `d` targeting `p1.caseId` strictly before `t`
+    excludes `p1.caseId` from both supporting lists while preserving `p2.caseId` verbatim in
+    `supportingApplicant` and `supportingState`. -/
+theorem authorized_partial_departure_preserves_sibling_holding
+    (cb : CaseBase) (t : SimpleDate) (q : TargetCase) (baseV : Verdict)
+    (d : DepartureRecord) (p1 p2 : PrecedentCase)
+    (ht : t.isValid = true)
+    (hdv : d.departureDate.isValid = true)
+    (hlt : d.departureDate.lt t = true)
+    (hDistinctHolding : p1.caseId ≠ p2.caseId)
+    (hTargetsP1 : d.departedCaseId = p1.caseId)
+    (hAuth : ∀ p ∈ cb.cases, p.caseId = p1.caseId → isAuthorizedDepartureIn (cb.before t).cases d p = true) :
+    let rBefore := evalAt cb t q baseV
+    let rAfter  := evalAt { cb with departures := cb.departures ++ [d] } t q baseV
+    p1.caseId ∉ rAfter.supportingApplicant ∧
+    p1.caseId ∉ rAfter.supportingState ∧
+    (p2.caseId ∈ rBefore.supportingApplicant → p2.caseId ∈ rAfter.supportingApplicant) ∧
+    (p2.caseId ∈ rBefore.supportingState → p2.caseId ∈ rAfter.supportingState) := by
+  have hEx := (evalAt_gc_departure_preserves_history cb q baseV d).2 t ht hdv hlt (by
+    intro p hp heq; exact hAuth p hp (heq.trans hTargetsP1))
+  rw [hTargetsP1] at hEx
+  refine ⟨hEx.1, hEx.2, ?_⟩
+  have hNeTarget : d.departedCaseId ≠ p2.caseId := by rw [hTargetsP1]; exact hDistinctHolding
+  have hDeps : ({ cb with departures := cb.departures ++ [d] }.before t).departures =
+      (cb.before t).departures ++ [d] := by
+    simp [CaseBase.before, List.filter_append, hdv, hlt]
+  have hCas : ({ cb with departures := cb.departures ++ [d] }.before t).cases = (cb.before t).cases := rfl
+  have hPres := foldl_preserves_member_after_other_departure cb.specs (cb.before t).cases
+    (cb.before t).departures t q d p2.caseId hNeTarget cb.cases
+    [] [] [] [] [] [] [] [] (fun h => h) (fun h => h)
+  change (p2.caseId ∈ (evalAt cb t q baseV).supportingApplicant →
+          p2.caseId ∈ (evalAt { cb with departures := cb.departures ++ [d] } t q baseV).supportingApplicant) ∧
+         (p2.caseId ∈ (evalAt cb t q baseV).supportingState →
+          p2.caseId ∈ (evalAt { cb with departures := cb.departures ++ [d] } t q baseV).supportingState)
+  unfold evalAt
+  simp only [ht, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hDeps, hCas]
+  exact hPres
+
+private theorem hasMatchingDepartingCase_append_diff_article
+    (activeCases extra : List PrecedentCase) (d : DepartureRecord) (p : PrecedentCase)
+    (hDiff : ∀ c ∈ extra, c.article ≠ p.article) :
+    hasMatchingDepartingCase (activeCases ++ extra) d p =
+      hasMatchingDepartingCase activeCases d p := by
+  unfold hasMatchingDepartingCase
+  rw [List.any_append]
+  have hNone : extra.any (fun c =>
+      c.caseId == d.departingCaseId && c.article == p.article &&
+      c.formation == d.departingFormation && c.docKind == .judgment &&
+      c.decisionDate == d.departureDate && isBindingPrimaryPrecedent c) = false := by
+    rw [List.any_eq_false]
+    intro c hc
+    have hArt : (c.article == p.article) = false := beq_false_of_ne (hDiff c hc)
+    simp [hArt]
+  simp [hNone]
+
+private theorem classifyPrecedent_append_diff_article_active
+    (specs : List DimensionSpec) (activeCases extra : List PrecedentCase)
+    (activeDeps : List DepartureRecord) (queryDate : SimpleDate)
+    (q : TargetCase) (p : PrecedentCase)
+    (hDiff : ∀ c ∈ extra, c.article ≠ q.article) :
+    classifyPrecedent specs (activeCases ++ extra) activeDeps queryDate q p =
+      classifyPrecedent specs activeCases activeDeps queryDate q p := by
+  unfold classifyPrecedent
+  split
+  · rfl
+  · split
+    · rfl
+    · split
+      · rfl
+      · split
+        · rfl
+        · rename_i h1 h2 h3 h4
+          have hArtEq : p.article = q.article := by simpa [bne_iff_ne] using h4
+          have hDepEq : findActiveDeparture (activeCases ++ extra) activeDeps p =
+              findActiveDeparture activeCases activeDeps p := by
+            unfold findActiveDeparture
+            congr 1
+            funext d
+            unfold isAuthorizedDepartureIn
+            have hM := hasMatchingDepartingCase_append_diff_article activeCases extra d p
+              (fun c hc => by rw [hArtEq]; exact hDiff c hc)
+            simp [hM]
+          rw [hDepEq]
+
+private theorem classifyPrecedent_diff_article_inr
+    (specs : List DimensionSpec) (activeCases : List PrecedentCase)
+    (activeDeps : List DepartureRecord) (queryDate : SimpleDate)
+    (q : TargetCase) (p : PrecedentCase)
+    (hDiff : p.article ≠ q.article) :
+    ∃ r, classifyPrecedent specs activeCases activeDeps queryDate q p = .inr r := by
+  unfold classifyPrecedent
+  split
+  · exact ⟨_, rfl⟩
+  · split
+    · exact ⟨_, rfl⟩
+    · split
+      · exact ⟨_, rfl⟩
+      · have hBne : (p.article != q.article) = true := by simp [bne_iff_ne, hDiff]
+        simp [hBne]
+
+private theorem foldl_evalAtStep_congr
+    (specs : List DimensionSpec) (ac1 ac2 : List PrecedentCase)
+    (activeDeps : List DepartureRecord) (queryDate : SimpleDate) (q : TargetCase)
+    (hEq : ∀ p, classifyPrecedent specs ac1 activeDeps queryDate q p =
+                classifyPrecedent specs ac2 activeDeps queryDate q p)
+    (ps : List PrecedentCase)
+    (init : List String × List String × List ExcludedPrecedent × List PrecedentCase) :
+    ps.foldl (evalAtStep specs ac1 activeDeps queryDate q) init =
+      ps.foldl (evalAtStep specs ac2 activeDeps queryDate q) init := by
+  induction ps generalizing init with
+  | nil => rfl
+  | cons p rest ih =>
+    simp only [List.foldl_cons, evalAtStep, hEq p]
+    exact ih _
+
+/-- **Universal Theorem 3c (Cross-Article Conflict Isolation)**:
+    Adding any two precedents (`p1`, `p2`, e.g., conflicting applicant/state holdings)
+    belonging to any article other than `q.article` leaves `precedentStatus`,
+    `supportingApplicant`, `supportingState`, `effectiveScrutiny`, and `combinedVerdict`
+    mathematically IDENTICAL while explicitly accounting for both new precedents in `excluded`
+    (`r2.excluded.length = r1.excluded.length + 2`). -/
+theorem cross_article_conflicting_precedents_leave_target_unchanged
+    (cb : CaseBase) (t : SimpleDate) (q : TargetCase) (baseV : Verdict)
+    (pApp pState : PrecedentCase)
+    (hAppDiff : pApp.article ≠ q.article)
+    (hStateDiff : pState.article ≠ q.article) :
+    let r1 := evalAt cb t q baseV
+    let r2 := evalAt { cb with cases := cb.cases ++ [pApp, pState] } t q baseV
+    r2.precedentStatus = r1.precedentStatus ∧
+    r2.supportingApplicant = r1.supportingApplicant ∧
+    r2.supportingState = r1.supportingState ∧
+    r2.effectiveScrutiny = r1.effectiveScrutiny ∧
+    r2.combinedVerdict = r1.combinedVerdict ∧
+    r2.excluded.length = r1.excluded.length + 2 := by
+  unfold evalAt
+  cases ht : t.isValid with
+  | false =>
+    simp [List.map_append]
+  | true =>
+    simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, List.foldl_append,
+      List.foldl_cons, List.foldl_nil]
+    have hCas : ({ cb with cases := cb.cases ++ [pApp, pState] }.before t).cases =
+        (cb.before t).cases ++ ([pApp, pState].filter (fun c => c.decisionDate.isValid && c.decisionDate.lt t)) := by
+      simp [CaseBase.before, List.filter_append]
+    have hDeps : ({ cb with cases := cb.cases ++ [pApp, pState] }.before t).departures =
+        (cb.before t).departures := rfl
+    rw [hCas, hDeps]
+    have hExtraDiff : ∀ c ∈ [pApp, pState].filter (fun c => c.decisionDate.isValid && c.decisionDate.lt t),
+        c.article ≠ q.article := by
+      intro c hc
+      have hcMem := (List.mem_filter.mp hc).1
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hcMem
+      rcases hcMem with rfl | rfl
+      · exact hAppDiff
+      · exact hStateDiff
+    generalize [pApp, pState].filter (fun c => c.decisionDate.isValid && c.decisionDate.lt t) = extra at hExtraDiff ⊢
+    have hFoldEq := foldl_evalAtStep_congr cb.specs
+      ((cb.before t).cases ++ extra) (cb.before t).cases
+      (cb.before t).departures t q
+      (fun p => classifyPrecedent_append_diff_article_active cb.specs (cb.before t).cases extra
+        (cb.before t).departures t q p hExtraDiff)
+      cb.cases ([], [], [], [])
+    rw [hFoldEq]
+    obtain ⟨rApp, hClsApp⟩ := classifyPrecedent_diff_article_inr cb.specs
+      ((cb.before t).cases ++ extra) (cb.before t).departures t q pApp hAppDiff
+    obtain ⟨rSt, hClsSt⟩ := classifyPrecedent_diff_article_inr cb.specs
+      ((cb.before t).cases ++ extra) (cb.before t).departures t q pState hStateDiff
+    generalize cb.cases.foldl (evalAtStep cb.specs (cb.before t).cases (cb.before t).departures t q) ([], [], [], []) = acc
+    rcases acc with ⟨appIds, stIds, excl, matched⟩
+    simp [evalAtStep, hClsApp, hClsSt]
+
 private theorem foldl_preserves_all_cases (specs : List DimensionSpec)
     (activeCases : List PrecedentCase) (activeDeps : List DepartureRecord)
     (queryDate : SimpleDate) (q : TargetCase) (ps : List PrecedentCase) :

@@ -61,6 +61,109 @@ FACTS_ROLES = ("paragraph", "quote", "operative_list")
 LEAKAGE_SECTIONS = ("Merits", "Operative part", "Admissibility", "Just Satisfaction")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
+CITATION_FUNCTION_CAVEAT = (
+    "Upstream citation links record syntactic case-citation occurrences with paragraph numbers, "
+    "not semantic citation polarity; they do not automatically distinguish applied holdings, "
+    "distinguished precedents, or party submissions without paragraph-context classification."
+)
+
+_PARTY_SUBMISSION_RE = re.compile(
+    r"\b(?:the\s+government\s+(?:submitted|argued|relied\s+on|referred\s+to|contended)|"
+    r"the\s+applicant(?:s)?\s+(?:submitted|argued|relied\s+on|referred\s+to|contended)|"
+    r"in\s+the\s+government['’]s\s+submission|in\s+the\s+applicant['’]s\s+view)\b",
+    re.I,
+)
+_DISTINGUISHED_RE = re.compile(
+    r"\b(?:distinguish(?:ed|able)\s+from|unlike\s+in|in\s+contrast\s+to|"
+    r"cannot\s+be\s+likened\s+to|differs\s+from|not\s+applicable\s+to\s+the\s+present\s+case|"
+    r"the\s+present\s+case\s+(?:must|is\s+to)\s+be\s+distinguished)\b",
+    re.I,
+)
+_APPLIED_RE = re.compile(
+    r"\b(?:the\s+court\s+(?:reiterates|recalls|notes|observes|applies|finds|considers)|"
+    r"in\s+accordance\s+with|as\s+(?:established|held|stated)\s+in|"
+    r"see,?\s+(?:among\s+other\s+authorities|for\s+example|in\s+particular|also)|"
+    r"applying\s+the\s+principles\s+(?:set\s+out|laid\s+down)\s+in)\b",
+    re.I,
+)
+
+
+def _split_legal_sentences(paragraph_text: str) -> list[str]:
+    """Split a paragraph into sentence/clause spans without splitting on legal abbreviations like `v.`, `no.`, `para.`, `Art.`."""
+    protected = re.sub(
+        r"\b(v|vs|no|nos|para|paras|art|arts|sec|cf|ibid|e\.g|i\.e)\.",
+        lambda m: m.group(1) + "\u0000",
+        paragraph_text,
+        flags=re.I,
+    )
+    parts = re.split(r"(?<=[.!?;])\s+", protected)
+    return [p.replace("\u0000", ".") for p in parts if p.strip()]
+
+
+def classify_citation_context(paragraph_text: str, case_ref: str) -> str:
+    """Deterministically classify how a judgment paragraph cites `case_ref`.
+
+    Scopes cue matching to the sentence/clause(s) mentioning `case_ref` so two different
+    cases cited in the same paragraph with distinct functions do not cross-contaminate.
+    Returns one of: `"party_submission"`, `"distinguished"`, `"applied"`, `"undetermined"`.
+    """
+    if not paragraph_text or not case_ref:
+        return "undetermined"
+    ref_low = case_ref.lower()
+    if ref_low not in paragraph_text.lower():
+        return "undetermined"
+    local_sents = [s for s in _split_legal_sentences(paragraph_text) if ref_low in s.lower()]
+    scope = " ".join(local_sents) if local_sents else paragraph_text
+    if _PARTY_SUBMISSION_RE.search(scope):
+        return "party_submission"
+    if _DISTINGUISHED_RE.search(scope):
+        return "distinguished"
+    if _APPLIED_RE.search(scope):
+        return "applied"
+    return "undetermined"
+
+
+def verify_citation_context_classifier() -> list[str]:
+    """Deterministic self-test verifying all four citation-context labels and multi-case sentence scoping."""
+    multi_case_para = (
+        "The Court reiterates the principles set out in Morice v. France [GC], § 125. "
+        "Unlike in Delfi AS v. Estonia [GC], the present case must be distinguished because the portal was non-commercial. "
+        "The Government submitted that detention complied with Buzadji v. the Republic of Moldova [GC]."
+    )
+    fixtures = [
+        (
+            "The Court reiterates that journalistic speech enjoys strong protection (see, among other authorities, Morice v. France [GC], § 125).",
+            "Morice v. France",
+            "applied",
+        ),
+        (
+            "Unlike in Delfi AS v. Estonia [GC], the present case must be distinguished because the portal was not run commercially.",
+            "Delfi AS v. Estonia",
+            "distinguished",
+        ),
+        (
+            "The Government submitted that the detention complied with Buzadji v. the Republic of Moldova [GC] because flight risk existed.",
+            "Buzadji v. the Republic of Moldova",
+            "party_submission",
+        ),
+        (
+            "Background chronology references Labita v. Italy [GC] alongside national court filings.",
+            "Labita v. Italy",
+            "undetermined",
+        ),
+        (multi_case_para, "Morice v. France", "applied"),
+        (multi_case_para, "Delfi AS v. Estonia", "distinguished"),
+        (multi_case_para, "Buzadji v. the Republic of Moldova", "party_submission"),
+    ]
+    errs: list[str] = []
+    for txt, ref, expected in fixtures:
+        got = classify_citation_context(txt, ref)
+        if got != expected:
+            errs.append(f"classify_citation_context({ref!r}): expected {expected!r}, got {got!r}")
+    if classify_citation_context("The Court reiterates this principle.", "Morice v. France") != "undetermined":
+        errs.append("classify_citation_context must return 'undetermined' when case_ref is absent")
+    return errs
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -654,6 +757,7 @@ def build_integration_report(cache_dir: Path, blind_jsonl: Path | None) -> dict[
                 "internalCitedCases": s2s_cited,
             },
             "blindPrecedentVsEcTHRCitations": {
+                "citationFunctionCaveat": CITATION_FUNCTION_CAVEAT,
                 "fullJudgment": {
                     "modeA_seedBase22": mode_a_full,
                     "modeB_chronologicalLFO": mode_b_full,
@@ -829,7 +933,15 @@ def verify_offline_artifact() -> int:
 
     # Cross-check Mode A & Mode B exact arithmetic for BOTH fullJudgment and meritsSectionOnly
     align_root = cg.get("blindPrecedentVsEcTHRCitations", {})
-    _assert_exact_keys(align_root, {"fullJudgment", "meritsSectionOnly"}, "$.citationGraphAnalysis.blindPrecedentVsEcTHRCitations", errors)
+    _assert_exact_keys(
+        align_root,
+        {"citationFunctionCaveat", "fullJudgment", "meritsSectionOnly"},
+        "$.citationGraphAnalysis.blindPrecedentVsEcTHRCitations",
+        errors,
+    )
+    if align_root.get("citationFunctionCaveat") != CITATION_FUNCTION_CAVEAT:
+        errors.append("blindPrecedentVsEcTHRCitations.citationFunctionCaveat mismatch")
+    errors.extend(verify_citation_context_classifier())
     for scope_name in ("fullJudgment", "meritsSectionOnly"):
         scope_obj = align_root.get(scope_name, {})
         _assert_exact_keys(scope_obj, {"modeA_seedBase22", "modeB_chronologicalLFO"}, f"...{scope_name}", errors)

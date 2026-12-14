@@ -5,8 +5,8 @@
     "totalNodes": 15,
     "totalModules": 22,
     "reasoningModules": 9,
-    "totalPublicTheorems": 869,
-    "universalTheorems": 655,
+    "totalPublicTheorems": 871,
+    "universalTheorems": 657,
     "concreteCaseTheorems": 214,
     "zeroAxiomTheorems": 57,
     "totalNegativeControls": 39,
@@ -55,122 +55,170 @@
         {
           "module": "Echr.Core.Date",
           "theorem": "addMonths_preserves_valid",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Date.addMonths_preserves_valid",
+          "typeSha256": "90c34086aba4318be8dbd25d441375ce3cc0e12416674fbf969f318a6943ef54"
         },
         {
           "module": "Echr.Core.Date",
           "theorem": "b5_invalid_dates_rejected_by_checked_arithmetic",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Date.b5_invalid_dates_rejected_by_checked_arithmetic",
+          "typeSha256": "96088f922f1a2ce28868b3fa488cd6402faeabb94ac92a555c79c66b44859c0a"
         },
         {
           "module": "Echr.Core.Verdict",
           "theorem": "traced_or_status_assoc",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Verdict.traced_or_status_assoc",
+          "typeSha256": "0327aa658e05d425e0ab5f0bb3a8b7c0e1de4b4287bbd673f491cf4b0d61d396"
         },
         {
           "module": "Echr.Core.Verdict",
           "theorem": "b3_traced_or_preserves_reasons_on_viol_undet_conf_counterexample",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Verdict.b3_traced_or_preserves_reasons_on_viol_undet_conf_counterexample",
+          "typeSha256": "94cc90c20726b929611dc6e8d114cc07dcbbdf2c9624bc49751e33e5ea42e318"
         },
         {
           "module": "Echr.Core.Verdict",
           "theorem": "b9_checked_constructors_reject_blank_strings",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Verdict.b9_checked_constructors_reject_blank_strings",
+          "typeSha256": "00ab05c44f4172738c32595ee8769342add4dfcd6a107cf0236c067962cee1aa"
         },
         {
           "module": "Echr.Core.Partial",
           "theorem": "Verdict.and_status_monotone",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Partial.Verdict.and_status_monotone",
+          "typeSha256": "f1652cea92ead60fa35dc855dff8bd5961902804816a6c08833cc4e034eaecc7"
         },
         {
           "module": "Echr.Core.Partial",
           "theorem": "audit_monotone_viol_cannot_be_rescued_by_refinement",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Partial.audit_monotone_viol_cannot_be_rescued_by_refinement",
+          "typeSha256": "d574ab1ddf4a52f66679d24ccec9d7f421e0f476b29b6f2e333dec445fbd540e"
         },
         {
           "module": "Echr.Core.Authority",
           "theorem": "advisory_opinion_never_legally_binding_override",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Authority.advisory_opinion_never_legally_binding_override",
+          "typeSha256": "4a7c25925b2ee24cbdd6e42b6d35d82700c457c6fcaf793567cc9e16c80b211b"
         },
         {
           "module": "Echr.Core.Authority",
           "theorem": "committee_never_supersedes_any_precedent",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Authority.committee_never_supersedes_any_precedent",
+          "typeSha256": "a5de45019a2adf4e48fc06d9abb0ebfb72d0e7b8b91b2fa06d663ec054889ba5"
         },
         {
           "module": "Echr.Core.Authority",
           "theorem": "chamber_never_supersedes_supreme_court",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Authority.chamber_never_supersedes_supreme_court",
+          "typeSha256": "a042cca78f68f270e80e96eefaddfd6bd78adde73a63541439661c8d4b2a9c1f"
         },
         {
           "module": "Echr.Core.Authority",
           "theorem": "chamber_split_never_auto_resolves",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Authority.chamber_split_never_auto_resolves",
+          "typeSha256": "67ea4c09a0c42542882320170f1c00d67bb5fd2c062778f01561ed6c393872f1"
         },
         {
           "module": "Echr.Core.Authority",
           "theorem": "art46_infringement_never_supersedes_chamber_merits",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Authority.art46_infringement_never_supersedes_chamber_merits",
+          "typeSha256": "45ae807f4817fa5038a5ec10f7d66f17c2082c68efa941aff90f9db20b045a5b"
         },
         {
           "module": "Echr.Core.Authority",
           "theorem": "anachronistic_formation_date_always_violates",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Authority.anachronistic_formation_date_always_violates",
+          "typeSha256": "038bcb22c06131520b9b9366bd00443163e6aba6e237747e3da43b3532ae941f"
         },
         {
           "module": "Echr.Core.Authority",
           "theorem": "evalPrecedentAuthority_monotone_sameApplication",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Authority.evalPrecedentAuthority_monotone_sameApplication",
+          "typeSha256": "9685bf71d69e0148b1f76ee05458dd6aff091cace8c219b9b7f0727eec687d70"
         },
         {
           "module": "Echr.Core.Defeasible",
           "theorem": "stepGrounded_computeGrounded_fixpoint",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Defeasible.stepGrounded_computeGrounded_fixpoint",
+          "typeSha256": "6ab7edebf5d05246b2f4b8167b613bcbfa520d0afe6d31f17d1797f2824683b5"
         },
         {
           "module": "Echr.Core.Defeasible",
           "theorem": "b4_fifty_node_chain_and_twenty_node_cycle_grounded",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Defeasible.b4_fifty_node_chain_and_twenty_node_cycle_grounded",
+          "typeSha256": "dd08fa5635f8b158c4c05300d067d45d3d80142a8605207fa714aab2cfc5fc6c"
         },
         {
           "module": "Echr.Core.Defeasible",
           "theorem": "b7_unregistered_attacker_ignored",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Defeasible.b7_unregistered_attacker_ignored",
+          "typeSha256": "fc9845542478ee789f275431ce7f2561bf7fadecf0c6752d5e93db6af9709c7e"
         },
         {
           "module": "Echr.Core.Defeasible",
           "theorem": "typedThreeStage_merabishvili_legitimate_predominant_sat",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Defeasible.typedThreeStage_merabishvili_legitimate_predominant_sat",
+          "typeSha256": "b2f59d75530ad91c65b777e84c604cde8b2e41e3046fe9eeb9afd5f6ce97fdf0"
         },
         {
           "module": "Echr.Core.Corpus",
           "theorem": "corpus_all_crossrefs_resolve",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Corpus.corpus_all_crossrefs_resolve",
+          "typeSha256": "21e81b86160cd5d01e20a15fefd41408c3370ddb83c7b1aece42a478436c1491"
         },
         {
           "module": "Echr.Core.Corpus",
           "theorem": "b6_explicit_textual_vs_doctrinal_crossrefs",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Corpus.b6_explicit_textual_vs_doctrinal_crossrefs",
+          "typeSha256": "f3b240eecb108841087c08fb4ac0e0567b146760444f5fa6098fefda56ed6f3c"
         },
         {
           "module": "Echr.Core.Corpus",
           "theorem": "b8_derogation_separated_from_exceptions_and_paragraphs",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Corpus.b8_derogation_separated_from_exceptions_and_paragraphs",
+          "typeSha256": "02eb49210e4ca38d5805dd00e74a75957358cb7af744bc10f1cb0cf437f81561"
         },
         {
           "module": "Echr.Core.Corpus",
           "theorem": "structural_clause_never_derogable_right",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Corpus.structural_clause_never_derogable_right",
+          "typeSha256": "de2a731b538b21fa1b8688cfcff41ece1ee43288662022f23ac4ab07f042bfa5"
         },
         {
           "module": "Echr.Core.Corpus",
           "theorem": "corpus_three_way_derogability_partition",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Corpus.corpus_three_way_derogability_partition",
+          "typeSha256": "2780d8582fb3f4a86123f0e5dcc6201b98abfdf2c96224b647eabe7a52e02cf4"
         },
         {
           "module": "Echr.Core.Corpus",
           "theorem": "art4_and_institutional_three_way_separation",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Corpus.art4_and_institutional_three_way_separation",
+          "typeSha256": "c562796332af54b74a81e55f29a672ec76a0a38a3f934f6c02e115a3e2f84a09"
         }
       ]
     },
@@ -232,62 +280,86 @@
         {
           "module": "Echr.Core.DerogationRegister",
           "theorem": "nonDerogable_ref_always_flagged",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.DerogationRegister.nonDerogable_ref_always_flagged",
+          "typeSha256": "205079e25336720d041f6645b7efc6bb9adb5165533afd2696b15a7c6939562a"
         },
         {
           "module": "Echr.Core.DerogationRegister",
           "theorem": "structural_ref_always_flagged",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.DerogationRegister.structural_ref_always_flagged",
+          "typeSha256": "bb5e5370ff511eddf67c346acb4272fe851f9146f746e9777ebf3d6351aa7bc0"
         },
         {
           "module": "Echr.Core.DerogationRegister",
           "theorem": "no_nonDerogable_touch_implies_all_refs_not_nonDerogable",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.DerogationRegister.no_nonDerogable_touch_implies_all_refs_not_nonDerogable",
+          "typeSha256": "754b1ff71d8dbdedc1ed2343c26fa99b5077cf967fed2de706a98173307320d5"
         },
         {
           "module": "Echr.Core.DerogationRegister",
           "theorem": "greece_denunciation_gap_never_bound",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.DerogationRegister.greece_denunciation_gap_never_bound",
+          "typeSha256": "224bda1aca2a3003e9ec3a44d59166d3c0f8a5e967a73d95f6c5721196065d55"
         },
         {
           "module": "Echr.Core.DerogationRegister",
           "theorem": "derogation_register_all_within_echr_binding_intervals",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.DerogationRegister.derogation_register_all_within_echr_binding_intervals",
+          "typeSha256": "0a78eab1b9a32b0bac045e04b5596c6848337c16724520a9cb96a85ab5b71b73"
         },
         {
           "module": "Echr.Core.DerogationRegister",
           "theorem": "derogation_register_zero_non_derogable_core_derogations",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.DerogationRegister.derogation_register_zero_non_derogable_core_derogations",
+          "typeSha256": "04cd26fedd668597bf851ab10f0b2748b192643d823cc7fbfffdc22516126fc6"
         },
         {
           "module": "Echr.Core.DerogationRegister",
           "theorem": "derogation_register_ukraine_2022_flagged_and_2024_cleared",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.DerogationRegister.derogation_register_ukraine_2022_flagged_and_2024_cleared",
+          "typeSha256": "c629a78d094d8e45e7f96cf9f7e3963fc2bf1c9fb2e76a20d9be41d114b7b0d6"
         },
         {
           "module": "Echr.Core.Concordance",
           "theorem": "concordance_covers_all_57_core_articles",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Concordance.concordance_covers_all_57_core_articles",
+          "typeSha256": "65b041747bbf72070c4aa77e66d7ea59d2d74c9b80e3e36fc6c9d28373fd7444"
         },
         {
           "module": "Echr.Core.Concordance",
           "theorem": "concordance_paragraph_counts_equal_en_fr_and_corpus",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Concordance.concordance_paragraph_counts_equal_en_fr_and_corpus",
+          "typeSha256": "646916822e6366789a8569bab40ff07317fe57e759f7df05ad0d38cffb666479"
         },
         {
           "module": "Echr.Core.Concordance",
           "theorem": "concordance_aim_parity_en_fr",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Concordance.concordance_aim_parity_en_fr",
+          "typeSha256": "f75dcf6d4a3d76602587d1ee05f1374fa43ccc57424691c5742dee362d1b2853"
         },
         {
           "module": "Echr.Core.Concordance",
           "theorem": "concordance_art9_omits_national_security_both_languages",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Concordance.concordance_art9_omits_national_security_both_languages",
+          "typeSha256": "93c3ba84c6897a7ba430ce2f5fa42994e64fc57c76c4f9701bc9de65c31a7833"
         },
         {
           "module": "Echr.Core.Concordance",
           "theorem": "concordance_sunday_times_unified_french_legality",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Concordance.concordance_sunday_times_unified_french_legality",
+          "typeSha256": "7aa0d7e6530e7b76ad7868035fbe82b16ce7e0a75ccad80b47faafface557f7b"
         }
       ]
     },
@@ -348,37 +420,51 @@
         {
           "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
           "theorem": "allJurisdictionReadings_length",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.JurisdictionAttributionDefeasible.allJurisdictionReadings_length",
+          "typeSha256": "a7188d9584c2e396f625fcf4490f8ec7acaa294c80e094accee6225a0524360a"
         },
         {
           "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
           "theorem": "evalFullCompetence_monotone",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.JurisdictionAttributionDefeasible.evalFullCompetence_monotone",
+          "typeSha256": "c4e3feff13d35fb8405cf1a6ff867ab0b33935545b4e91e8d15617f824616e1d"
         },
         {
           "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
           "theorem": "r3_1_art18_never_accepts_any_absolute_right",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.JurisdictionAttributionDefeasible.r3_1_art18_never_accepts_any_absolute_right",
+          "typeSha256": "214fd21398ad84d51e18ede628eac49507295d81cd4d106909764a5ab681c60c"
         },
         {
           "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
           "theorem": "r3_2_art56_checks_ancillary_protocol_territorial_extension",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.JurisdictionAttributionDefeasible.r3_2_art56_checks_ancillary_protocol_territorial_extension",
+          "typeSha256": "2831c319e8df69ba8b11919c0656dd673dab55ef86dcc6de821700680a5d3379"
         },
         {
           "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
           "theorem": "r4_1_interState_art33_art18_rejects_absolute_rights_and_accepts_restrictable",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.JurisdictionAttributionDefeasible.r4_1_interState_art33_art18_rejects_absolute_rights_and_accepts_restrictable",
+          "typeSha256": "33c9202a854fd477999bb7722446b82316bc2e5dd0f4acbe0264676f701a2fd1"
         },
         {
           "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
           "theorem": "default_art57_reservation_input_never_valid_and_never_bars_jurisdiction",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.JurisdictionAttributionDefeasible.default_art57_reservation_input_never_valid_and_never_bars_jurisdiction",
+          "typeSha256": "3ff5106bf674274418d052061ba99a2e29557dc1276a97045be5a14c0d243d5d"
         },
         {
           "module": "Echr.Reasoning.JurisdictionAttributionDefeasible",
           "theorem": "belilos_characterisation_and_withdrawn_reservation_preserve_jurisdiction",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.JurisdictionAttributionDefeasible.belilos_characterisation_and_withdrawn_reservation_preserve_jurisdiction",
+          "typeSha256": "723b1db710f2c3d45367fc280618018be0549ad71c2805e3bf48a93b91b2e3df"
         }
       ]
     },
@@ -430,22 +516,30 @@
         {
           "module": "Echr.Reasoning.AdmissibilityDefeasible",
           "theorem": "admissibility_reading_count_is_16",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.admissibility_reading_count_is_16",
+          "typeSha256": "2ab6c6baee9551b3b8536763b40deb8ceec18dacd3f131380191394c73ab5c94"
         },
         {
           "module": "Echr.Reasoning.AdmissibilityDefeasible",
           "theorem": "regimeMonths_pre_p15_is_six",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.regimeMonths_pre_p15_is_six",
+          "typeSha256": "9604232ccb45a2f84a18a9e5ef89446a9b88ee91d47590b42b44372372facf4b"
         },
         {
           "module": "Echr.Reasoning.AdmissibilityDefeasible",
           "theorem": "art35_3b_grounded_bridge",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.art35_3b_grounded_bridge",
+          "typeSha256": "7127c4909b97e5028376a3c32d0b93ac5acac6c1ba141ee8808249ac2b418a68"
         },
         {
           "module": "Echr.Reasoning.AdmissibilityDefeasible",
           "theorem": "rule47_pre_2014_no_notice_no_duplicate_violation_codes",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.rule47_pre_2014_no_notice_no_duplicate_violation_codes",
+          "typeSha256": "a40ec2f224422299feba8a80b5a78002e963edce05b7d295854842ed345f2586"
         }
       ]
     },
@@ -500,22 +594,30 @@
         {
           "module": "Echr.Reasoning.DerogationAbuseDefeasible",
           "theorem": "allDerogationAbuseReadings_count",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.DerogationAbuseDefeasible.allDerogationAbuseReadings_count",
+          "typeSha256": "ebd9da97aa457bacfa12cedd3cbac21d014fc4dd632dd8e1d5365e5df85bb7f8"
         },
         {
           "module": "Echr.Reasoning.DerogationAbuseDefeasible",
           "theorem": "case_merabishvili_v_georgia_gc_predominant_ulterior_purpose",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.DerogationAbuseDefeasible.case_merabishvili_v_georgia_gc_predominant_ulterior_purpose",
+          "typeSha256": "7dd1addd7e0792460c67abf029854465f03743a897b09f35239f6a7df778a15b"
         },
         {
           "module": "Echr.Reasoning.DerogationAbuseDefeasible",
           "theorem": "case_selahattin_demirtas_no2_v_turkey_gc_art18",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.DerogationAbuseDefeasible.case_selahattin_demirtas_no2_v_turkey_gc_art18",
+          "typeSha256": "159cdae7eac43c1c24ca357bacf4758567fe71e7d39349f81185bfe4043991a3"
         },
         {
           "module": "Echr.Reasoning.DerogationAbuseDefeasible",
           "theorem": "case_art2_lawful_act_of_war_vs_unlawful_killing_and_execution",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.DerogationAbuseDefeasible.case_art2_lawful_act_of_war_vs_unlawful_killing_and_execution",
+          "typeSha256": "46c650c29369f53df213ccc650ad57617606660ec2e62204f25ea2b9348c12a1"
         }
       ]
     },
@@ -571,22 +673,30 @@
         {
           "module": "Echr.Reasoning.RemediesExecutionDefeasible",
           "theorem": "remedies_reading_space_has_16_points",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.RemediesExecutionDefeasible.remedies_reading_space_has_16_points",
+          "typeSha256": "fb582df4adb417d13968ba58f11a9bdb5ad0ed0d93ac656d7594af90ce87dcc5"
         },
         {
           "module": "Echr.Reasoning.RemediesExecutionDefeasible",
           "theorem": "rule39_noncompliance_without_impossibility_breaches_art34_all_readings",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.RemediesExecutionDefeasible.rule39_noncompliance_without_impossibility_breaches_art34_all_readings",
+          "typeSha256": "e68282b13945d0b9c0951d46c4c430c8e027dbeafa364aa38772e29959322e77"
         },
         {
           "module": "Echr.Reasoning.RemediesExecutionDefeasible",
           "theorem": "protocol16_admissible_request_pending_or_refused_by_panel",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.RemediesExecutionDefeasible.protocol16_admissible_request_pending_or_refused_by_panel",
+          "typeSha256": "242aac0623ba1ca760fca10c67ccbafa431de971b035bd042daed2f972f0c653"
         },
         {
           "module": "Echr.Reasoning.RemediesExecutionDefeasible",
           "theorem": "protocol16_withdrawal_discontinues_proceedings",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.RemediesExecutionDefeasible.protocol16_withdrawal_discontinues_proceedings",
+          "typeSha256": "877995dad8564d51073b78a9319efd3df8b66448917ab00a8f41b359d844ac25"
         }
       ]
     },
@@ -642,22 +752,30 @@
         {
           "module": "Echr.Reasoning.Articles2to4Defeasible",
           "theorem": "allReadings_count_is_16",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles2to4Defeasible.allReadings_count_is_16",
+          "typeSha256": "c0f8d356c806aa05beb72ec28613850c65fcc868da6392d15d9a7fcc70fe08b2"
         },
         {
           "module": "Echr.Reasoning.Articles2to4Defeasible",
           "theorem": "art2_protocol13_bars_death_penalty_all_circumstances",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles2to4Defeasible.art2_protocol13_bars_death_penalty_all_circumstances",
+          "typeSha256": "720c68a0768beee0f0261a2f73c3b29a609f60b27ae02238456e65ab9e976ae0"
         },
         {
           "module": "Echr.Reasoning.Articles2to4Defeasible",
           "theorem": "absolute_strength_outranks_exceptions_and_derogations",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles2to4Defeasible.absolute_strength_outranks_exceptions_and_derogations",
+          "typeSha256": "3b7ad34cf6d59ab0f256ef1d0c902a74f93d3f7f84079bd1b470cfc3ab9bcf6c"
         },
         {
           "module": "Echr.Reasoning.Articles2to4Defeasible",
           "theorem": "dung_art2_mccann_reinstatement_matches_evaluator",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles2to4Defeasible.dung_art2_mccann_reinstatement_matches_evaluator",
+          "typeSha256": "d764f37355daf9a468f8b2260884673c0202c070a1e2579017fa132d7289a890"
         }
       ]
     },
@@ -705,22 +823,30 @@
         {
           "module": "Echr.Reasoning.Article5Defeasible",
           "theorem": "allReadings_count_is_16",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Article5Defeasible.allReadings_count_is_16",
+          "typeSha256": "635d1c9630f9eed1457e6e3edb2845360445d3f41d76a9b0ddc9025311e5ffd3"
         },
         {
           "module": "Echr.Reasoning.Article5Defeasible",
           "theorem": "corpus_art5_limited_closed_and_derogable",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Article5Defeasible.corpus_art5_limited_closed_and_derogable",
+          "typeSha256": "2c74354f2a29bf6f8cd0c68c68e6d4e00bdd5115a54106d575348890b3222613"
         },
         {
           "module": "Echr.Reasoning.Article5Defeasible",
           "theorem": "art18_temporal_shift_to_ulterior_predominant_always_violates",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Article5Defeasible.art18_temporal_shift_to_ulterior_predominant_always_violates",
+          "typeSha256": "a0f2a561f849c0433eb23638ba1c1fe647105316213553fc167b718d5b8bbcc7"
         },
         {
           "module": "Echr.Reasoning.Article5Defeasible",
           "theorem": "evalArticle5_dual_derogation_no_duplicate_formal_notice",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Article5Defeasible.evalArticle5_dual_derogation_no_duplicate_formal_notice",
+          "typeSha256": "e95b31f6621f1502e23decdfa95af11a669bc3d55154ba16a9508f8c62bd9c20"
         }
       ]
     },
@@ -772,22 +898,30 @@
         {
           "module": "Echr.Reasoning.Articles6and7Defeasible",
           "theorem": "allReadings_count_is_16",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles6and7Defeasible.allReadings_count_is_16",
+          "typeSha256": "1c0013d4b07447d303776ad377faf328bfe7471c84ef2c52c9be5ea5f8bf63c0"
         },
         {
           "module": "Echr.Reasoning.Articles6and7Defeasible",
           "theorem": "art6_publicity_closed_list_exact",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles6and7Defeasible.art6_publicity_closed_list_exact",
+          "typeSha256": "4a55ffe98aa41dbf7cce5b13398b06624601f008e96daf54b2d73e8d1973658e"
         },
         {
           "module": "Echr.Reasoning.Articles6and7Defeasible",
           "theorem": "landmark_del_rio_prada_v_spain_gc",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles6and7Defeasible.landmark_del_rio_prada_v_spain_gc",
+          "typeSha256": "68e0157a7dd8466bd7f62ba65402d37abf199b9907c80434975662802a484b45"
         },
         {
           "module": "Echr.Reasoning.Articles6and7Defeasible",
           "theorem": "landmark_vasiliauskas_v_lithuania_gc",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles6and7Defeasible.landmark_vasiliauskas_v_lithuania_gc",
+          "typeSha256": "b3be0905ede4adae43b206a9f3943eb0fafb5417dc53783e45eb0066541bb6f8"
         }
       ]
     },
@@ -842,27 +976,37 @@
         {
           "module": "Echr.Reasoning.Articles8to11Defeasible",
           "theorem": "readings_count_is_16",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles8to11Defeasible.readings_count_is_16",
+          "typeSha256": "7a784cda4025e1eecbe5295cc6175038df7be1924261a88f49918ac72a06c461"
         },
         {
           "module": "Echr.Reasoning.Articles8to11Defeasible",
           "theorem": "cross_article_national_security_asymmetry",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles8to11Defeasible.cross_article_national_security_asymmetry",
+          "typeSha256": "ca6a5770d4a4315e5b6bfa054d3c2815f4b8434413e98b5156301f859174d9af"
         },
         {
           "module": "Echr.Reasoning.Articles8to11Defeasible",
           "theorem": "cross_article_economic_well_being_asymmetry",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles8to11Defeasible.cross_article_economic_well_being_asymmetry",
+          "typeSha256": "ed1393bd1463d079bdc1e8a26cc2086684288d2169ee9e77080de970d39cefda"
         },
         {
           "module": "Echr.Reasoning.Articles8to11Defeasible",
           "theorem": "art9_forum_internum_vs_externum_asymmetry",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles8to11Defeasible.art9_forum_internum_vs_externum_asymmetry",
+          "typeSha256": "e51eedebb6f16a453c899748d8d09f018b0787738c4a47571d5e32bbe57b89c2"
         },
         {
           "module": "Echr.Reasoning.Articles8to11Defeasible",
           "theorem": "horizontal_conflict_conf_dominates_conjunction",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles8to11Defeasible.horizontal_conflict_conf_dominates_conjunction",
+          "typeSha256": "c8b096827130e0cbf574c4cc797e0a8bebf893f98f10229112d18bf178278c64"
         }
       ]
     },
@@ -921,27 +1065,37 @@
         {
           "module": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
           "theorem": "allReadings_count_is_16",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible.allReadings_count_is_16",
+          "typeSha256": "03e09813859008830fcc69766990466f79705b880eebbda3c834a6b78e018458"
         },
         {
           "module": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
           "theorem": "protocol_binding_not_ratified_is_sat",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible.protocol_binding_not_ratified_is_sat",
+          "typeSha256": "0f03ab52d2909682313bf6418d88b0027504dca65c82f8532c9bbb6aaab6f718"
         },
         {
           "module": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
           "theorem": "p7_art4_non_derogable_under_art15",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible.p7_art4_non_derogable_under_art15",
+          "typeSha256": "87cc2db9ebe0ce1c795c811cb4ac28cdcbf07e4ac34e6f2756844c3af86c5772"
         },
         {
           "module": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
           "theorem": "sergey_zolotukhin_v_russia_gc",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible.sergey_zolotukhin_v_russia_gc",
+          "typeSha256": "e6739d7356ec1fe0f13e8c7d7893cf9650d791e593f4b1873a14cd5cfe85e06b"
         },
         {
           "module": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
           "theorem": "a_and_b_v_norway_gc_reading_divergence",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible.a_and_b_v_norway_gc_reading_divergence",
+          "typeSha256": "ff4dac7e135f6182384fc71deba9968cfe0c1c98f249ac0b41149afeb1a7e1d4"
         }
       ]
     },
@@ -984,68 +1138,92 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 18,
+      "theoremCount": 20,
       "axiomClean": true,
       "keyTheorems": [
         {
           "module": "Echr.Core.Precedent",
           "theorem": "evalAt_temporal_no_future_leakage_case",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.evalAt_temporal_no_future_leakage_case",
+          "typeSha256": "41727412fd9ac74b45160cd2e8368d20c73bb16a59df99a27368a83804aefccb"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "evalAt_temporal_no_future_leakage_departure",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.evalAt_temporal_no_future_leakage_departure",
+          "typeSha256": "48d7056aee21e4835821a752b794f4775a03c18f40ae550505f062341957604f"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "evalAt_a_fortiori_and_fact_preservation",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.evalAt_a_fortiori_and_fact_preservation",
+          "typeSha256": "a0ee9f614cffb708c0ef219a3d16b8711dea65d4fc7d2d6ad6effad14d885127"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "evalAt_gc_departure_preserves_history",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.evalAt_gc_departure_preserves_history",
+          "typeSha256": "397cd6cb0e74647b4d1b98808ee60c1ddda8cb269d859cf88b782319547d5f32"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "evalAt_preserves_all_conflicting_precedents",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.evalAt_preserves_all_conflicting_precedents",
+          "typeSha256": "c8efa7148afb77dd290f476ed606508f7b75fc24da4b161337fa0559fe32a9e0"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "evalAt_preserves_base_verdict_and_open_texture",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.evalAt_preserves_base_verdict_and_open_texture",
+          "typeSha256": "133f140429831eeeb9f863ebc25aacd7d4e5b5f1c18b4a52f268f6d8dee75693"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "authority_gates_precedent_departure",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.authority_gates_precedent_departure",
+          "typeSha256": "8517f5a4a5f7650b836337ea1946c7ade5177066e368b8978968174dfd3ee271"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "witness_cumpana_art43_temporal_evolution",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.witness_cumpana_art43_temporal_evolution",
+          "typeSha256": "bc2858ca06249761dabf7d8465d456be7027bec191d0c422a878465ebb1bcbc0"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "witness_morice_art43_strict_lt_flip",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.witness_morice_art43_strict_lt_flip",
+          "typeSha256": "3d4dbe95de4eb615ffd8c995b1e1f1077bef681c7ffeeed565e79007785549df"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "witness_spoofed_departure_rejected",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.witness_spoofed_departure_rejected",
+          "typeSha256": "955e622f934db5e5d9fd5140e42942e5425d00aff284cb79880fd045b75ee8e1"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "witness_art53_limb_separation",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.witness_art53_limb_separation",
+          "typeSha256": "d16fa43b4118ef2ae5b3bbaf47ad5c0c5bac80890d385d84b953ea589a8f7dbe"
         },
         {
           "module": "Echr.Core.Precedent",
           "theorem": "witness_hard_violation_never_rescued_by_state_precedent",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.witness_hard_violation_never_rescued_by_state_precedent",
+          "typeSha256": "c8653afbae0af286c9b9de4db41b7bfdde438d68eb97a1c2fba7741a18c00286"
         }
       ]
     },
@@ -1087,47 +1265,65 @@
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "readingInvariant_soundness",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.readingInvariant_soundness",
+          "typeSha256": "e9a34bf3623ee78aff7512811dc9860ec619c9bcaa406fe20fd430a929e613c1"
         },
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "readingInvariant_sensitive_separates",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.readingInvariant_sensitive_separates",
+          "typeSha256": "f8a715cfa4059ffc4906b1bbac7345ce269e86371bff2609d65e259412e05d0e"
         },
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "readingInvariant_monotone_under_refinement",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.readingInvariant_monotone_under_refinement",
+          "typeSha256": "448049263c3bbb47bbdff9f2895deb68dc1d308cb92c87ec2c4317e0b3878801"
         },
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "readingInvariant_preserves_hard_viol",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.readingInvariant_preserves_hard_viol",
+          "typeSha256": "4692315fcd8fac086a2fb72e6b9c99294aa55419b70ddd0fe753134522fc9665"
         },
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "readingInvariant_preserves_open_texture",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.readingInvariant_preserves_open_texture",
+          "typeSha256": "6b9c1439b0462ee9d20d4b323536a259a2dc9da3fb687c932c9346b85931756c"
         },
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "readingInvariant_no_future_leakage",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.readingInvariant_no_future_leakage",
+          "typeSha256": "179c50c9f3dd71ef88eb11f3726f558b96db2048882b833b40d41c4f5756576a"
         },
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "maximalApplicableRatio_maximal",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.maximalApplicableRatio_maximal",
+          "typeSha256": "2aaaf84c8ef5a5722e2523e9c6d96106d2f69abcaa74a178db76071da9921b62"
         },
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "distinguishingFactors_empty_iff_applies",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.distinguishingFactors_empty_iff_applies",
+          "typeSha256": "5cb079f236f87a2a7c5059d099b560d5c19de0b9a1238e1af737c19b12e8db2f"
         },
         {
           "module": "Echr.Core.ReadingInvariance",
           "theorem": "counterfactualFlip_witness_sound",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.counterfactualFlip_witness_sound",
+          "typeSha256": "db4af67999bc3cb0fc8fd81744f2a0cffbd3375fdd135f4e2d0e11bc69b43b0e"
         }
       ]
     },
@@ -1183,42 +1379,58 @@
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "m3_m6_derogation_cannot_cure_art5_1_no_domestic_law",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.m3_m6_derogation_cannot_cure_art5_1_no_domestic_law",
+          "typeSha256": "1c6031b777dc3168a1e85abeb8aba727ab7d5b09cb742e4351057a76be0f9e57"
         },
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "m3_m6_derogation_cannot_substitute_prosecutor_for_judge",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.m3_m6_derogation_cannot_substitute_prosecutor_for_judge",
+          "typeSha256": "daa310ddfe4f8e131bde2ec04a51ef1ce63e1a653c4aac688fc2ffaa08482a2b"
         },
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "m3_m6_derogation_rejected_by_m3_never_sat",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.m3_m6_derogation_rejected_by_m3_never_sat",
+          "typeSha256": "d1967f4f0a3df90557904a87d9008dff7e303afc627cd7e7bbfa6a2bc44bb60c"
         },
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "art5_5_remedy_availability_does_not_strip_victim_status",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.art5_5_remedy_availability_does_not_strip_victim_status",
+          "typeSha256": "f59771db5a4b6a5d18af3f25c55de1d5b8415139378878eb2a1030640ad37ace"
         },
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "rule39_compliance_never_cures_missing_suspensive_art13_remedy",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.rule39_compliance_never_cures_missing_suspensive_art13_remedy",
+          "typeSha256": "9b5cf368bde28014d5ca1e0be1d7c2024560b8084c9bbdf847aaf24845ef26c9"
         },
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "cross_module_remedy_contradiction_always_contradicted",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.cross_module_remedy_contradiction_always_contradicted",
+          "typeSha256": "ee1207114f0cca10e74c08a3bfda6aab7faa2963879cc39f55551ac94610360d"
         },
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "art10_omitted_legal_basis_yields_premature_conclusion",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.art10_omitted_legal_basis_yields_premature_conclusion",
+          "typeSha256": "1f9457f650000534be7b0e7657819961b479979747a428a201922f9e54a3472e"
         },
         {
           "module": "Echr.Reasoning.Composite",
           "theorem": "art10_art17_smuggling_yields_requires_judicial_assessment",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.art10_art17_smuggling_yields_requires_judicial_assessment",
+          "typeSha256": "3e3ceb0492dfc4985318dedc3c4c0765b035890f1159d69b4d004db94056795e"
         }
       ]
     },
@@ -1261,42 +1473,58 @@
         {
           "module": "Echr.ClaimBundle",
           "theorem": "isHex64_implies_length_64",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.ClaimBundle.isHex64_implies_length_64",
+          "typeSha256": "8d441966aa82c965969de9146c9f5468423c2d430f84ba3256b9f0255a0f5caf"
         },
         {
           "module": "Echr.ClaimBundle",
           "theorem": "verifyEchrProvenance_rejects_empty_anchors",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.ClaimBundle.verifyEchrProvenance_rejects_empty_anchors",
+          "typeSha256": "b0b4d8296143eab4ac61327c78f18d388bc94dfa6c4e93e42a4c219a1389776c"
         },
         {
           "module": "Echr.ClaimBundle",
           "theorem": "verifyEchrProvenance_rejects_empty_paragraph_refs",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.ClaimBundle.verifyEchrProvenance_rejects_empty_paragraph_refs",
+          "typeSha256": "565f5507804aab5dd2902c09ff0a52ff2b032f94be306fc0806d8d1b89685fa4"
         },
         {
           "module": "Echr.ClaimBundle",
           "theorem": "verifyEchrProvenance_rejects_unregistered_rule",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.ClaimBundle.verifyEchrProvenance_rejects_unregistered_rule",
+          "typeSha256": "8631c6489a2ff1648663d7df6d48bdc49611ae10c40bfc9a4ac9224d2d971c10"
         },
         {
           "module": "Echr.ClaimBundle",
           "theorem": "verifyEchrProvenance_rejects_unpinned_source",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.ClaimBundle.verifyEchrProvenance_rejects_unpinned_source",
+          "typeSha256": "73fd84d8d8af6dfb79e5952a9109552ed74e809e703cae8272b7a170b01bebf6"
         },
         {
           "module": "Echr.ClaimBundle",
           "theorem": "verifyEchrClaimCore_accepted_iff",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.ClaimBundle.verifyEchrClaimCore_accepted_iff",
+          "typeSha256": "4ad6e4b37cada9b86d5511d2e7be95fb01b810a1ba11554d4306a7d644d297eb"
         },
         {
           "module": "Echr.ClaimBundle",
           "theorem": "verifyEchrClaimCore_missing_premise_never_accepted",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.ClaimBundle.verifyEchrClaimCore_missing_premise_never_accepted",
+          "typeSha256": "d6bfa6ff164e3d8b6caeda8a909a3ad8f1db686819a96dfb3a54f8515d6df526"
         },
         {
           "module": "Echr.ClaimBundle",
           "theorem": "verifyEchrClaimCore_contradicted_rejected",
-          "verified": true
+          "verified": true,
+          "fullName": "Echr.ClaimBundle.verifyEchrClaimCore_contradicted_rejected",
+          "typeSha256": "7ba1780418359afb685db034ff6384404363a97e6271ffbb3da344148252a49d"
         }
       ]
     }
