@@ -59,7 +59,7 @@ jobs:
           lake build -- -DwarningAsError=true
           lake exe echr
 
-      - name: Verify full #print axioms audit (all 869 public theorems across 22 modules)
+      - name: Verify full #print axioms audit (all 888 public theorems across 23 modules)
         run: |
           python3 tools/audit_axioms.py --check
 
@@ -79,9 +79,13 @@ jobs:
         run: |
           python3 tools/eval_reading_invariance.py --check
 
-      - name: Verify offline proof-carrying ECHR claim bundles (160 real bundles + 500 corruptions, 100% rejection)
+      - name: Verify offline proof-carrying ECHR claim bundles (160 real bundles + 550 corruptions, 100% rejection)
         run: |
           python3 tools/verify_claim_bundles.py --check
+
+      - name: Verify per-axis reading decisiveness across 20x16 Strasbourg Atlas (zero-drift)
+        run: |
+          python3 tools/eval_axis_decisiveness.py --check
 
       - name: Verify lszoszk/ecthr-judgments integration report (22/22 seeds, 918/918 Track 1B, 0/918 leakage, zero raw text redistribution)
         run: |

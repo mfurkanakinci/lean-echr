@@ -55,12 +55,14 @@
 import Echr.Core.Date
 import Echr.Core.Verdict
 import Echr.Core.Defeasible
+import Echr.Core.AxisDecisiveness
 
 namespace Echr.Reasoning.AdmissibilityDefeasible
 
 open Echr.Core.Date
 open Echr.Core.Verdict
 open Echr.Core.Defeasible
+open Echr.Core.AxisDecisiveness
 
 /-! ### 1. Procedural Milestone & Interpretive Coordinate Space (`2^4 = 16` Readings) -/
 
@@ -2480,5 +2482,95 @@ theorem art35_3b_safeguard1_and_safeguard2_grounded_reinstatement :
     ((evalArt35_3b cSg2Pre).status = .sat ∧ evalArt35_3bGrounded cSg2Pre = .accepted) ∧
     ((evalArt35_3b cSg2Post).status = .viol ∧ evalArt35_3bGrounded cSg2Post = .defeated) := by
   decide
+
+/-! #### Group 11: Per-Axis Reading Decisiveness (`covidExtension` vs Protocol No. 15 4-Month Regime) -/
+
+/-- Bijection from canonical 4-bit `Reading4` coordinates (matching `atlas_16.json`
+    axis ordering: `exhaustion`, `covidExtension`, `potentialVictim`, `rule47`) to
+    `AdmissibilityReading`. -/
+def readingOfBits (bits : Reading4) : AdmissibilityReading :=
+  let (b0, b1, b2, b3) := bits
+  { exhaustion := if b0 then .strictFormalist else .vuckovicFlexible
+  , covidExtension := if b1 then .counterfactualWindowedTwoMonth else .cumulativeSaakashvili
+  , potentialVictim := if b2 then .strictDirectHarmOnly else .zakharovSecretSurveillance
+  , rule47 := if b3 then .flexibleSubstantiveNotice else .strictRule47Post2014
+  }
+
+/-- Universal Protocol No. 15 irrelevance theorem: whenever `regimeDate` is on or after
+    the Protocol No. 15 Art. 8 § 3 four-month cutoff (`2022-02-01`), the 2020 COVID-19
+    extension axis cannot alter `computeTimeLimitDeadline` under any pair of readings. -/
+theorem covidExtension_irrelevant_in_four_month_regime
+    (r1 r2 : AdmissibilityReading) (regimeDate startDate : SimpleDate)
+    (hPostP15 : regimeDate.lt protocol15FourMonthCutoff = false) :
+    computeTimeLimitDeadline r1 regimeDate startDate =
+      computeTimeLimitDeadline r2 regimeDate startDate := by
+  unfold computeTimeLimitDeadline regimeMonthsForDecision
+  simp [hPostP15]
+
+/-- Exact 4-axis decisiveness corollary in the Protocol No. 15 four-month regime:
+    flipping the `covidExtension` axis (`.a1`) changes `computeTimeLimitDeadline` on
+    `0/16` readings for every post-`2022-02-01` `regimeDate` and every `startDate`. -/
+theorem covid_axis_decisive_count_zero_in_four_month_regime
+    (regimeDate startDate : SimpleDate)
+    (hPostP15 : regimeDate.lt protocol15FourMonthCutoff = false) :
+    axisDecisiveCount
+      (fun bits => computeTimeLimitDeadline (readingOfBits bits) regimeDate startDate)
+      .a1 = 0 := by
+  rw [axisDecisiveCount_zero_iff_invariant]
+  intro bits
+  exact covidExtension_irrelevant_in_four_month_regime
+    (readingOfBits (flipAxis4 .a1 bits)) (readingOfBits bits) regimeDate startDate hPostP15
+
+/-- Exact 4-axis decisiveness quantification in the 2020 COVID-19 six-month window:
+    for both *Kryuk v. Ukraine* (`2020-04-23`) and *Saakashvili v. Georgia* (`2019-11-01`),
+    flipping `covidExtension` (`.a1`) changes `computeTimeLimitDeadline` on `16/16` readings,
+    while the other three axes (`exhaustion`, `potentialVictim`, `rule47`) change `0/16`. -/
+theorem covidExtension_diverges_all_16_readings_in_covid_window :
+    axisDecisiveProfile
+      (fun bits => computeTimeLimitDeadline (readingOfBits bits) ⟨2020, 4, 23⟩ ⟨2020, 4, 23⟩) =
+      [(.a0, 0), (.a1, 16), (.a2, 0), (.a3, 0)] ∧
+    axisDecisiveProfile
+      (fun bits => computeTimeLimitDeadline (readingOfBits bits) ⟨2019, 11, 1⟩ ⟨2019, 11, 1⟩) =
+      [(.a0, 0), (.a1, 16), (.a2, 0), (.a3, 0)] := by
+  decide
+
+/-- Universal admissibility invariance theorem: even when `computeTimeLimitDeadline`
+    differs across `covidExtension` readings, if `effectiveIntroDate c` falls on or
+    before BOTH deadline readings (and `r1.rule47 = r2.rule47`), `evalTimeLimit`
+    produces the exact same verdict under `r1` and `r2`. -/
+theorem covidExtension_irrelevant_when_intro_within_both_deadlines
+    (c : AdmissibilityCase) (takenDate : SimpleDate) (r1 r2 : AdmissibilityReading)
+    (hTaken : c.finalDecisionTakenDate = some takenDate)
+    (hR47 : r1.rule47 = r2.rule47)
+    (hIn1 : (effectiveIntroDate c).le
+      (computeTimeLimitDeadline r1 takenDate (c.timeLimitStartDate.getD takenDate)) = true)
+    (hIn2 : (effectiveIntroDate c).le
+      (computeTimeLimitDeadline r2 takenDate (c.timeLimitStartDate.getD takenDate)) = true) :
+    evalTimeLimit r1 c = evalTimeLimit r2 c := by
+  have hIntroEq : evalRule47DateOfIntroduction r1 c = evalRule47DateOfIntroduction r2 c := by
+    unfold evalRule47DateOfIntroduction isStrictRule47Active
+    simp [hR47]
+  unfold evalTimeLimit
+  rw [hIntroEq, hTaken]
+  simp only [hIn1, hIn2]
+
+/-- Companion universal theorem: if `effectiveIntroDate c` falls strictly after BOTH
+    deadline readings (and `r1.rule47 = r2.rule47`), `evalTimeLimit` likewise yields
+    the exact same verdict under `r1` and `r2`. -/
+theorem covidExtension_irrelevant_when_intro_after_both_deadlines
+    (c : AdmissibilityCase) (takenDate : SimpleDate) (r1 r2 : AdmissibilityReading)
+    (hTaken : c.finalDecisionTakenDate = some takenDate)
+    (hR47 : r1.rule47 = r2.rule47)
+    (hOut1 : (effectiveIntroDate c).le
+      (computeTimeLimitDeadline r1 takenDate (c.timeLimitStartDate.getD takenDate)) = false)
+    (hOut2 : (effectiveIntroDate c).le
+      (computeTimeLimitDeadline r2 takenDate (c.timeLimitStartDate.getD takenDate)) = false) :
+    evalTimeLimit r1 c = evalTimeLimit r2 c := by
+  have hIntroEq : evalRule47DateOfIntroduction r1 c = evalRule47DateOfIntroduction r2 c := by
+    unfold evalRule47DateOfIntroduction isStrictRule47Active
+    simp [hR47]
+  unfold evalTimeLimit
+  rw [hIntroEq, hTaken]
+  simp only [hOut1, hOut2]
 
 end Echr.Reasoning.AdmissibilityDefeasible

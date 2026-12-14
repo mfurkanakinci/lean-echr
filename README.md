@@ -38,8 +38,8 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Metric | Verified Value | Gate |
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build -- -DwarningAsError=true` |
-| Formalized modules | `22` (`10` core + `10` Level-3/composite + `2` verifier/claim-bundle) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `871` (`657` universal, `57` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Formalized modules | `23` (`11` core + `10` Level-3/composite + `2` verifier/claim-bundle) | `results/axiom_audit.json` |
+| Public axiom-clean theorems | `888` (`673` universal, `63` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
 | Kernel-rejected negative controls | `39 / 39` (`NC01`–`NC39`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional EN–FR treaty & Rules of Court checks | `60 / 60` (`ECHR-A01`–`ECHR-A60`: `45` EN + `15` FR authentic) | `python3 tools/verify_treaty_anchors.py --check` |
@@ -51,7 +51,7 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Offline Proof-Carrying Claim Bundles (`Echr.ClaimBundle`) | `160 / 160` real ECHR bundles verified across `5` claim kinds (two-stage: offline pinned-source SHA-256 + paragraph-localized verbatim substring + non-empty `paragraphRefs` + Lean kernel replay), `550 / 550` corrupted bundles rejected (`100.0%`, `0` false accepts) | `python3 tools/verify_claim_bundles.py --check` |
 | Exhaustive official HUDOC metadata catalog | `83,089` records (`29,507` judgments · `53,512` decisions · `70` advisory-opinion collection records: 24 opinion texts, 14 request/competence decisions, 32 legal summaries in ENG/FRE; 6-tier `originatingbody` hierarchy: `564` GC · `104` Plenary Court 1959–1994 · `42,733` Chamber · `70` AO · `28,295` Committee · `11,302` former Commission 1955–1998 · `21` unclassified, `1955-09-23` to `2026-12-10`) | `results/hudoc_catalog_manifest.json` |
 | Pan-European Treaty Registry (`v2.0.0`) | `46` active CoE States + former party `RUS` (`2022-09-16` cessation), `316/316` exact-day bindings (`0` `status_only`), `230` official reservations/declarations, `83` Art. 56 territorial extensions (cross-verified via `verdragenbank.overheid.nl` & UNTS Reg. No. 2889) | `python3 tools/build_treaty_registry.py --validate` |
-| Strasbourg 16-reading Atlas (M1–M9) | `20 × 16 = 320` compiled Lean coordinates | `cd lean && lake exe echr atlas` |
+| Strasbourg 16-reading Atlas (M1–M9) & per-axis decisiveness | `20 × 16 = 320` compiled Lean coordinates · `11/80` active axes (`11` single-axis sensitive at `16/16`, `9` invariant at `0/16`, `0` multi-axis confounding) | `python3 tools/eval_axis_decisiveness.py --check` |
 | Compiled interactive decision tables (M5, M6, M8) | `102` input states · `1,092` Lean verdicts | `cd lean && lake exe echr tables` |
 | Lean–TypeScript golden parity (Level 2) | `85 / 85` assertions (20 deadlines + 65 aims) | `node tools/verify_golden.mjs` |
 | HUDOC-verified scenario suite | `24 / 24` unique official HUDOC IDs (`M1`–`M9`) | `node tools/verify_external_cases.mjs` |
@@ -80,11 +80,12 @@ A common first-glance misconception about legal formalization is that it reduces
 | Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
 | P1 | `Echr.Core.Precedent` | Horty directional dimension/reason model + *Chapman* § 70, strict `< t` temporal filter, Art. 5 § 3 Limb-1/Limb-2 split, Authority-gated GC departures, partial-departure & cross-article isolation, 22 HUDOC precedents | 20 | `NC30`–`NC34` |
 | P2 | `Echr.Core.ReadingInvariance` | Polynomial-time universal quantification over exponential product reading spaces `∏ R(p)`, constructive separation witness, refinement monotonicity, maximal applicable ratio, counterfactual flips | 12 | `NC37`–`NC38` |
+| P2 | `Echr.Core.AxisDecisiveness` | Exact per-axis single-flip decisiveness quantification over 4-axis (`2^4 = 16`) reading cubes: involution pairing (`2 * pairCount`), parity (`even`), zero/full `↔` equivalences | 12 | — |
 | Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, 3-way derogability partition (`8` non-derogable / `21` derogable / `28` institutional) | 10 | — |
 | C2 | `Echr.Core.DerogationRegister` | 27 canonical CoE Art. 15 derogation episodes across 17 States (1957–2024), exact-day binding intervals, termination kinds, non-derogable & structural-clause flags | 12 | `NC35` |
 | C2 | `Echr.Core.Concordance` | 57-article EN–FR authentic text concordance (VCLT Art. 33), Arts. 8–11 closed-aim bilingual parity, 12 doctrinal pairs | 8 | `NC36` |
 | M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Belilos*, *Silih*/*Janowiec*, *Quark Fishing* | 92 | `NC01`–`NC02`, `NC25`, `NC29` |
-| M2 | `Echr.Reasoning.AdmissibilityDefeasible` | Arts. 34–35, 4/6-month rule (*Orhan*), COVID extensions (*Saakashvili*/*Kryuk*/*Hajili*), Rule 47 | 78 | `NC03`–`NC05` |
+| M2 | `Echr.Reasoning.AdmissibilityDefeasible` | Arts. 34–35, 4/6-month rule (*Orhan*), COVID extensions (*Saakashvili*/*Kryuk*/*Hajili*), Protocol 15 vs COVID axis decisiveness, Rule 47 | 83 | `NC03`–`NC05` |
 | M3 | `Echr.Reasoning.DerogationAbuseDefeasible` | Arts. 15–18, non-derogable hard core, *Perincek*/*Piermont*, *Merabishvili*/*Demirtas No. 2* | 72 | `NC06`–`NC08` |
 | M4 | `Echr.Reasoning.RemediesExecutionDefeasible` | Rule 39, Art. 37 / Rule 43, Art. 41 / Rule 60, Art. 30 / Rule 72, Art. 43, Art. 46 / Rule 61, P16 | 72 | `NC09`–`NC10` |
 | M5 | `Echr.Reasoning.Articles2to4Defeasible` | Arts. 2, 3, 4, Protocols 6 & 13 (*McCann*, *Osman*, *Bouyid*, *Gafgen*, *Saadi*, *Ocalan*, *S.M.*) | 61 | `NC11`–`NC13` |

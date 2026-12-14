@@ -3,12 +3,12 @@
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
     "totalNodes": 15,
-    "totalModules": 22,
+    "totalModules": 23,
     "reasoningModules": 9,
-    "totalPublicTheorems": 871,
-    "universalTheorems": 657,
-    "concreteCaseTheorems": 214,
-    "zeroAxiomTheorems": 57,
+    "totalPublicTheorems": 888,
+    "universalTheorems": 673,
+    "concreteCaseTheorems": 215,
+    "zeroAxiomTheorems": 63,
     "totalNegativeControls": 39,
     "totalTreatyAnchors": 60,
     "allClean": true
@@ -510,7 +510,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 78,
+      "theoremCount": 83,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -540,6 +540,27 @@
           "verified": true,
           "fullName": "Echr.Reasoning.AdmissibilityDefeasible.rule47_pre_2014_no_notice_no_duplicate_violation_codes",
           "typeSha256": "a40ec2f224422299feba8a80b5a78002e963edce05b7d295854842ed345f2586"
+        },
+        {
+          "module": "Echr.Reasoning.AdmissibilityDefeasible",
+          "theorem": "covid_axis_decisive_count_zero_in_four_month_regime",
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.covid_axis_decisive_count_zero_in_four_month_regime",
+          "typeSha256": "4bd0314fba303d64f08bf5c23f5b77eee858dd7b9b3a40e5b5bafb0ef2efe194"
+        },
+        {
+          "module": "Echr.Reasoning.AdmissibilityDefeasible",
+          "theorem": "covidExtension_diverges_all_16_readings_in_covid_window",
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.covidExtension_diverges_all_16_readings_in_covid_window",
+          "typeSha256": "0c4a5569a3212c9953724f53053eac9de2b7d1e3f1ab6233a309d36312bba28c"
+        },
+        {
+          "module": "Echr.Reasoning.AdmissibilityDefeasible",
+          "theorem": "covidExtension_irrelevant_when_intro_within_both_deadlines",
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.covidExtension_irrelevant_when_intro_within_both_deadlines",
+          "typeSha256": "7e7824dfe8ad8373b43798ee3e8484d4f0e0e0bd61ea5268dc16d915391b679b"
         }
       ]
     },
@@ -1249,7 +1270,8 @@
         "Buzadji v. the Republic of Moldova [GC]"
       ],
       "leanModules": [
-        "Echr.Core.ReadingInvariance"
+        "Echr.Core.ReadingInvariance",
+        "Echr.Core.AxisDecisiveness"
       ],
       "negativeControls": [
         "NC37",
@@ -1259,7 +1281,7 @@
       "dependsOn": [
         "bp-precedent"
       ],
-      "theoremCount": 12,
+      "theoremCount": 24,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -1324,6 +1346,34 @@
           "verified": true,
           "fullName": "Echr.Core.ReadingInvariance.counterfactualFlip_witness_sound",
           "typeSha256": "db4af67999bc3cb0fc8fd81744f2a0cffbd3375fdd135f4e2d0e11bc69b43b0e"
+        },
+        {
+          "module": "Echr.Core.AxisDecisiveness",
+          "theorem": "axisDecisiveCount_zero_iff_invariant",
+          "verified": true,
+          "fullName": "Echr.Core.AxisDecisiveness.axisDecisiveCount_zero_iff_invariant",
+          "typeSha256": "f12e4535cc627c3d2768896820d0a391df5ac052dbfa160a215e82d3a6d1a849"
+        },
+        {
+          "module": "Echr.Core.AxisDecisiveness",
+          "theorem": "axisDecisiveCount_eq_16_iff_always_flips",
+          "verified": true,
+          "fullName": "Echr.Core.AxisDecisiveness.axisDecisiveCount_eq_16_iff_always_flips",
+          "typeSha256": "cee319250c1dbff5822ec6d566b471893bb7ed57db04665c60e1b95528e54993"
+        },
+        {
+          "module": "Echr.Core.AxisDecisiveness",
+          "theorem": "axisDecisiveCount_eq_two_mul_pairCount",
+          "verified": true,
+          "fullName": "Echr.Core.AxisDecisiveness.axisDecisiveCount_eq_two_mul_pairCount",
+          "typeSha256": "c048723550163f844011d84a8d3fb015c4d0b140bd8d211b85364594e255c35d"
+        },
+        {
+          "module": "Echr.Core.AxisDecisiveness",
+          "theorem": "axisDecisiveCount_even",
+          "verified": true,
+          "fullName": "Echr.Core.AxisDecisiveness.axisDecisiveCount_even",
+          "typeSha256": "e0520ebb12779eb04483ef4638561a08af3e017a1b9fb2537784a2af400b6900"
         }
       ]
     },

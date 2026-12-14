@@ -1,0 +1,2399 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceAtlas": "results/atlas_16.json",
+  "sourceAtlasSha256": "50d3113f5a9696c01b2f848232f18201dfc2f6f929742fb62ca10593c40c1977",
+  "formalKernelTheorem": "Echr.Core.AxisDecisiveness.axisDecisiveCount_eq_two_mul_pairCount",
+  "summary": {
+    "totalCases": 20,
+    "readingsPerCase": 16,
+    "totalEvaluatedPoints": 320,
+    "invariantCases": 9,
+    "readingSensitiveCases": 11,
+    "singleAxisSensitiveCases": 11,
+    "multiAxisSensitiveCases": 0,
+    "totalAxisSlots": 80,
+    "activeAxisSlots": 11,
+    "inertAxisSlots": 69,
+    "allParityInvariantsHold": true
+  },
+  "rankedDecisiveAxes": [
+    {
+      "caseId": "a-and-b-norway",
+      "moduleCode": "M9",
+      "provision": "P7 Art. 4",
+      "axisIndex": 3,
+      "axisId": "p7Art4DualProceedingsAxis",
+      "labelEn": "Dual proceedings (P7-4)",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "al-skeini",
+      "moduleCode": "M1",
+      "provision": "Art. 1",
+      "axisIndex": 0,
+      "axisId": "extraterritorial",
+      "labelEn": "Extraterritorial model",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "austin-kettling",
+      "moduleCode": "M6",
+      "provision": "Art. 5 § 1",
+      "axisIndex": 0,
+      "axisId": "kettlingContext",
+      "labelEn": "Kettling context",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "georgia-ii",
+      "moduleCode": "M1",
+      "provision": "Art. 1",
+      "axisIndex": 1,
+      "axisId": "activeHostilities",
+      "labelEn": "Active hostilities",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "undet <-> viol"
+      ]
+    },
+    {
+      "caseId": "kryuk-ukraine",
+      "moduleCode": "M2",
+      "provision": "Art. 35 § 1",
+      "axisIndex": 1,
+      "axisId": "covidExtension",
+      "labelEn": "COVID-19 extension",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "mccann",
+      "moduleCode": "M5",
+      "provision": "Art. 2 § 2",
+      "axisIndex": 1,
+      "axisId": "useOfForceControl",
+      "labelEn": "Force planning scope",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "nagmetov",
+      "moduleCode": "M4",
+      "provision": "Art. 41 · Rule 60",
+      "axisIndex": 2,
+      "axisId": "nagmetovExOfficio",
+      "labelEn": "Art. 41 ex officio award",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "perincek-art17",
+      "moduleCode": "M3",
+      "provision": "Art. 17 · Art. 10",
+      "axisIndex": 2,
+      "axisId": "strictArt17Threshold",
+      "labelEn": "Art. 17 threshold",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "sas-eweida",
+      "moduleCode": "M8",
+      "provision": "Art. 9 § 2",
+      "axisIndex": 1,
+      "axisId": "art9Margin",
+      "labelEn": "Art. 9 manifestation margin",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "scoppola-no2",
+      "moduleCode": "M7",
+      "provision": "Art. 7 § 1",
+      "axisIndex": 0,
+      "axisId": "lexMitior",
+      "labelEn": "Lex mitior (Art. 7)",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    },
+    {
+      "caseId": "sva-denmark",
+      "moduleCode": "M6",
+      "provision": "Art. 5 § 1(c)",
+      "axisIndex": 1,
+      "axisId": "preventiveObligation",
+      "labelEn": "Preventive detention",
+      "decisiveCount": 16,
+      "decisivePairCount": 8,
+      "statusTransitions": [
+        "sat <-> viol"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "al-skeini",
+      "moduleCode": "M1",
+      "leanModule": "Echr.Reasoning.JurisdictionAttributionDefeasible",
+      "provision": "Art. 1",
+      "titleEn": "Al-Skeini v. United Kingdom",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "extraterritorial",
+          "labelTr": "Ülke dışı yetki",
+          "labelEn": "Extraterritorial model",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Narrow territorial",
+              "flips": true
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Al-Skeini functional",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "activeHostilities",
+          "labelTr": "Aktif çatışma",
+          "labelEn": "Active hostilities",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Narrow territorial",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Al-Skeini functional",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "bosphorus",
+          "labelTr": "Bosphorus karinesi",
+          "labelEn": "Bosphorus presumption",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Narrow territorial",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Al-Skeini functional",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "silih",
+          "labelTr": "Zaman bağı (Silih)",
+          "labelEn": "Temporal link (Silih)",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Narrow territorial",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Al-Skeini functional",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "loizidou",
+      "moduleCode": "M1",
+      "leanModule": "Echr.Reasoning.JurisdictionAttributionDefeasible",
+      "provision": "Art. 1",
+      "titleEn": "Loizidou v. Turkey",
+      "invariant": true,
+      "distinctStatuses": [
+        "sat"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "extraterritorial",
+          "labelTr": "Ülke dışı yetki",
+          "labelEn": "Extraterritorial model",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strictest reading",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Broadest reading",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "activeHostilities",
+          "labelTr": "Aktif çatışma",
+          "labelEn": "Active hostilities",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strictest reading",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Broadest reading",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "bosphorus",
+          "labelTr": "Bosphorus karinesi",
+          "labelEn": "Bosphorus presumption",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strictest reading",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Broadest reading",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "silih",
+          "labelTr": "Zaman bağı (Silih)",
+          "labelEn": "Temporal link (Silih)",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strictest reading",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Broadest reading",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "georgia-ii",
+      "moduleCode": "M1",
+      "leanModule": "Echr.Reasoning.JurisdictionAttributionDefeasible",
+      "provision": "Art. 1",
+      "titleEn": "Georgia v. Russia (II)",
+      "invariant": false,
+      "distinctStatuses": [
+        "undet",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "extraterritorial",
+          "labelTr": "Ülke dışı yetki",
+          "labelEn": "Extraterritorial model",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 8,
+              "labelEn": "Excluded (Georgia II)",
+              "flips": false
+            },
+            {
+              "presetIndex": 12,
+              "labelEn": "Controlled review",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "activeHostilities",
+          "labelTr": "Aktif çatışma",
+          "labelEn": "Active hostilities",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 8,
+              "labelEn": "Excluded (Georgia II)",
+              "flips": true
+            },
+            {
+              "presetIndex": 12,
+              "labelEn": "Controlled review",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "undet <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "bosphorus",
+          "labelTr": "Bosphorus karinesi",
+          "labelEn": "Bosphorus presumption",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 8,
+              "labelEn": "Excluded (Georgia II)",
+              "flips": false
+            },
+            {
+              "presetIndex": 12,
+              "labelEn": "Controlled review",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "silih",
+          "labelTr": "Zaman bağı (Silih)",
+          "labelEn": "Temporal link (Silih)",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 8,
+              "labelEn": "Excluded (Georgia II)",
+              "flips": false
+            },
+            {
+              "presetIndex": 12,
+              "labelEn": "Controlled review",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "kryuk-ukraine",
+      "moduleCode": "M2",
+      "leanModule": "Echr.Reasoning.AdmissibilityDefeasible",
+      "provision": "Art. 35 § 1",
+      "titleEn": "Kryuk v. Ukraine",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "exhaustion",
+          "labelTr": "İç hukuk yolları",
+          "labelEn": "Domestic remedies",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Saakashvili +3 months",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Counterfactual +2 months",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "covidExtension",
+          "labelTr": "Salgın uzatması",
+          "labelEn": "COVID-19 extension",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Saakashvili +3 months",
+              "flips": true
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Counterfactual +2 months",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "potentialVictim",
+          "labelTr": "Potansiyel mağdur",
+          "labelEn": "Potential victim",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Saakashvili +3 months",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Counterfactual +2 months",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "rule47",
+          "labelTr": "İçtüzük m. 47",
+          "labelEn": "Rule 47 strictness",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Saakashvili +3 months",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Counterfactual +2 months",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "orhan-turkiye",
+      "moduleCode": "M2",
+      "leanModule": "Echr.Reasoning.AdmissibilityDefeasible",
+      "provision": "Art. 35 § 1 · P15",
+      "titleEn": "Orhan v. Turkiye",
+      "invariant": true,
+      "distinctStatuses": [
+        "sat"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "exhaustion",
+          "labelTr": "İç hukuk yolları",
+          "labelEn": "Domestic remedies",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Vuckovic flexible",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict formalist",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "covidExtension",
+          "labelTr": "Salgın uzatması",
+          "labelEn": "COVID-19 extension",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Vuckovic flexible",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict formalist",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "potentialVictim",
+          "labelTr": "Potansiyel mağdur",
+          "labelEn": "Potential victim",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Vuckovic flexible",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict formalist",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "rule47",
+          "labelTr": "İçtüzük m. 47",
+          "labelEn": "Rule 47 strictness",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Vuckovic flexible",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict formalist",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "perincek-art17",
+      "moduleCode": "M3",
+      "leanModule": "Echr.Reasoning.DerogationAbuseDefeasible",
+      "provision": "Art. 17 · Art. 10",
+      "titleEn": "Perincek v. Switzerland (Art. 17 threshold)",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "strictArt15Notice",
+          "labelTr": "m. 15 § 3 bildirim süresi",
+          "labelEn": "Art. 15 § 3 notice timing",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Broader Art. 17 bar",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Perincek extreme threshold",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "strictArt16Scope",
+          "labelTr": "m. 16 Piermont kapsamı",
+          "labelEn": "Art. 16 Piermont scope",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Broader Art. 17 bar",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Perincek extreme threshold",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "strictArt17Threshold",
+          "labelTr": "m. 17 eşiği",
+          "labelEn": "Art. 17 threshold",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Broader Art. 17 bar",
+              "flips": true
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Perincek extreme threshold",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "strictArt18Proof",
+          "labelTr": "m. 18 ispat standardı",
+          "labelEn": "Art. 18 evidentiary lens",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Broader Art. 17 bar",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Perincek extreme threshold",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "merabishvili",
+      "moduleCode": "M3",
+      "leanModule": "Echr.Reasoning.DerogationAbuseDefeasible",
+      "provision": "Art. 18 + Art. 5",
+      "titleEn": "Merabishvili v. Georgia",
+      "invariant": true,
+      "distinctStatuses": [
+        "viol"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "strictArt15Notice",
+          "labelTr": "m. 15 § 3 bildirim süresi",
+          "labelEn": "Art. 15 § 3 notice timing",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Merabishvili contextual",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict direct proof",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "strictArt16Scope",
+          "labelTr": "m. 16 Piermont kapsamı",
+          "labelEn": "Art. 16 Piermont scope",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Merabishvili contextual",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict direct proof",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "strictArt17Threshold",
+          "labelTr": "m. 17 eşiği",
+          "labelEn": "Art. 17 threshold",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Merabishvili contextual",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict direct proof",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "strictArt18Proof",
+          "labelTr": "m. 18 ispat standardı",
+          "labelEn": "Art. 18 evidentiary lens",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Merabishvili contextual",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict direct proof",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "nagmetov",
+      "moduleCode": "M4",
+      "leanModule": "Echr.Reasoning.RemediesExecutionDefeasible",
+      "provision": "Art. 41 · Rule 60",
+      "titleEn": "Nagmetov v. Russia",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "rule39Impossibility",
+          "labelTr": "İçtüzük m. 39 imkansızlık",
+          "labelEn": "Rule 39 impossibility",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strict Rule 60 bar",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Nagmetov ex officio",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "unilateralDeclParity",
+          "labelTr": "Tek taraflı bildirim",
+          "labelEn": "Unilateral declaration",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strict Rule 60 bar",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Nagmetov ex officio",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "nagmetovExOfficio",
+          "labelTr": "m. 41 resen tazminat",
+          "labelEn": "Art. 41 ex officio award",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strict Rule 60 bar",
+              "flips": true
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Nagmetov ex officio",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "art46Infringement",
+          "labelTr": "m. 46 § 4 ihlal süreci",
+          "labelEn": "Art. 46 § 4 infringement",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strict Rule 60 bar",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Nagmetov ex officio",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "mamatkulov",
+      "moduleCode": "M4",
+      "leanModule": "Echr.Reasoning.RemediesExecutionDefeasible",
+      "provision": "Art. 34 · Rule 39",
+      "titleEn": "Mamatkulov and Askarov v. Turkey",
+      "invariant": true,
+      "distinctStatuses": [
+        "viol"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "rule39Impossibility",
+          "labelTr": "İçtüzük m. 39 imkansızlık",
+          "labelEn": "Rule 39 impossibility",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Evaluative impossibility",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict factual proof",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "unilateralDeclParity",
+          "labelTr": "Tek taraflı bildirim",
+          "labelEn": "Unilateral declaration",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Evaluative impossibility",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict factual proof",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "nagmetovExOfficio",
+          "labelTr": "m. 41 resen tazminat",
+          "labelEn": "Art. 41 ex officio award",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Evaluative impossibility",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict factual proof",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "art46Infringement",
+          "labelTr": "m. 46 § 4 ihlal süreci",
+          "labelEn": "Art. 46 § 4 infringement",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Evaluative impossibility",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict factual proof",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "mccann",
+      "moduleCode": "M5",
+      "leanModule": "Echr.Reasoning.Articles2to4Defeasible",
+      "provision": "Art. 2 § 2",
+      "titleEn": "McCann and Others v. United Kingdom",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "deathPenaltyEvolution",
+          "labelTr": "Ölüm cezası evrimi",
+          "labelEn": "Death penalty evolution",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Immediate action only",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "McCann planning & control",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "useOfForceControl",
+          "labelTr": "Güç planlama denetimi",
+          "labelEn": "Force planning scope",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Immediate action only",
+              "flips": true
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "McCann planning & control",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "severityCustody",
+          "labelTr": "Asgari ağırlık ve gözaltı",
+          "labelEn": "Severity & custody",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Immediate action only",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "McCann planning & control",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "traffickingDuty",
+          "labelTr": "m. 4 insan ticareti",
+          "labelEn": "Art. 4 trafficking duties",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Immediate action only",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "McCann planning & control",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "al-saadoon",
+      "moduleCode": "M5",
+      "leanModule": "Echr.Reasoning.Articles2to4Defeasible",
+      "provision": "Art. 3 · P13",
+      "titleEn": "Al-Saadoon and Mufdhi v. United Kingdom",
+      "invariant": true,
+      "distinctStatuses": [
+        "viol"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "deathPenaltyEvolution",
+          "labelTr": "Ölüm cezası evrimi",
+          "labelEn": "Death penalty evolution",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strict protocol binding",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Living instrument abolition",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "useOfForceControl",
+          "labelTr": "Güç planlama denetimi",
+          "labelEn": "Force planning scope",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strict protocol binding",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Living instrument abolition",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "severityCustody",
+          "labelTr": "Asgari ağırlık ve gözaltı",
+          "labelEn": "Severity & custody",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strict protocol binding",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Living instrument abolition",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "traffickingDuty",
+          "labelTr": "m. 4 insan ticareti",
+          "labelEn": "Art. 4 trafficking duties",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Strict protocol binding",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Living instrument abolition",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "austin-kettling",
+      "moduleCode": "M6",
+      "leanModule": "Echr.Reasoning.Article5Defeasible",
+      "provision": "Art. 5 § 1",
+      "titleEn": "Austin and Others v. United Kingdom",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "kettlingContext",
+          "labelTr": "Kordon bağlamı",
+          "labelEn": "Kettling context",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Austin context-sensitive",
+              "flips": true
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Objective Guzzardi",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "preventiveObligation",
+          "labelTr": "Önleyici tutma",
+          "labelEn": "Preventive detention",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Austin context-sensitive",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Objective Guzzardi",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "promptnessThreshold",
+          "labelTr": "Hakim önüne çıkarma",
+          "labelEn": "Promptness ceiling",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Austin context-sensitive",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Objective Guzzardi",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "art5_4Review",
+          "labelTr": "m. 5 § 4 denetimi",
+          "labelEn": "Art. 5 § 4 review",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Austin context-sensitive",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Objective Guzzardi",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "brogan",
+      "moduleCode": "M6",
+      "leanModule": "Echr.Reasoning.Article5Defeasible",
+      "provision": "Art. 5 § 3",
+      "titleEn": "Brogan and Others v. United Kingdom",
+      "invariant": true,
+      "distinctStatuses": [
+        "viol"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "kettlingContext",
+          "labelTr": "Kordon bağlamı",
+          "labelEn": "Kettling context",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Brogan 4-day ceiling",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict 48-hour ceiling",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "preventiveObligation",
+          "labelTr": "Önleyici tutma",
+          "labelEn": "Preventive detention",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Brogan 4-day ceiling",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict 48-hour ceiling",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "promptnessThreshold",
+          "labelTr": "Hakim önüne çıkarma",
+          "labelEn": "Promptness ceiling",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Brogan 4-day ceiling",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict 48-hour ceiling",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "art5_4Review",
+          "labelTr": "m. 5 § 4 denetimi",
+          "labelEn": "Art. 5 § 4 review",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Brogan 4-day ceiling",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict 48-hour ceiling",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "sva-denmark",
+      "moduleCode": "M6",
+      "leanModule": "Echr.Reasoning.Article5Defeasible",
+      "provision": "Art. 5 § 1(c)",
+      "titleEn": "S., V. and A. v. Denmark",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "kettlingContext",
+          "labelTr": "Kordon bağlamı",
+          "labelEn": "Kettling context",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "S., V. and A. specific duty",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Classic Lawless",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "preventiveObligation",
+          "labelTr": "Önleyici tutma",
+          "labelEn": "Preventive detention",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "S., V. and A. specific duty",
+              "flips": true
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Classic Lawless",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "promptnessThreshold",
+          "labelTr": "Hakim önüne çıkarma",
+          "labelEn": "Promptness ceiling",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "S., V. and A. specific duty",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Classic Lawless",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "art5_4Review",
+          "labelTr": "m. 5 § 4 denetimi",
+          "labelEn": "Art. 5 § 4 review",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "S., V. and A. specific duty",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Classic Lawless",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "scoppola-no2",
+      "moduleCode": "M7",
+      "leanModule": "Echr.Reasoning.Articles6and7Defeasible",
+      "provision": "Art. 7 § 1",
+      "titleEn": "Scoppola v. Italy (No. 2)",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "lexMitior",
+          "labelTr": "Lehe kanun (m. 7)",
+          "labelEn": "Lex mitior (Art. 7)",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Scoppola No. 2 canonical",
+              "flips": true
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Pre-2009 textual",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "astradsson",
+          "labelTr": "Kanunla kurulmuş mahkeme",
+          "labelEn": "Tribunal by law",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Scoppola No. 2 canonical",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Pre-2009 textual",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "salduzIbrahim",
+          "labelTr": "Müdafi erişimi",
+          "labelEn": "Access to counsel",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Scoppola No. 2 canonical",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Pre-2009 textual",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "engelMode",
+          "labelTr": "Engel ölçütleri",
+          "labelEn": "Engel criteria",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Scoppola No. 2 canonical",
+              "flips": false
+            },
+            {
+              "presetIndex": 8,
+              "labelEn": "Pre-2009 textual",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "salduz",
+      "moduleCode": "M7",
+      "leanModule": "Echr.Reasoning.Articles6and7Defeasible",
+      "provision": "Art. 6 §§ 1, 3(c)",
+      "titleEn": "Salduz v. Turkey",
+      "invariant": true,
+      "distinctStatuses": [
+        "viol"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "lexMitior",
+          "labelTr": "Lehe kanun (m. 7)",
+          "labelEn": "Lex mitior (Art. 7)",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Ibrahim / Beuze",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Strict Salduz",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "astradsson",
+          "labelTr": "Kanunla kurulmuş mahkeme",
+          "labelEn": "Tribunal by law",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Ibrahim / Beuze",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Strict Salduz",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "salduzIbrahim",
+          "labelTr": "Müdafi erişimi",
+          "labelEn": "Access to counsel",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Ibrahim / Beuze",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Strict Salduz",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "engelMode",
+          "labelTr": "Engel ölçütleri",
+          "labelEn": "Engel criteria",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Ibrahim / Beuze",
+              "flips": false
+            },
+            {
+              "presetIndex": 2,
+              "labelEn": "Strict Salduz",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "sas-eweida",
+      "moduleCode": "M8",
+      "leanModule": "Echr.Reasoning.Articles8to11Defeasible",
+      "provision": "Art. 9 § 2",
+      "titleEn": "S.A.S. v. France vs Eweida",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "art8Surveillance",
+          "labelTr": "m. 8 gözetim ve denge",
+          "labelEn": "Art. 8 surveillance & balance",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "S.A.S. wider margin",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Eweida concrete harm",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "art9Margin",
+          "labelTr": "m. 9 dışavurum payı",
+          "labelEn": "Art. 9 manifestation margin",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "S.A.S. wider margin",
+              "flips": true
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Eweida concrete harm",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "art10Press",
+          "labelTr": "m. 10 basın denetimi",
+          "labelEn": "Art. 10 press scrutiny",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "S.A.S. wider margin",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Eweida concrete harm",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "art11Assembly",
+          "labelTr": "m. 11 toplanma ve sendika",
+          "labelEn": "Art. 11 assembly & union",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "S.A.S. wider margin",
+              "flips": false
+            },
+            {
+              "presetIndex": 4,
+              "labelEn": "Eweida concrete harm",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "nolan-russia",
+      "moduleCode": "M8",
+      "leanModule": "Echr.Reasoning.Articles8to11Defeasible",
+      "provision": "Art. 9 § 2",
+      "titleEn": "Nolan and K. v. Russia",
+      "invariant": true,
+      "distinctStatuses": [
+        "viol"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "art8Surveillance",
+          "labelTr": "m. 8 gözetim ve denge",
+          "labelEn": "Art. 8 surveillance & balance",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Wider margin",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict rights review",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "art9Margin",
+          "labelTr": "m. 9 dışavurum payı",
+          "labelEn": "Art. 9 manifestation margin",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Wider margin",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict rights review",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "art10Press",
+          "labelTr": "m. 10 basın denetimi",
+          "labelEn": "Art. 10 press scrutiny",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Wider margin",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict rights review",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "art11Assembly",
+          "labelTr": "m. 11 toplanma ve sendika",
+          "labelEn": "Art. 11 assembly & union",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "Wider margin",
+              "flips": false
+            },
+            {
+              "presetIndex": 15,
+              "labelEn": "Strict rights review",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    },
+    {
+      "caseId": "a-and-b-norway",
+      "moduleCode": "M9",
+      "leanModule": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
+      "provision": "P7 Art. 4",
+      "titleEn": "A and B v. Norway",
+      "invariant": false,
+      "distinctStatuses": [
+        "sat",
+        "viol"
+      ],
+      "activeAxisCount": 1,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "art14SuspectScrutiny",
+          "labelTr": "Ayrımcılık denetimi",
+          "labelEn": "Art. 14 scrutiny",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "A and B close connection",
+              "flips": false
+            },
+            {
+              "presetIndex": 1,
+              "labelEn": "Strict Zolotukhin bar",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "p1Art1CompensationAxis",
+          "labelTr": "Mülkiyet tazminatı",
+          "labelEn": "P1-1 compensation",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "A and B close connection",
+              "flips": false
+            },
+            {
+              "presetIndex": 1,
+              "labelEn": "Strict Zolotukhin bar",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "p4Art4OwnConductAxis",
+          "labelTr": "Toplu sınır dışı",
+          "labelEn": "Collective expulsion",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "A and B close connection",
+              "flips": false
+            },
+            {
+              "presetIndex": 1,
+              "labelEn": "Strict Zolotukhin bar",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "p7Art4DualProceedingsAxis",
+          "labelTr": "İkili yargılama (P7-4)",
+          "labelEn": "Dual proceedings (P7-4)",
+          "decisiveCount": 16,
+          "decisivePairCount": 8,
+          "totalReadings": 16,
+          "decisiveShare": 1.0,
+          "flipsFromBitZero": true,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "A and B close connection",
+              "flips": true
+            },
+            {
+              "presetIndex": 1,
+              "labelEn": "Strict Zolotukhin bar",
+              "flips": true
+            }
+          ],
+          "statusTransitions": [
+            "sat <-> viol"
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "zolotukhin",
+      "moduleCode": "M9",
+      "leanModule": "Echr.Reasoning.Articles13_14_ProtocolsDefeasible",
+      "provision": "P7 Art. 4",
+      "titleEn": "Sergey Zolotukhin v. Russia",
+      "invariant": true,
+      "distinctStatuses": [
+        "viol"
+      ],
+      "activeAxisCount": 0,
+      "axes": [
+        {
+          "axisIndex": 0,
+          "axisId": "art14SuspectScrutiny",
+          "labelTr": "Ayrımcılık denetimi",
+          "labelEn": "Art. 14 scrutiny",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "A and B close connection",
+              "flips": false
+            },
+            {
+              "presetIndex": 1,
+              "labelEn": "Strict Zolotukhin bar",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 1,
+          "axisId": "p1Art1CompensationAxis",
+          "labelTr": "Mülkiyet tazminatı",
+          "labelEn": "P1-1 compensation",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "A and B close connection",
+              "flips": false
+            },
+            {
+              "presetIndex": 1,
+              "labelEn": "Strict Zolotukhin bar",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 2,
+          "axisId": "p4Art4OwnConductAxis",
+          "labelTr": "Toplu sınır dışı",
+          "labelEn": "Collective expulsion",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "A and B close connection",
+              "flips": false
+            },
+            {
+              "presetIndex": 1,
+              "labelEn": "Strict Zolotukhin bar",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        },
+        {
+          "axisIndex": 3,
+          "axisId": "p7Art4DualProceedingsAxis",
+          "labelTr": "İkili yargılama (P7-4)",
+          "labelEn": "Dual proceedings (P7-4)",
+          "decisiveCount": 0,
+          "decisivePairCount": 0,
+          "totalReadings": 16,
+          "decisiveShare": 0.0,
+          "flipsFromBitZero": false,
+          "presetFlips": [
+            {
+              "presetIndex": 0,
+              "labelEn": "A and B close connection",
+              "flips": false
+            },
+            {
+              "presetIndex": 1,
+              "labelEn": "Strict Zolotukhin bar",
+              "flips": false
+            }
+          ],
+          "statusTransitions": []
+        }
+      ]
+    }
+  ]
+}
