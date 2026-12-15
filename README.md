@@ -39,9 +39,9 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build -- -DwarningAsError=true` |
 | Formalized modules | `23` (`11` core + `10` Level-3/composite + `2` verifier/claim-bundle) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `907` (`689` universal, `63` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Public axiom-clean theorems | `914` (`694` universal, `63` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
-| Kernel-rejected negative controls | `39 / 39` (`NC01`–`NC39`) | `python3 tools/run_negative_controls.py --check` |
+| Kernel-rejected negative controls | `40 / 40` (`NC01`–`NC40`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional EN–FR treaty & Rules of Court checks | `60 / 60` (`ECHR-A01`–`ECHR-A60`: `45` EN + `15` FR authentic) | `python3 tools/verify_treaty_anchors.py --check` |
 | Formal Blueprint matrix nodes | `15 / 15` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
 | Article 15 Derogation Register (`1957`–`2024`) | `27` canonical CoE episodes across all `17` derogating States (`17/17` `treaty_registry` binding-interval parity, explicit `TerminationKind`, `0` non-derogable core derogations, Ukraine 2022 structural-clause flag cleared in 2024) | `python3 tools/verify_derogation_register.py --check` |
@@ -87,7 +87,7 @@ A common first-glance misconception about legal formalization is that it reduces
 | C2 | `Echr.Core.Concordance` | 57-article EN–FR authentic text concordance (VCLT Art. 33), Arts. 8–11 closed-aim bilingual parity, 12 doctrinal pairs | 8 | `NC36` |
 | M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Belilos*, *Silih*/*Janowiec*, *Quark Fishing* | 92 | `NC01`–`NC02`, `NC25`, `NC29` |
 | M2 | `Echr.Reasoning.AdmissibilityDefeasible` | Arts. 34–35, 4/6-month rule (*Orhan*), COVID extensions (*Saakashvili*/*Kryuk*/*Hajili*), Protocol 15 vs COVID axis decisiveness, multi-ground completeness & partial-cure persistence, Rule 47 | 88 | `NC03`–`NC05` |
-| M3 | `Echr.Reasoning.DerogationAbuseDefeasible` | Arts. 15–18, non-derogable hard core, *Perincek*/*Piermont*, *Merabishvili*/*Demirtas No. 2* | 72 | `NC06`–`NC08` |
+| M3 | `Echr.Reasoning.DerogationAbuseDefeasible` | Arts. 15–18, non-derogable hard core & sequential Art. 15 § 2 self-entrenchment, *Perincek*/*Piermont*, *Merabishvili*/*Demirtas No. 2* | 79 | `NC06`–`NC08`, `NC40` |
 | M4 | `Echr.Reasoning.RemediesExecutionDefeasible` | Rule 39, Art. 37 / Rule 43, Art. 41 / Rule 60, Art. 30 / Rule 72, Art. 43, Art. 46 / Rule 61, P16 | 72 | `NC09`–`NC10` |
 | M5 | `Echr.Reasoning.Articles2to4Defeasible` | Arts. 2, 3, 4, Protocols 6 & 13 (*McCann*, *Osman*, *Bouyid*, *Gafgen*, *Saadi*, *Ocalan*, *S.M.*) | 61 | `NC11`–`NC13` |
 | M6 | `Echr.Reasoning.Article5Defeasible` | Art. 5 §§ 1–5 (*Guzzardi*, *Austin*, *S., V. and A.*, *Brogan*, *Medvedyev*, *Alparslan Altan*), `evalArt5ObjectiveOnly` lock | 62 | `NC14`–`NC15` |

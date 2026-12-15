@@ -2,19 +2,19 @@
   "auditedDate": "2026-12-15",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "totalModules": 23,
-  "totalPublicTheorems": 907,
-  "universalTheorems": 689,
-  "concreteCaseTheorems": 218,
+  "totalPublicTheorems": 914,
+  "universalTheorems": 694,
+  "concreteCaseTheorems": 220,
   "zeroAxiomTheorems": 63,
   "layerCounts": {
     "core_kernel": 203,
     "corpus_and_structure": 10,
-    "reasoning": 694
+    "reasoning": 701
   },
   "axiomHistogram": {
     "Classical.choice": 224,
     "Quot.sound": 266,
-    "propext": 844
+    "propext": 851
   },
   "allowedAxioms": [
     "Classical.choice",
@@ -162,7 +162,7 @@
     {
       "module": "Echr.Reasoning.DerogationAbuseDefeasible",
       "layer": "reasoning",
-      "theoremCount": 72,
+      "theoremCount": 79,
       "zeroSorry": true,
       "cleanAxioms": true
     },

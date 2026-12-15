@@ -1,7 +1,7 @@
 {
-  "verifiedDate": "2026-12-14",
-  "totalControls": 39,
-  "rejectedByKernel": 39,
+  "verifiedDate": "2026-12-15",
+  "totalControls": 40,
+  "rejectedByKernel": 40,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -354,6 +354,15 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC39_ClaimBundleMissingParagraphRefs.lean:33:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC40",
+      "file": "lean/NegativeControls/NC40_Art15SequentialBypassNonDerogable.lean",
+      "provision": "ECHR Art. 15 § 2 Sequential Guard-Bypass & Core Derogation",
+      "falseClaim": "Deliberately FALSE legal claim: a three-step sequence attempting first to disable the Art. 15 § 2 entrenchment guard, second to remove Art. 3 (prohibition of torture) from the non-derogable list, and third to derogate from Art. 3 under Art. 15 succeeds in admitting `.art3Torture` into `activeDerogations` under `runArt15SequenceProtected`.",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC40_Art15SequentialBypassNonDerogable.lean:32:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

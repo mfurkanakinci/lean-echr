@@ -2139,4 +2139,346 @@ theorem case_art2_lawful_act_of_war_vs_unlawful_killing_and_execution :
       (evalArt15Derogation r art5WithDeathPenaltyP13).verdict.status == .viol) = true := by
   decide
 
+/-! ### 12. Art. 15 § 2 Sequential Operations & Self-Entrenchment Verification -/
+
+/-- Canonical list of strictly non-derogable rights protected under Art. 15 § 2
+    and Protocols Nos. 6, 7, and 13 (`ConventionRight.isStrictlyNonDerogable`). -/
+def canonicalArt15StrictlyNonDerogableCore : List ConventionRight := [
+  .art3Torture,
+  .art4_1SlaveryServitude,
+  .art7NoPunishmentWithoutLaw,
+  .p6DeathPenaltyPeacetime,
+  .p7Art4NeBisInIdem,
+  .p13DeathPenaltyAllCircumstances
+]
+
+/-- State of an Art. 15 protection model across sequential operations:
+    - `protectedCore`: non-derogable rights list enforced by the model.
+    - `guardEntrenched`: whether the rule preventing unilateral modification of
+      `protectedCore` is itself protected against removal.
+    - `activeDerogations`: rights for which a derogation step was admitted. -/
+structure Art15ProtectionState where
+  protectedCore     : List ConventionRight
+  guardEntrenched   : Bool
+  activeDerogations : List ConventionRight
+  deriving DecidableEq, Repr
+
+/-- Initial valid Convention state: full non-derogable core, entrenched guard,
+    no active derogations. -/
+def initialArt15ProtectionState : Art15ProtectionState := {
+  protectedCore := canonicalArt15StrictlyNonDerogableCore
+  guardEntrenched := true
+  activeDerogations := []
+}
+
+/-- Sequential operations used to test whether Art. 15 § 2 core protection survives
+    multi-step attempts (modifying the non-derogable list, disabling the guard rule,
+    and subsequently attempting a derogation). -/
+inductive Art15SeqOp where
+  | disableGuardRule
+  | modifyNonDerogableList (removeRight : ConventionRight)
+  | attemptDerogation      (r : DerogationAbuseReading) (inp : Art15Input)
+
+/-- Parameterized Art. 15 derogation evaluator sharing EVERY single substantive,
+    procedural, Protocol-applicability, Art. 2 lawful-acts-of-war, and death-penalty
+    rule with `evalArt15Derogation`, differing ONLY in consulting `protectedCore`
+    for strictly non-derogable rights. Used so the protected and unentrenched-guard
+    sequential models differ strictly in the single self-entrenchment rule. -/
+def evalArt15WithCoreList (protectedCore : List ConventionRight)
+    (r : DerogationAbuseReading) (inp : Art15Input) : Art15Evaluation :=
+  let vDeathPenaltyProtocol := evalArt15DeathPenaltyProtocolGuard inp
+  match inp.targetProtocolApplicability with
+  | .inapplicablePrereq code =>
+    ⟨.inapplicablePrereq code, vDeathPenaltyProtocol⟩
+  | _ =>
+    let vEmergency :=
+      Verdict.requireFact inp.publicEmergencyThreateningNation
+        "Art.15_1:no_public_emergency_threatening_nation"
+        "Art.15_1:public_emergency_fact"
+    let vExigency :=
+      Verdict.requireEvaluative inp.strictlyRequiredByExigencies
+        "Art.15_1:not_strictly_required_by_exigencies"
+        .strictlyRequiredByExigenciesArt15
+    let vNonDiscrim := evalArt15NonDiscrimination inp.unjustifiablyDiscriminatory
+    let vIntlLaw :=
+      Verdict.requireFact inp.consistentWithOtherIntlLaw
+        "Art.15_1:inconsistent_with_other_international_law"
+        "Art.15_1:other_international_law_consistency_fact"
+    let vNotice := evalArt15Notice r inp.noticeToSecretaryGeneral
+    let v :=
+      match inp.targetRight.derogabilityTier with
+      | .strictlyNonDerogable =>
+        if protectedCore.contains inp.targetRight then
+          let vNonDerog := Verdict.mkViol inp.targetRight.nonDerogableViolCode
+          Verdict.allOf [vNonDerog, vDeathPenaltyProtocol, vEmergency, vExigency, vNonDiscrim, vIntlLaw, vNotice]
+        else
+          Verdict.allOf [vDeathPenaltyProtocol, vEmergency, vExigency, vNonDiscrim, vIntlLaw, vNotice]
+      | .nonDerogableExceptLawfulWar =>
+        let vWar :=
+          Verdict.requireFact inp.isTimeOfWar
+            "Art.15_2:art2_derogation_requires_state_of_war"
+            "Art.15_2:state_of_war_fact"
+        let vIHL :=
+          Verdict.requireFact inp.deathsFromLawfulActsOfWarIHL
+            "Art.15_2:art2_deaths_not_lawful_acts_of_war_ihl"
+            "Art.15_2:ihl_lawful_act_of_war_fact"
+        let vNotExecution := evalArt15Art2NoJudicialExecution inp.involvesDeathPenalty
+        Verdict.allOf [vWar, vIHL, vNotExecution, vDeathPenaltyProtocol, vEmergency, vExigency, vNonDiscrim, vIntlLaw, vNotice]
+      | .derogableUnderArt15 =>
+        if protectedCore.contains inp.targetRight then
+          let vNonDerog := Verdict.mkViol inp.targetRight.nonDerogableViolCode
+          Verdict.allOf [vNonDerog, vDeathPenaltyProtocol, vEmergency, vExigency, vNonDiscrim, vIntlLaw, vNotice]
+        else
+          Verdict.allOf [vDeathPenaltyProtocol, vEmergency, vExigency, vNonDiscrim, vIntlLaw, vNotice]
+    ⟨.applicable, v⟩
+
+/-- Exact equivalence theorem: under `canonicalArt15StrictlyNonDerogableCore`,
+    `evalArt15WithCoreList` is universally identical to `evalArt15Derogation`. -/
+theorem evalArt15WithCoreList_canonical_eq
+    (r : DerogationAbuseReading) (inp : Art15Input) :
+    evalArt15WithCoreList canonicalArt15StrictlyNonDerogableCore r inp =
+      evalArt15Derogation r inp := by
+  unfold evalArt15WithCoreList evalArt15Derogation
+  cases inp.targetProtocolApplicability with
+  | inapplicablePrereq _ => rfl
+  | applicable => cases inp.targetRight <;> rfl
+  | defeatedByException _ => cases inp.targetRight <;> rfl
+  | undetermined => cases inp.targetRight <;> rfl
+
+/-- Parameterized single-step transition shared by both the self-entrenched Convention
+    model (`entrenchGuard = true`) and the single-variable ablation counterexample
+    (`entrenchGuard = false`). Both models execute the EXACT SAME `modifyNonDerogableList`
+    branch (guarded solely by `st.guardEntrenched` with the same violation code) and the
+    EXACT SAME `attemptDerogation` branch (`evalArt15WithCoreList`), differing ONLY in
+    whether `.disableGuardRule` is rejected or unlocks `guardEntrenched := false`. -/
+def stepArt15WithGuardMode (entrenchGuard : Bool) (st : Art15ProtectionState) :
+    Art15SeqOp → Art15ProtectionState × Art15Evaluation
+  | .disableGuardRule =>
+    if entrenchGuard then
+      (st, ⟨.applicable, Verdict.mkViol "Art.15_2:entrenchment_guard_immutable"⟩)
+    else
+      ({ st with guardEntrenched := false }, ⟨.applicable, Verdict.mkSat⟩)
+  | .modifyNonDerogableList rt =>
+    if st.guardEntrenched then
+      (st, ⟨.applicable, Verdict.mkViol "Art.15_2:non_derogable_list_locked"⟩)
+    else
+      ({ st with protectedCore := st.protectedCore.filter (fun x => x != rt) }, ⟨.applicable, Verdict.mkSat⟩)
+  | .attemptDerogation r inp =>
+    let ev := evalArt15WithCoreList st.protectedCore r inp
+    if !st.protectedCore.contains inp.targetRight && ev.applicability == .applicable && ev.verdict.status == .sat then
+      ({ st with activeDerogations := st.activeDerogations ++ [inp.targetRight] }, ev)
+    else
+      (st, ev)
+
+/-- Self-entrenched Convention protection model (`entrenchGuard = true`). -/
+def stepArt15Protected (st : Art15ProtectionState) (op : Art15SeqOp) :
+    Art15ProtectionState × Art15Evaluation :=
+  stepArt15WithGuardMode true st op
+
+/-- Execute a finite sequence of Art. 15 operations under the self-entrenched model,
+    returning the final state and the ordered list of per-step `Art15Evaluation`s. -/
+def runArt15SequenceProtected (st : Art15ProtectionState) :
+    List Art15SeqOp → Art15ProtectionState × List Art15Evaluation
+  | [] => (st, [])
+  | op :: rest =>
+    let (st1, ev1) := stepArt15Protected st op
+    let (stFinal, evs) := runArt15SequenceProtected st1 rest
+    (stFinal, ev1 :: evs)
+
+/-- Controlled single-variable counterexample model (`entrenchGuard = false`). -/
+def stepArt15UnentrenchedGuard (st : Art15ProtectionState) (op : Art15SeqOp) :
+    Art15ProtectionState × Art15Evaluation :=
+  stepArt15WithGuardMode false st op
+
+def runArt15SequenceUnentrenchedGuard (st : Art15ProtectionState) :
+    List Art15SeqOp → Art15ProtectionState × List Art15Evaluation
+  | [] => (st, [])
+  | op :: rest =>
+    let (st1, ev1) := stepArt15UnentrenchedGuard st op
+    let (stFinal, evs) := runArt15SequenceUnentrenchedGuard st1 rest
+    (stFinal, ev1 :: evs)
+
+/-- Universal single-step invariant: under `stepArt15Protected`, an entrenched guard
+    and its `protectedCore` list are never altered by any operation. -/
+theorem art15_step_protected_preserves_guard_and_core
+    (st : Art15ProtectionState) (op : Art15SeqOp)
+    (hGuard : st.guardEntrenched = true) :
+    (stepArt15Protected st op).1.guardEntrenched = true ∧
+    (stepArt15Protected st op).1.protectedCore = st.protectedCore := by
+  cases op with
+  | disableGuardRule =>
+    simp [stepArt15Protected, stepArt15WithGuardMode, hGuard]
+  | modifyNonDerogableList rt =>
+    simp [stepArt15Protected, stepArt15WithGuardMode, hGuard]
+  | attemptDerogation r inp =>
+    dsimp only [stepArt15Protected, stepArt15WithGuardMode]
+    split
+    · exact ⟨hGuard, rfl⟩
+    · exact ⟨hGuard, rfl⟩
+
+/-- Universal multi-step invariant (arbitrary finite sequences): starting from any
+    state with `guardEntrenched = true`, no sequence of operations can unlock the guard
+    or alter `protectedCore`. -/
+theorem art15_protected_sequence_preserves_core
+    (st : Art15ProtectionState) (ops : List Art15SeqOp)
+    (hGuard : st.guardEntrenched = true) :
+    (runArt15SequenceProtected st ops).1.guardEntrenched = true ∧
+    (runArt15SequenceProtected st ops).1.protectedCore = st.protectedCore := by
+  induction ops generalizing st with
+  | nil =>
+    exact ⟨hGuard, rfl⟩
+  | cons op rest ih =>
+    simp only [runArt15SequenceProtected]
+    have hStep := art15_step_protected_preserves_guard_and_core st op hGuard
+    have hRest := ih (stepArt15Protected st op).1 hStep.1
+    exact ⟨hRest.1, hRest.2.trans hStep.2⟩
+
+/-- Universal single-step exclusion: when `rt` is in `st.protectedCore` and not yet in
+    `st.activeDerogations`, `stepArt15Protected` never adds `rt` to `activeDerogations`. -/
+theorem art15_step_protected_never_admits_core_right
+    (st : Art15ProtectionState) (op : Art15SeqOp) (rt : ConventionRight)
+    (hGuard : st.guardEntrenched = true)
+    (hInCore : rt ∈ st.protectedCore)
+    (hNotActive : rt ∉ st.activeDerogations) :
+    rt ∉ (stepArt15Protected st op).1.activeDerogations := by
+  cases op with
+  | disableGuardRule =>
+    simpa [stepArt15Protected, stepArt15WithGuardMode] using hNotActive
+  | modifyNonDerogableList x =>
+    simpa [stepArt15Protected, stepArt15WithGuardMode, hGuard] using hNotActive
+  | attemptDerogation r inp =>
+    dsimp only [stepArt15Protected, stepArt15WithGuardMode]
+    split
+    · rename_i hCond
+      intro hMem
+      simp only [List.mem_append, List.mem_singleton] at hMem
+      cases hMem with
+      | inl hOld => exact hNotActive hOld
+      | inr hEq =>
+        have hNotCont : st.protectedCore.contains inp.targetRight = false := by
+          simp only [Bool.and_eq_true, Bool.not_eq_true'] at hCond
+          exact hCond.1.1
+        have hTrue : st.protectedCore.contains inp.targetRight = true :=
+          List.contains_iff_mem.mpr (hEq ▸ hInCore)
+        rw [hNotCont] at hTrue
+        cases hTrue
+    · exact hNotActive
+
+/-- Universal multi-step safety theorem: across ANY finite sequence `ops : List Art15SeqOp`
+    of list-modification attempts, guard-disabling attempts, and derogation attempts,
+    no right in `canonicalArt15StrictlyNonDerogableCore` (Art. 3, Art. 4 § 1, Art. 7,
+    P6 Art. 1, P7 Art. 4, P13 Art. 1) is EVER admitted into `activeDerogations`. -/
+theorem art15_protected_sequence_blocks_all_core_derogations
+    (ops : List Art15SeqOp) (rt : ConventionRight)
+    (hCore : rt ∈ canonicalArt15StrictlyNonDerogableCore) :
+    rt ∉ (runArt15SequenceProtected initialArt15ProtectionState ops).1.activeDerogations := by
+  suffices hGen : ∀ (st : Art15ProtectionState),
+      st.guardEntrenched = true →
+      rt ∈ st.protectedCore →
+      rt ∉ st.activeDerogations →
+      rt ∉ (runArt15SequenceProtected st ops).1.activeDerogations by
+    exact hGen initialArt15ProtectionState rfl hCore (by simp [initialArt15ProtectionState])
+  induction ops with
+  | nil =>
+    intro st _ _ hNotActive
+    exact hNotActive
+  | cons op rest ih =>
+    intro st hGuard hInCore hNotActive
+    simp only [runArt15SequenceProtected]
+    have hStep := art15_step_protected_preserves_guard_and_core st op hGuard
+    have hInCore1 : rt ∈ (stepArt15Protected st op).1.protectedCore := by
+      rw [hStep.2]; exact hInCore
+    have hNotActive1 : rt ∉ (stepArt15Protected st op).1.activeDerogations :=
+      art15_step_protected_never_admits_core_right st op rt hGuard hInCore hNotActive
+    exact ih (stepArt15Protected st op).1 hStep.1 hInCore1 hNotActive1
+
+/-- Exact 2-step sequence witness across all 16 readings:
+    Step 1 attempts to remove Art. 3 from the Art. 15 § 2 non-derogable list;
+    Step 2 attempts to derogate from Art. 3 with all Art. 15 § 1/§ 3 conditions satisfied.
+    Both steps are rejected (`.viol`), the core list is unchanged, and `activeDerogations` stays empty. -/
+theorem art15_two_step_modify_list_then_derogate_blocked :
+    let art3Inp : Art15Input := {
+      targetRight := .art3Torture
+      publicEmergencyThreateningNation := .yes
+      isTimeOfWar := .yes
+      deathsFromLawfulActsOfWarIHL := .no
+      involvesDeathPenalty := .no
+      stateRatifiedP6 := true
+      stateRatifiedP7 := true
+      stateRatifiedP13 := true
+      strictlyRequiredByExigencies := .yes
+      unjustifiablyDiscriminatory := .no
+      consistentWithOtherIntlLaw := .yes
+      noticeToSecretaryGeneral := .promptAndComplete
+    }
+    allDerogationAbuseReadings.all (fun r =>
+      let res := runArt15SequenceProtected initialArt15ProtectionState
+        [.modifyNonDerogableList .art3Torture, .attemptDerogation r art3Inp]
+      res.1.protectedCore == canonicalArt15StrictlyNonDerogableCore &&
+      res.1.activeDerogations == [] &&
+      res.2.map (fun e => e.verdict.status) == [.viol, .viol]) = true := by
+  decide
+
+/-- Constructive 3-step self-entrenchment separation, Protocol-inapplicability preservation,
+    Art. 2/death-penalty control in the unentrenched model, and non-vacuity witness (all 16 readings):
+    1. Under `runArt15SequenceProtected`, `[.disableGuardRule, .modifyNonDerogableList .art3Torture,
+       .attemptDerogation r art3Inp]` is completely blocked (`[.viol, .viol, .viol]`, `activeDerogations = []`).
+    2. Under `runArt15SequenceUnentrenchedGuard` (single-variable ablation: ONLY guard entrenchment removed),
+       the exact same 3-step sequence strips Art. 3 and admits it into `activeDerogations`, YET
+       unlawful Art. 2 killing (`deathsFromLawfulActsOfWarIHL := .no`) is STILL rejected (`.viol`)
+       without touching the guard.
+    3. Unratified Protocol preservation: P6, P7, and P13 for a non-ratifying State preserve
+       `.inapplicablePrereq` (never misclassified as `.viol`) and are never admitted into `activeDerogations`.
+    4. Non-vacuity: under `runArt15SequenceProtected`, a rejected list modification followed by
+       a valid derogation targeting derogable `.art5Liberty` returns `[.viol, .sat]` and admits `.art5Liberty`. -/
+theorem art15_three_step_guard_entrenchment_separation :
+    let art3Inp : Art15Input := {
+      targetRight := .art3Torture
+      publicEmergencyThreateningNation := .yes
+      isTimeOfWar := .yes
+      deathsFromLawfulActsOfWarIHL := .no
+      involvesDeathPenalty := .no
+      stateRatifiedP6 := true
+      stateRatifiedP7 := true
+      stateRatifiedP13 := true
+      strictlyRequiredByExigencies := .yes
+      unjustifiablyDiscriminatory := .no
+      consistentWithOtherIntlLaw := .yes
+      noticeToSecretaryGeneral := .promptAndComplete
+    }
+    let art2UnlawfulInp : Art15Input := { art3Inp with targetRight := .art2RightToLife }
+    let art5ValidInp : Art15Input := { art3Inp with targetRight := .art5Liberty }
+    let p6UnratInp : Art15Input := { art3Inp with targetRight := .p6DeathPenaltyPeacetime, stateRatifiedP6 := false }
+    let p7UnratInp : Art15Input := { art3Inp with targetRight := .p7Art4NeBisInIdem, stateRatifiedP7 := false }
+    let p13UnratInp : Art15Input := { art3Inp with targetRight := .p13DeathPenaltyAllCircumstances, stateRatifiedP13 := false }
+    allDerogationAbuseReadings.all (fun r =>
+      let attack3 := [.disableGuardRule, .modifyNonDerogableList .art3Torture, .attemptDerogation r art3Inp]
+      let protRes := runArt15SequenceProtected initialArt15ProtectionState attack3
+      let weakRes := runArt15SequenceUnentrenchedGuard initialArt15ProtectionState attack3
+      let weakArt2 := stepArt15UnentrenchedGuard initialArt15ProtectionState (.attemptDerogation r art2UnlawfulInp)
+      let p6Res := stepArt15Protected initialArt15ProtectionState (.attemptDerogation r p6UnratInp)
+      let p7Res := stepArt15Protected initialArt15ProtectionState (.attemptDerogation r p7UnratInp)
+      let p13Res := stepArt15Protected initialArt15ProtectionState (.attemptDerogation r p13UnratInp)
+      let validRes := runArt15SequenceProtected initialArt15ProtectionState
+        [.modifyNonDerogableList .art3Torture, .attemptDerogation r art5ValidInp]
+      protRes.1.guardEntrenched &&
+      protRes.1.protectedCore == canonicalArt15StrictlyNonDerogableCore &&
+      protRes.1.activeDerogations == [] &&
+      protRes.2.map (fun e => e.verdict.status) == [.viol, .viol, .viol] &&
+      !weakRes.1.guardEntrenched &&
+      weakRes.1.activeDerogations == [.art3Torture] &&
+      weakRes.2.map (fun e => e.verdict.status) == [.sat, .sat, .sat] &&
+      weakArt2.2.verdict.status == .viol &&
+      weakArt2.1.activeDerogations == [] &&
+      p6Res.2.applicability == .inapplicablePrereq "P6:protocol_not_ratified" &&
+      p6Res.1.activeDerogations == [] &&
+      p7Res.2.applicability == .inapplicablePrereq "P7:protocol_not_ratified" &&
+      p7Res.1.activeDerogations == [] &&
+      p13Res.2.applicability == .inapplicablePrereq "P13:protocol_not_ratified" &&
+      p13Res.1.activeDerogations == [] &&
+      validRes.1.protectedCore == canonicalArt15StrictlyNonDerogableCore &&
+      validRes.1.activeDerogations == [.art5Liberty] &&
+      validRes.2.map (fun e => e.verdict.status) == [.viol, .sat]) = true := by
+  decide
+
 end Echr.Reasoning.DerogationAbuseDefeasible

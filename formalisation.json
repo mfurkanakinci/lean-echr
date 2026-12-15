@@ -107,10 +107,10 @@
   },
   "metrics": {
     "modules": 23,
-    "publicTheorems": 907,
-    "universalTheorems": 689,
+    "publicTheorems": 914,
+    "universalTheorems": 694,
     "zeroAxiomTheorems": 63,
-    "negativeControls": 39,
+    "negativeControls": 40,
     "treatyTextChecksEnFr": 60,
     "blueprintNodes": 15,
     "derogationRegisterEntries": 27,

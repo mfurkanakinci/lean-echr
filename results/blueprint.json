@@ -5,11 +5,11 @@
     "totalNodes": 15,
     "totalModules": 23,
     "reasoningModules": 9,
-    "totalPublicTheorems": 907,
-    "universalTheorems": 689,
-    "concreteCaseTheorems": 218,
+    "totalPublicTheorems": 914,
+    "universalTheorems": 694,
+    "concreteCaseTheorems": 220,
     "zeroAxiomTheorems": 63,
-    "totalNegativeControls": 39,
+    "totalNegativeControls": 40,
     "totalTreatyAnchors": 60,
     "allClean": true
   },
@@ -639,7 +639,8 @@
       "negativeControls": [
         "NC06",
         "NC07",
-        "NC08"
+        "NC08",
+        "NC40"
       ],
       "treatyAnchors": [
         "ECHR-A10",
@@ -651,7 +652,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 72,
+      "theoremCount": 79,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -681,6 +682,27 @@
           "verified": true,
           "fullName": "Echr.Reasoning.DerogationAbuseDefeasible.case_art2_lawful_act_of_war_vs_unlawful_killing_and_execution",
           "typeSha256": "46c650c29369f53df213ccc650ad57617606660ec2e62204f25ea2b9348c12a1"
+        },
+        {
+          "module": "Echr.Reasoning.DerogationAbuseDefeasible",
+          "theorem": "art15_protected_sequence_preserves_core",
+          "verified": true,
+          "fullName": "Echr.Reasoning.DerogationAbuseDefeasible.art15_protected_sequence_preserves_core",
+          "typeSha256": "171e645d1a15cb920786d70846975d1860102446bd8a86bdb031622a4a3c2c0d"
+        },
+        {
+          "module": "Echr.Reasoning.DerogationAbuseDefeasible",
+          "theorem": "art15_protected_sequence_blocks_all_core_derogations",
+          "verified": true,
+          "fullName": "Echr.Reasoning.DerogationAbuseDefeasible.art15_protected_sequence_blocks_all_core_derogations",
+          "typeSha256": "daabfec9371383c6ad41b16e069ffd94b069b2f2d84628dfc23fb20a7fdda90e"
+        },
+        {
+          "module": "Echr.Reasoning.DerogationAbuseDefeasible",
+          "theorem": "art15_three_step_guard_entrenchment_separation",
+          "verified": true,
+          "fullName": "Echr.Reasoning.DerogationAbuseDefeasible.art15_three_step_guard_entrenchment_separation",
+          "typeSha256": "8fc238f1b47ab7f487b27eab4488c998cab6791dd26f8be81652b819ca222f57"
         }
       ]
     },
