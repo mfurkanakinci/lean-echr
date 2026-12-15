@@ -12,12 +12,12 @@ This guide describes how to rebuild the Lean 4 formalization of the European Con
 
 ```bash
 cd lean
-lake build -- -DwarningAsError=true
+lake build --wfail
 lake exe echr
 lake exe echr verify --input ../data/demo_verifier_dossier.json
 ```
 
-The build completes with zero errors and zero warnings (`-DwarningAsError=true` clean). `lake exe echr` verifies the 57-article catalog, 21 explicit textual cross-references, 2 doctrinal links, and executes the 50-node Dung chain and 20-node cycle benchmarks.
+The build completes with zero errors and zero warnings (`--wfail` clean). `lake exe echr` verifies the 57-article catalog, 21 explicit textual cross-references, 2 doctrinal links, and executes the 50-node Dung chain and 20-node cycle benchmarks.
 
 To verify a full dossier (Layer 1 official HUDOC citation & treaty-registry checks + Layer 2 compiled Lean 4 kernel evaluation):
 

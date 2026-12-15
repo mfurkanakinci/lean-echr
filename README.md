@@ -15,7 +15,7 @@ Companion Turkish legislation formalization: **[mfurkanakinci/lean-turkish-law](
 `lean-echr` is not only a proof library — it ships a zero-default compiled Lean 4 verifier (`lake exe echr verify`, `reading-invariance`, and `verify-bundle`) with **17 claim kinds** spanning all 9 reasoning modules (`M1`–`M9`), 6-tier institutional precedent-hierarchy verification (`Echr.Core.Authority`), temporal case-based precedent constraint (`Echr.Core.Precedent`, Horty reason/dimension model + *Chapman v. UK* [GC] § 70), polynomial-time reading-invariant precedent reasoning over exponential product reading spaces (`Echr.Core.ReadingInvariance`), and offline proof-carrying legal claim bundles (`Echr.ClaimBundle`, `schemas/claim_bundle.schema.json`), paired with a Layer 1 exact-day treaty/reservation registry & exhaustive 83,089-record HUDOC citation orchestrator (`tools/verify_dossier.py`):
 
 ```bash
-cd lean && lake build -- -DwarningAsError=true && cd ..
+cd lean && lake build --wfail && cd ..
 
 # Run Layer 1 (46 CoE States + Russia treaty registry + complete 83,089-record HUDOC catalog with 6-tier originatingbody hierarchy)
 # + Layer 2 (compiled Lean 4 Vertical A + Vertical B + precedent authority verifier) on the demo dossier:
@@ -37,7 +37,7 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 
 | Metric | Verified Value | Gate |
 |---|---:|---|
-| Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build -- -DwarningAsError=true` |
+| Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build --wfail` |
 | Formalized modules | `23` (`11` core + `10` Level-3/composite + `2` verifier/claim-bundle) | `results/axiom_audit.json` |
 | Public axiom-clean theorems | `914` (`694` universal, `63` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
@@ -101,7 +101,7 @@ A common first-glance misconception about legal formalization is that it reduces
 
 ```bash
 cd lean
-lake build -- -DwarningAsError=true
+lake build --wfail
 lake exe echr
 cd ..
 python3 tools/audit_axioms.py --check
@@ -133,6 +133,7 @@ For step-by-step instructions and artifact details, see [REPRODUCE.md](REPRODUCE
 ```text
 lean-echr/
 ├── .github/workflows/ci.yml           # Full Lean 4 + axiom + NC + EN-FR treaty-text + Art. 15 register + ReadingInvariance + ClaimBundles + Blueprint + v0.5.0 verifier CI
+├── archive/track1b/                   # Frozen superseded Track 1B pre-registration iteration scripts (pilot50..scale_v3_3)
 ├── data/
 │   ├── corpus/                        # Official Council of Europe EN/FR/TR texts, Art. 15 snapshots + SHA-256 provenance
 │   ├── art15_derogation_register.json # Curated register of 27 CoE Art. 15 derogation episodes across 17 States (1957-2024)

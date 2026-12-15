@@ -56,14 +56,14 @@ jobs:
       - name: Build Lean 4 modules (0 errors, 0 warnings, 0 sorry)
         working-directory: lean
         run: |
-          lake build -- -DwarningAsError=true
+          lake build --wfail
           lake exe echr
 
-      - name: Verify full #print axioms audit (all 907 public theorems across 23 modules)
+      - name: Verify full #print axioms audit (all 914 public theorems across 23 modules)
         run: |
           python3 tools/audit_axioms.py --check
 
-      - name: Run Lean 4 kernel negative controls (39/39 must reject false legal claims)
+      - name: Run Lean 4 kernel negative controls (40/40 must reject false legal claims)
         run: |
           python3 tools/run_negative_controls.py --check
 
@@ -102,6 +102,24 @@ jobs:
       - name: Run neuro-symbolic verifier regression & fault-injection suite (39/39 suites across 17 claim kinds, 6-tier Authority + non-ECHR body guard, Art. 5 § 3 Limb-1/Limb-2 Horty/Chapman Precedent, Art. 10 stepwise premature-conclusion guard & 83,089-record HUDOC)
         run: |
           python3 tools/test_v02_verifier.py
+
+      - name: Verify end-to-end CLI orchestrator on demo dossier (tools/verify_dossier.py --input)
+        run: |
+          python3 -c "
+          import json, subprocess, sys
+          proc = subprocess.run(
+              [sys.executable, 'tools/verify_dossier.py', '--input', 'data/demo_verifier_dossier.json'],
+              capture_output=True, text=True, check=False
+          )
+          assert proc.returncode == 2, f'Expected exit 2 for demo dossier, got {proc.returncode}: {proc.stderr}'
+          out = json.loads(proc.stdout)
+          assert out['exitCode'] == 2, f'Unexpected exitCode field: {out.get(\"exitCode\")}'
+          lc = out['summary']['leanClaims']
+          cit = out['summary']['citations']
+          assert lc == {'totalClaims': 11, 'requiresJudicialAssessment': 1, 'prematureConclusion': 1, 'missingFact': 0, 'contradicted': 9, 'consistentWithModel': 0}, f'Unexpected leanClaims summary: {lc}'
+          assert cit == {'total': 4, 'matched': 3, 'mismatch': 1, 'outOfCoverage': 0}, f'Unexpected citations summary: {cit}'
+          print('OK: verify_dossier.py --input demo_verifier_dossier.json verified (exit 2, 11 claims, 4 citations).')
+          "
 
       - name: Verify bidirectional EN-FR ECHR treaty & Rules of Court checks (60/60)
         run: |
