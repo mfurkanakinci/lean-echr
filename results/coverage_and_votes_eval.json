@@ -1,0 +1,315 @@
+{
+  "schemaVersion": "1.0.0",
+  "evaluatedCases": 918,
+  "syntheticUnitChecksPassed": true,
+  "coverageAccuracyFrontier": {
+    "methodology": "Deterministic symbolic selective-abstention frontier over all 918 pre-registered blind HUDOC cases (no statistical confidence threshold). Tiers progress from fixed-reading precedent constraint (`evalAt`), to universal reading-invariance over the exponential ratio product space (`evalReadingInvariantAt`), to citation-grounded precedent constraints.",
+    "modeA_seedBase22": {
+      "tier1_precedentConstrained": {
+        "overall": {
+          "totalCases": 918,
+          "coveredCases": 155,
+          "alignedCases": 134,
+          "coveragePct": 16.88,
+          "accuracyPct": 86.45
+        },
+        "byArticle": {
+          "Art.10": {
+            "totalCases": 482,
+            "coveredCases": 28,
+            "alignedCases": 21,
+            "coveragePct": 5.81,
+            "accuracyPct": 75.0
+          },
+          "Art.5§3-remand": {
+            "totalCases": 436,
+            "coveredCases": 127,
+            "alignedCases": 113,
+            "coveragePct": 29.13,
+            "accuracyPct": 88.98
+          }
+        }
+      },
+      "tier2_readingInvariantProductSpace": {
+        "overall": {
+          "totalCases": 918,
+          "coveredCases": 97,
+          "alignedCases": 84,
+          "coveragePct": 10.57,
+          "accuracyPct": 86.6
+        },
+        "byArticle": {
+          "Art.10": {
+            "totalCases": 482,
+            "coveredCases": 23,
+            "alignedCases": 18,
+            "coveragePct": 4.77,
+            "accuracyPct": 78.26
+          },
+          "Art.5§3-remand": {
+            "totalCases": 436,
+            "coveredCases": 74,
+            "alignedCases": 66,
+            "coveragePct": 16.97,
+            "accuracyPct": 89.19
+          }
+        }
+      },
+      "tier3_citationGroundedFullJudgment": {
+        "totalCases": 918,
+        "coveredCases": 102,
+        "alignedCases": 93,
+        "coveragePct": 11.11,
+        "accuracyPct": 91.18
+      },
+      "tier3b_citationGroundedMeritsOnly": {
+        "totalCases": 918,
+        "coveredCases": 101,
+        "alignedCases": 92,
+        "coveragePct": 11.0,
+        "accuracyPct": 91.09
+      }
+    },
+    "modeB_chronologicalLFO": {
+      "tier1_precedentConstrained": {
+        "overall": {
+          "totalCases": 918,
+          "coveredCases": 145,
+          "alignedCases": 120,
+          "coveragePct": 15.8,
+          "accuracyPct": 82.76
+        },
+        "byArticle": {
+          "Art.10": {
+            "totalCases": 482,
+            "coveredCases": 64,
+            "alignedCases": 50,
+            "coveragePct": 13.28,
+            "accuracyPct": 78.12
+          },
+          "Art.5§3-remand": {
+            "totalCases": 436,
+            "coveredCases": 81,
+            "alignedCases": 70,
+            "coveragePct": 18.58,
+            "accuracyPct": 86.42
+          }
+        }
+      },
+      "tier2_readingInvariantProductSpace": {
+        "overall": {
+          "totalCases": 918,
+          "coveredCases": 36,
+          "alignedCases": 30,
+          "coveragePct": 3.92,
+          "accuracyPct": 83.33
+        },
+        "byArticle": {
+          "Art.10": {
+            "totalCases": 482,
+            "coveredCases": 22,
+            "alignedCases": 18,
+            "coveragePct": 4.56,
+            "accuracyPct": 81.82
+          },
+          "Art.5§3-remand": {
+            "totalCases": 436,
+            "coveredCases": 14,
+            "alignedCases": 12,
+            "coveragePct": 3.21,
+            "accuracyPct": 85.71
+          }
+        }
+      },
+      "tier3_citationGroundedFullJudgment": {
+        "totalCases": 918,
+        "coveredCases": 75,
+        "alignedCases": 69,
+        "coveragePct": 8.17,
+        "accuracyPct": 92.0
+      },
+      "tier3b_citationGroundedMeritsOnly": {
+        "totalCases": 918,
+        "coveredCases": 73,
+        "alignedCases": 67,
+        "coveragePct": 7.95,
+        "accuracyPct": 91.78
+      }
+    }
+  },
+  "svEchrSplitVoteCrossAnalysis": {
+    "upstream": {
+      "dataset": "sxu/SV-ECHR",
+      "paper": "Xu, Santosh, Ichim, Plank & Grabmair (ACL 2024)",
+      "doi": "10.18653/v1/2024.acl-long.13",
+      "pinnedCommit": "f08bc241c3c733b5a1971d8ca7a9002c4a3ef64f",
+      "pinnedCsvSha256": {
+        "train_vote.csv": "f3bde48afc79e1981c35995e0a9454f973e79bcf13158b984d0115caa250c811",
+        "dev_vote.csv": "1f1011fe2449b651403ffe64bd99aecf7135b730baffd777a77ade39c423394a",
+        "test_vote.csv": "330301927d34fc83ef2e5f23ab26da548cade8b96f86503a6bc9c51b7da30507"
+      },
+      "uniqueCasesInDataset": 11000,
+      "rawTextRedistributed": false
+    },
+    "overlapSummary": {
+      "totalTrack1bCases": 918,
+      "uniqueHudocIdOverlap": 838,
+      "art10Overlap": 413,
+      "art5_3Limb2Overlap": 425
+    },
+    "art10CrossAnalysis": {
+      "lexGlueCode": 6,
+      "matchedCases": 413,
+      "allegedCases": 412,
+      "unclaimedExcludedIds": [
+        "001-141763"
+      ],
+      "groundTruthOutcomeAgreement": {
+        "matched": 412,
+        "total": 412,
+        "pct": 100.0
+      },
+      "voteDistribution": {
+        "unanimous": 344,
+        "splitVote": 68,
+        "missingZeroVotes": 0,
+        "overallSplitVotePct": 16.5
+      },
+      "byEvalAtModeA": {
+        "chapman_tension": {
+          "totalWithVotes": 1,
+          "unanimous": 1,
+          "splitVote": 0,
+          "missingZeroVotes": 0,
+          "splitVotePct": 0.0
+        },
+        "constrained_applicant": {
+          "totalWithVotes": 15,
+          "unanimous": 14,
+          "splitVote": 1,
+          "missingZeroVotes": 0,
+          "splitVotePct": 6.67
+        },
+        "constrained_state": {
+          "totalWithVotes": 10,
+          "unanimous": 8,
+          "splitVote": 2,
+          "missingZeroVotes": 0,
+          "splitVotePct": 20.0
+        },
+        "unconstrained": {
+          "totalWithVotes": 386,
+          "unanimous": 321,
+          "splitVote": 65,
+          "missingZeroVotes": 0,
+          "splitVotePct": 16.84
+        }
+      },
+      "byEvalAtModeB": {
+        "chapman_tension": {
+          "totalWithVotes": 38,
+          "unanimous": 35,
+          "splitVote": 3,
+          "missingZeroVotes": 0,
+          "splitVotePct": 7.89
+        },
+        "constrained_applicant": {
+          "totalWithVotes": 49,
+          "unanimous": 44,
+          "splitVote": 5,
+          "missingZeroVotes": 0,
+          "splitVotePct": 10.2
+        },
+        "constrained_state": {
+          "totalWithVotes": 11,
+          "unanimous": 7,
+          "splitVote": 4,
+          "missingZeroVotes": 0,
+          "splitVotePct": 36.36
+        },
+        "unconstrained": {
+          "totalWithVotes": 314,
+          "unanimous": 258,
+          "splitVote": 56,
+          "missingZeroVotes": 0,
+          "splitVotePct": 17.83
+        }
+      },
+      "byReadingInvarianceModeA": {
+        "invariant_applicant": {
+          "totalWithVotes": 14,
+          "unanimous": 13,
+          "splitVote": 1,
+          "missingZeroVotes": 0,
+          "splitVotePct": 7.14
+        },
+        "invariant_state": {
+          "totalWithVotes": 6,
+          "unanimous": 5,
+          "splitVote": 1,
+          "missingZeroVotes": 0,
+          "splitVotePct": 16.67
+        },
+        "invariant_unconstrained": {
+          "totalWithVotes": 272,
+          "unanimous": 231,
+          "splitVote": 41,
+          "missingZeroVotes": 0,
+          "splitVotePct": 15.07
+        },
+        "reading_sensitive": {
+          "totalWithVotes": 120,
+          "unanimous": 95,
+          "splitVote": 25,
+          "missingZeroVotes": 0,
+          "splitVotePct": 20.83
+        }
+      },
+      "byReadingInvarianceModeB": {
+        "invariant_applicant": {
+          "totalWithVotes": 21,
+          "unanimous": 19,
+          "splitVote": 2,
+          "missingZeroVotes": 0,
+          "splitVotePct": 9.52
+        },
+        "invariant_chapman_tension": {
+          "totalWithVotes": 36,
+          "unanimous": 33,
+          "splitVote": 3,
+          "missingZeroVotes": 0,
+          "splitVotePct": 8.33
+        },
+        "invariant_state": {
+          "totalWithVotes": 1,
+          "unanimous": 1,
+          "splitVote": 0,
+          "missingZeroVotes": 0,
+          "splitVotePct": 0.0
+        },
+        "invariant_unconstrained": {
+          "totalWithVotes": 181,
+          "unanimous": 150,
+          "splitVote": 31,
+          "missingZeroVotes": 0,
+          "splitVotePct": 17.13
+        },
+        "reading_sensitive": {
+          "totalWithVotes": 173,
+          "unanimous": 141,
+          "splitVote": 32,
+          "missingZeroVotes": 0,
+          "splitVotePct": 18.5
+        }
+      }
+    },
+    "art5_3Limb2ExclusionAudit": {
+      "lexGlueCode": 2,
+      "matchedCases": 425,
+      "articleLevelOutcomeMatches": 410,
+      "articleLevelVsLimb2Discrepancies": 15,
+      "excludedFromSplitVoteAnalysis": true,
+      "reason": "SV-ECHR encodes Article 5 as a single article-level label (code 2) without separating Art. 5 § 1, § 2, § 3 Limb-1 (promptness), § 3 Limb-2 (prolonged remand), § 4, and § 5. Conflating article-level Art. 5 votes with pure Art. 5 § 3 Limb-2 outcomes produces 15 article-vs-limb discrepancies; Art. 5 § 3 is therefore excluded from judicial split-vote attribution."
+    }
+  }
+}

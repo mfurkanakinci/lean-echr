@@ -1,13 +1,13 @@
 {
-  "generatedDate": "2026-12-14",
+  "generatedDate": "2026-12-15",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
     "totalNodes": 15,
     "totalModules": 23,
     "reasoningModules": 9,
-    "totalPublicTheorems": 888,
-    "universalTheorems": 673,
-    "concreteCaseTheorems": 215,
+    "totalPublicTheorems": 907,
+    "universalTheorems": 689,
+    "concreteCaseTheorems": 218,
     "zeroAxiomTheorems": 63,
     "totalNegativeControls": 39,
     "totalTreatyAnchors": 60,
@@ -49,7 +49,7 @@
         "ECHR-A45"
       ],
       "dependsOn": [],
-      "theoremCount": 127,
+      "theoremCount": 130,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -149,6 +149,20 @@
           "verified": true,
           "fullName": "Echr.Core.Authority.evalPrecedentAuthority_monotone_sameApplication",
           "typeSha256": "9685bf71d69e0148b1f76ee05458dd6aff091cace8c219b9b7f0727eec687d70"
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "un_hrc_view_never_assigned_echr_binding_tier",
+          "verified": true,
+          "fullName": "Echr.Core.Authority.un_hrc_view_never_assigned_echr_binding_tier",
+          "typeSha256": "89b140e24bef4e63cd40e783523da12a24351b742821e009fb669e2c639b3818"
+        },
+        {
+          "module": "Echr.Core.Authority",
+          "theorem": "non_convention_body_always_out_of_scope",
+          "verified": true,
+          "fullName": "Echr.Core.Authority.non_convention_body_always_out_of_scope",
+          "typeSha256": "7e6eafc403cfc652eca6ab50503237e8e6202004975c7a3d0fe5e89b7f432c02"
         },
         {
           "module": "Echr.Core.Defeasible",
@@ -510,7 +524,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 83,
+      "theoremCount": 88,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -561,6 +575,34 @@
           "verified": true,
           "fullName": "Echr.Reasoning.AdmissibilityDefeasible.covidExtension_irrelevant_when_intro_within_both_deadlines",
           "typeSha256": "7e7824dfe8ad8373b43798ee3e8484d4f0e0e0bd61ea5268dc16d915391b679b"
+        },
+        {
+          "module": "Echr.Reasoning.AdmissibilityDefeasible",
+          "theorem": "evalAdmissibility_preserves_all_component_violations",
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.evalAdmissibility_preserves_all_component_violations",
+          "typeSha256": "39d9cebd8377d1e17ab7aa03d704ace4806e2330d048795f62f4d9cf0341d00e"
+        },
+        {
+          "module": "Echr.Reasoning.AdmissibilityDefeasible",
+          "theorem": "evalAdmissibility_dual_ground_both_visible",
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.evalAdmissibility_dual_ground_both_visible",
+          "typeSha256": "b951da5ce828b98d8e930d3b0eca51749006c47eea462fa2f769fb752b5d67f5"
+        },
+        {
+          "module": "Echr.Reasoning.AdmissibilityDefeasible",
+          "theorem": "allOf_violations_order_invariant",
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.allOf_violations_order_invariant",
+          "typeSha256": "492bcd2131f26570b1678959c6f1f6be02d95d22c1f3766080654bbb1c646a0f"
+        },
+        {
+          "module": "Echr.Reasoning.AdmissibilityDefeasible",
+          "theorem": "evalAdmissibility_partial_cure_retains_remaining_violation",
+          "verified": true,
+          "fullName": "Echr.Reasoning.AdmissibilityDefeasible.evalAdmissibility_partial_cure_retains_remaining_violation",
+          "typeSha256": "9c564f9fe52316a3b299bba83462c268560c26f2432057b6b6120373a353370f"
         }
       ]
     },
@@ -1159,7 +1201,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 20,
+      "theoremCount": 23,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -1245,6 +1287,27 @@
           "verified": true,
           "fullName": "Echr.Core.Precedent.witness_hard_violation_never_rescued_by_state_precedent",
           "typeSha256": "c8653afbae0af286c9b9de4db41b7bfdde438d68eb97a1c2fba7741a18c00286"
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "evalAt_unconstrained_when_zero_prior_eligible",
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.evalAt_unconstrained_when_zero_prior_eligible",
+          "typeSha256": "85b35b8ffe278836be569b49b705ca234cf83f66567575ada82e2d1c951d81c2"
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "witness_empty_fact_opposite_cases_not_conflict",
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.witness_empty_fact_opposite_cases_not_conflict",
+          "typeSha256": "b52d5a9f5318c5e5acec16fa9fc73a4073e5c5668f488ece1dd94cf7a3bef973"
+        },
+        {
+          "module": "Echr.Core.Precedent",
+          "theorem": "witness_five_case_leave_one_out_and_two_out",
+          "verified": true,
+          "fullName": "Echr.Core.Precedent.witness_five_case_leave_one_out_and_two_out",
+          "typeSha256": "a18184ad014072a442c259964a51d8ad2e2c9ebc7eedc52106fb5bb6d247db8b"
         }
       ]
     },
@@ -1281,7 +1344,7 @@
       "dependsOn": [
         "bp-precedent"
       ],
-      "theoremCount": 24,
+      "theoremCount": 29,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -1374,6 +1437,41 @@
           "verified": true,
           "fullName": "Echr.Core.AxisDecisiveness.axisDecisiveCount_even",
           "typeSha256": "e0520ebb12779eb04483ef4638561a08af3e017a1b9fb2537784a2af400b6900"
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "invariantApplicant_has_nonempty_must_support",
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.invariantApplicant_has_nonempty_must_support",
+          "typeSha256": "2377579a927982867c778ff80996fa15b1cd4a09e35d0ebf9003054ccaa075bd"
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "invariantState_has_nonempty_must_support",
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.invariantState_has_nonempty_must_support",
+          "typeSha256": "443a36ed39814ec45440b2e848c2f75bac664bff5a38ffb2f121b1f1d0167e3f"
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "witness_same_day_vacuous_vs_prior_day_nonvacuous",
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.witness_same_day_vacuous_vs_prior_day_nonvacuous",
+          "typeSha256": "46699e228f061952c0450201ef31307210254b726de8d6aa1433a3fb3b8c55dd"
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "diagnoseInvarianceVacuity_readingSensitive_exact",
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.diagnoseInvarianceVacuity_readingSensitive_exact",
+          "typeSha256": "5c817b47d609b51644ccae293cdf85a3bff4f459dd452a1c85a2f76395b59e7d"
+        },
+        {
+          "module": "Echr.Core.ReadingInvariance",
+          "theorem": "diagnoseInvarianceVacuity_chapmanTension_exact",
+          "verified": true,
+          "fullName": "Echr.Core.ReadingInvariance.diagnoseInvarianceVacuity_chapmanTension_exact",
+          "typeSha256": "5611cfbdbe4d0dcf8ce880fb77e8cde5c69eacd5f3bd9d66568dc766575ed3d0"
         }
       ]
     },
@@ -1423,7 +1521,7 @@
         "bp-m8",
         "bp-m9"
       ],
-      "theoremCount": 14,
+      "theoremCount": 17,
       "axiomClean": true,
       "keyTheorems": [
         {
@@ -1460,6 +1558,27 @@
           "verified": true,
           "fullName": "Echr.Reasoning.Composite.rule39_compliance_never_cures_missing_suspensive_art13_remedy",
           "typeSha256": "9b5cf368bde28014d5ca1e0be1d7c2024560b8084c9bbdf847aaf24845ef26c9"
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "art10_step_assert_compliant_without_proportionality_is_premature",
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.art10_step_assert_compliant_without_proportionality_is_premature",
+          "typeSha256": "ffa32e62edeb798796a25ab75e9f61a24c6cd5bd03602fbac9ee5502effcb357"
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "art10_trace_distinguishes_early_jump_from_ordered_reasoning",
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.art10_trace_distinguishes_early_jump_from_ordered_reasoning",
+          "typeSha256": "c075d669577091497e033489cba051dbd95be68653a4995364afa082c73ad567"
+        },
+        {
+          "module": "Echr.Reasoning.Composite",
+          "theorem": "auditArt10StepFromAudit_contradicted_or_art17_never_premature",
+          "verified": true,
+          "fullName": "Echr.Reasoning.Composite.auditArt10StepFromAudit_contradicted_or_art17_never_premature",
+          "typeSha256": "8ab125763ff3e5b992308bfdb2b1ce5b54d50e0527639c9f7e2ea9e5415b51e3"
         },
         {
           "module": "Echr.Reasoning.Composite",

@@ -968,7 +968,18 @@ private def verifyArt10Objective (claimId : String) (obj : Json) : Except String
           ["evalArt10ObjectiveOnly_ignores_supplied_balancing"]
     | some _ =>
       auditArt10Objective Echr.Reasoning.Articles8to11Defeasible.r_orthodox asserted baseInp ic
-  return (av, [("speechCategory", toJson speechCatCode)])
+  let stepOut := auditArt10StepFromAudit av asserted baseInp
+  let prematureBeforeBal := stepOut == .prematureBeforeBalancing
+  let stepOutCode :=
+    match stepOut with
+    | .prematureBeforeBalancing => "premature_before_balancing"
+    | .openTextureAfterBalancing => "open_texture_after_balancing"
+    | .objectiveAudit _ => "objective_audit"
+  return (av, [
+    ("speechCategory", toJson speechCatCode),
+    ("prematureBeforeBalancing", toJson prematureBeforeBal),
+    ("stepOutcome", toJson stepOutCode)
+  ])
 
 private def verifyArt15Derogation (claimId : String) (obj : Json) : Except String (AuditVerdict × List (String × Json)) := do
   let asserted ← decodeAssertedConclusion claimId "art15_derogation" false obj
@@ -1393,16 +1404,47 @@ private def verifyPrecedentAuthority (claimId : String) (obj : Json) : Except St
       art43ReferralWithin3Months := within3m
       sameLegalIssue := sameIssue
     }
-    let (res, av) := auditPrecedentAuthority asserted inp ic
-    let extra : List (String × Json) := [
-      ("authorityResolution", toJson res.toCode),
-      ("challengerFormation", toJson challTier.toCode),
-      ("baselineFormation", toJson baseTier.toCode),
-      ("challengerDocKind", toJson challDocKind.toCode),
-      ("baselineDocKind", toJson baseDocKind.toCode),
-      ("sameApplicationProceeding", toJson sameProc.toCode)
-    ]
-    return (av, extra)
+    let decodeExternalBody (tier : FormationTier) (rawOpt : Option String) :
+        Except String ExternalAuthorityBody :=
+      match rawOpt with
+      | none => .ok (.echrFormation tier)
+      | some s =>
+        match s.trimAscii.toString.toLower with
+        | "" | "echr" | "convention" => .ok (.echrFormation tier)
+        | "un_hrc_view" | "un_hrc" | "hrc_view" => .ok .unHumanRightsCommitteeView
+        | "un_cat_decision" | "un_cat" => .ok .unCatCommitteeDecision
+        | "domestic_constitutional_court" | "domestic" => .ok .domesticConstitutionalCourt
+        | other => .ok (.otherNonConventionBody other)
+    let challBody ← decodeExternalBody challTier (← getOptString obj "challengerBody")
+    let baseBody ← decodeExternalBody baseTier (← getOptString obj "baselineBody")
+    match evaluateAuthorityWithBodyScope challBody baseBody inp with
+    | .outOfScopeNonEchrBody cbCode bbCode v =>
+      let av := auditFromVerdict (.notApplicable "Authority:non_echr_body_out_of_convention_hierarchy") asserted v ic v.violations
+        ["un_hrc_view_never_assigned_echr_binding_tier", "non_convention_body_always_out_of_scope"]
+      let extra : List (String × Json) := [
+        ("authorityResolution", toJson "out_of_scope_non_echr_body"),
+        ("challengerBody", toJson cbCode),
+        ("baselineBody", toJson bbCode),
+        ("challengerFormation", toJson challTier.toCode),
+        ("baselineFormation", toJson baseTier.toCode),
+        ("challengerDocKind", toJson challDocKind.toCode),
+        ("baselineDocKind", toJson baseDocKind.toCode),
+        ("sameApplicationProceeding", toJson sameProc.toCode)
+      ]
+      return (av, extra)
+    | .echrResolved _ _ =>
+      let (res, av) := auditPrecedentAuthority asserted inp ic
+      let extra : List (String × Json) := [
+        ("authorityResolution", toJson res.toCode),
+        ("challengerBody", toJson challBody.toCode),
+        ("baselineBody", toJson baseBody.toCode),
+        ("challengerFormation", toJson challTier.toCode),
+        ("baselineFormation", toJson baseTier.toCode),
+        ("challengerDocKind", toJson challDocKind.toCode),
+        ("baselineDocKind", toJson baseDocKind.toCode),
+        ("sameApplicationProceeding", toJson sameProc.toCode)
+      ]
+      return (av, extra)
 
 /-! ### 5B. Expanded M1, M7, M8, M9 Zero-Default Verifiers (`v0.3.0`) -/
 

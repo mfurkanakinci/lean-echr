@@ -59,7 +59,7 @@ jobs:
           lake build -- -DwarningAsError=true
           lake exe echr
 
-      - name: Verify full #print axioms audit (all 888 public theorems across 23 modules)
+      - name: Verify full #print axioms audit (all 907 public theorems across 23 modules)
         run: |
           python3 tools/audit_axioms.py --check
 
@@ -87,6 +87,10 @@ jobs:
         run: |
           python3 tools/eval_axis_decisiveness.py --check
 
+      - name: Verify Coverage-Accuracy Frontier & SV-ECHR Art. 10 split-vote cross-analysis (zero-drift)
+        run: |
+          python3 tools/eval_coverage_and_votes.py --check
+
       - name: Verify lszoszk/ecthr-judgments integration report (22/22 seeds, 918/918 Track 1B, 0/918 leakage, zero raw text redistribution)
         run: |
           python3 tools/integrate_ecthr_judgments.py --check
@@ -95,7 +99,7 @@ jobs:
         run: |
           python3 tools/verify_formalisation.py --check
 
-      - name: Run neuro-symbolic verifier regression & fault-injection suite (36/36 suites across 17 claim kinds, 6-tier Authority, Art. 5 § 3 Limb-1/Limb-2 Horty/Chapman Precedent & 83,089-record HUDOC)
+      - name: Run neuro-symbolic verifier regression & fault-injection suite (39/39 suites across 17 claim kinds, 6-tier Authority + non-ECHR body guard, Art. 5 § 3 Limb-1/Limb-2 Horty/Chapman Precedent, Art. 10 stepwise premature-conclusion guard & 83,089-record HUDOC)
         run: |
           python3 tools/test_v02_verifier.py
 

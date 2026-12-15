@@ -2177,7 +2177,235 @@ def main():
     assert rc_bad_cat == 1
     passed += 1
 
-    print(f"OK: {passed}/36 v0.5.0 verifier regression & fault-injection suites PASSED.")
+    # 37. Out-of-scope non-ECHR body guard (`challengerBody: "un_hrc_view"` vs ECHR Grand Chamber):
+    #     Keeping identical dates, formations, and `sameLegalIssue = "yes"`, changing ONLY
+    #     `challengerBody` to `"un_hrc_view"` MUST reject as `out_of_scope_non_echr_body` (`not_applicable`,
+    #     `contradicted`), NEVER assigning an ECHR binding tier (`supersedes`).
+    rc_scope, out_scope, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "auth_echr_gc_baseline",
+                "kind": "precedent_authority",
+                "assertedConclusion": "compliant",
+                "challengerBody": "echr",
+                "baselineBody": "echr",
+                "challengerFormation": "GC",
+                "baselineFormation": "CH",
+                "challengerDate": "2016-07-05",
+                "baselineDate": "2000-04-06",
+                "challengerDocKind": "judgment",
+                "baselineDocKind": "judgment",
+                "sameApplication": "no",
+                "sameLegalIssue": "yes",
+            },
+            {
+                "claimId": "auth_un_hrc_out_of_scope",
+                "kind": "precedent_authority",
+                "assertedConclusion": "compliant",
+                "challengerBody": "un_hrc_view",
+                "baselineBody": "echr",
+                "challengerFormation": "GC",
+                "baselineFormation": "CH",
+                "challengerDate": "2016-07-05",
+                "baselineDate": "2000-04-06",
+                "challengerDocKind": "judgment",
+                "baselineDocKind": "judgment",
+                "sameApplication": "no",
+                "sameLegalIssue": "yes",
+            },
+        ]
+    })
+    assert rc_scope == 2, f"Expected rc=2 for out-of-scope UN HRC view, got {rc_scope}"
+    by_scope = {r["claimId"]: r for r in out_scope["claimResults"]}
+    assert by_scope["auth_echr_gc_baseline"]["authorityResolution"] == "supersedes"
+    assert by_scope["auth_echr_gc_baseline"]["entailment"] == "consistent_with_model"
+    assert by_scope["auth_un_hrc_out_of_scope"]["authorityResolution"] == "out_of_scope_non_echr_body"
+    assert by_scope["auth_un_hrc_out_of_scope"]["challengerBody"] == "un_hrc_view"
+    assert by_scope["auth_un_hrc_out_of_scope"]["entailment"] == "contradicted"
+    passed += 1
+
+    # 38. Art. 10 stepwise premature-before-balancing guard (`prematureBeforeBalancing` / `stepOutcome`):
+    #     Asserting `compliant` while `proportionateMeasure = "unknown"` MUST flag
+    #     `prematureBeforeBalancing = True` (`stepOutcome = "premature_before_balancing"`), whereas
+    #     supplying `proportionateMeasure = "yes"` transitions to `open_texture_after_balancing`
+    #     (and `no_conclusion` while unknown is NOT flagged premature).
+    rc_step, out_step, _ = run_verifier({
+        "claims": [
+            {
+                "claimId": "art10_early_jump_before_prop",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "political_or_public_interest_press",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "national_security",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateMeasure": "unknown",
+                "ulteriorPurposeArt18": "no",
+            },
+            {
+                "claimId": "art10_withheld_before_prop",
+                "kind": "art10_objective",
+                "assertedConclusion": "none",
+                "speechCategory": "political_or_public_interest_press",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "national_security",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateMeasure": "unknown",
+                "ulteriorPurposeArt18": "no",
+            },
+            {
+                "claimId": "art10_after_prop_supplied",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "political_or_public_interest_press",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "national_security",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateMeasure": "yes",
+                "ulteriorPurposeArt18": "no",
+            },
+            {
+                "claimId": "art10_missing_aim_complete_bal",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "political_or_public_interest_press",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateMeasure": "yes",
+                "ulteriorPurposeArt18": "no",
+            },
+            {
+                "claimId": "art10_internal_contradiction",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "political_or_public_interest_press",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "no",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "national_security",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "yes",
+                "proportionateMeasure": "unknown",
+                "ulteriorPurposeArt18": "no",
+                "internalContradictions": ["conflicting_domestic_law_extraction"],
+            },
+            {
+                "claimId": "art10_art17_gate_not_premature_bal",
+                "kind": "art10_objective",
+                "assertedConclusion": "compliant",
+                "speechCategory": "political_or_public_interest_press",
+                "interference": "yes",
+                "art17DestructionOfRightsAimed": "yes",
+                "domesticLegalBasis": "yes",
+                "lawAccessibleAndForeseeable": "yes",
+                "invokedAim": "national_security",
+                "aimFactuallyGenuine": "yes",
+                "pressingSocialNeed": "unknown",
+                "proportionateMeasure": "unknown",
+                "ulteriorPurposeArt18": "no",
+            },
+        ]
+    })
+    assert rc_step == 2, f"Expected rc=2 (missing aim + internal contradiction claims present), got {rc_step}"
+    by_step = {r["claimId"]: r for r in out_step["claimResults"]}
+    assert by_step["art10_early_jump_before_prop"]["prematureBeforeBalancing"] is True
+    assert by_step["art10_early_jump_before_prop"]["stepOutcome"] == "premature_before_balancing"
+    assert by_step["art10_withheld_before_prop"]["prematureBeforeBalancing"] is False
+    assert by_step["art10_after_prop_supplied"]["prematureBeforeBalancing"] is False
+    assert by_step["art10_after_prop_supplied"]["stepOutcome"] == "open_texture_after_balancing"
+    assert by_step["art10_missing_aim_complete_bal"]["entailment"] == "premature_conclusion"
+    assert by_step["art10_missing_aim_complete_bal"]["prematureBeforeBalancing"] is False
+    assert by_step["art10_missing_aim_complete_bal"]["stepOutcome"] == "objective_audit"
+    assert by_step["art10_internal_contradiction"]["entailment"] == "contradicted"
+    assert by_step["art10_internal_contradiction"]["prematureBeforeBalancing"] is False
+    assert by_step["art10_internal_contradiction"]["stepOutcome"] == "objective_audit"
+    assert by_step["art10_art17_gate_not_premature_bal"]["entailment"] == "requires_judicial_assessment"
+    assert by_step["art10_art17_gate_not_premature_bal"]["prematureBeforeBalancing"] is False
+    assert by_step["art10_art17_gate_not_premature_bal"]["stepOutcome"] == "objective_audit"
+    passed += 1
+
+    # 39. ReadingInvariance same-day vacuity vs 1-day-prior support check via compiled Lean binary:
+    #     With a single same-day entry (`2020-05-10`), querying at `2020-05-10` yields `invariant_unconstrained`
+    #     with `0` must-support; moving that exact entry 1 day earlier (`2020-05-09`) yields `invariant_applicant`
+    #     with `1` must-support.
+    echr_bin = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lean", ".lake", "build", "bin", "echr")
+    ri_payload = {
+        "includeSeeds": False,
+        "expandSeeds": False,
+        "batch": [
+            {
+                "queryId": "same_day_vacuous",
+                "article": "Art.10",
+                "queryDate": "2020-05-10",
+                "dimensions": {"art10_speech_public_interest": 2},
+                "computeCounterfactuals": False,
+                "extraCases": [{
+                    "caseId": "P_SAME",
+                    "hudocItemId": "001-99001",
+                    "caseName": "Same Day",
+                    "article": "Art.10",
+                    "decisionDate": "2020-05-10",
+                    "formation": "CH",
+                    "holding": "applicant",
+                    "ratioFactors": {"art10_speech_public_interest": 2},
+                    "counterFactors": {},
+                    "canonicalExpansion": False,
+                }],
+            },
+            {
+                "queryId": "prior_day_nonvacuous",
+                "article": "Art.10",
+                "queryDate": "2020-05-10",
+                "dimensions": {"art10_speech_public_interest": 2},
+                "computeCounterfactuals": False,
+                "extraCases": [{
+                    "caseId": "P_PRIOR",
+                    "hudocItemId": "001-99002",
+                    "caseName": "Prior Day",
+                    "article": "Art.10",
+                    "decisionDate": "2020-05-09",
+                    "formation": "CH",
+                    "holding": "applicant",
+                    "ratioFactors": {"art10_speech_public_interest": 2},
+                    "counterFactors": {},
+                    "canonicalExpansion": False,
+                }],
+            },
+        ],
+    }
+    proc_ri = subprocess.run(
+        [str(echr_bin), "reading-invariance", "--stdin"],
+        input=json.dumps(ri_payload),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert proc_ri.returncode == 0, f"reading-invariance failed: {proc_ri.stderr}"
+    ri_out = {r["queryId"]: r for r in json.loads(proc_ri.stdout)["results"]}
+    assert ri_out["same_day_vacuous"]["invariantStatus"] == "invariant_unconstrained"
+    assert ri_out["same_day_vacuous"]["mustSupportApplicant"] == []
+    assert ri_out["prior_day_nonvacuous"]["invariantStatus"] == "invariant_applicant"
+    assert ri_out["prior_day_nonvacuous"]["mustSupportApplicant"] == ["P_PRIOR"]
+    passed += 1
+
+    print(f"OK: {passed}/39 v0.5.1 verifier regression & fault-injection suites PASSED.")
 
 
 if __name__ == "__main__":

@@ -78,6 +78,7 @@ def main() -> int:
     sc = json.loads((REPO_ROOT / "results" / "scale_v3_4_eval.json").read_text(encoding="utf-8"))
     ri = json.loads((REPO_ROOT / "results" / "reading_invariance_eval.json").read_text(encoding="utf-8"))
     cb = json.loads((REPO_ROOT / "results" / "claim_bundles_eval.json").read_text(encoding="utf-8"))
+    cv = json.loads((REPO_ROOT / "results" / "coverage_and_votes_eval.json").read_text(encoding="utf-8"))
 
     expected_metrics = {
         "modules": len(ax["modules"]),
@@ -96,6 +97,8 @@ def main() -> int:
         "readingInvarianceModeBSensitive": ri["modeB_chronologicalLFO_readingInvariant"]["statusCounts"]["reading_sensitive"],
         "claimBundlesVerified": cb["summary"]["realBundlesVerified"],
         "claimBundlesCorruptedRejected": cb["summary"]["corruptedBundlesRejected"],
+        "svEchrArt10MatchedCases": cv["svEchrSplitVoteCrossAnalysis"]["art10CrossAnalysis"]["groundTruthOutcomeAgreement"]["matched"],
+        "svEchrArt10SplitVoteCases": cv["svEchrSplitVoteCrossAnalysis"]["art10CrossAnalysis"]["voteDistribution"]["splitVote"],
     }
     if f.get("metrics") != expected_metrics:
         errors.append(f"metrics mismatch:\n  formalisation.json={f.get('metrics')}\n  expected={expected_metrics}")

@@ -1110,4 +1110,88 @@ theorem landmark_institutional_authority_checks :
         .judgment, .judgment, .no, .unknownProceeding, .unknown, .yes⟩ = .blockedCommitteeCannotOverride := by
   decide
 
+/-! ### 6. Out-of-Scope Institutional Body Guard (Non-ECHR Treaty Bodies & External Organs) -/
+
+/-- Institutional body scope distinguishing Convention organs (`echrFormation`) from external
+    international or domestic bodies (e.g., UN Human Rights Committee views under ICCPR Optional
+    Protocol, UN CAT decisions, or domestic constitutional courts) that lie OUTSIDE the ECHR
+    institutional hierarchy (Arts. 28, 30, 43, 44, 46, P16). -/
+inductive ExternalAuthorityBody where
+  | echrFormation (tier : FormationTier)
+  | unHumanRightsCommitteeView
+  | unCatCommitteeDecision
+  | domesticConstitutionalCourt
+  | otherNonConventionBody (label : String)
+  deriving DecidableEq, Repr
+
+def ExternalAuthorityBody.toCode : ExternalAuthorityBody → String
+  | .echrFormation tier          => tier.toCode
+  | .unHumanRightsCommitteeView  => "un_hrc_view"
+  | .unCatCommitteeDecision      => "un_cat_decision"
+  | .domesticConstitutionalCourt => "domestic_constitutional_court"
+  | .otherNonConventionBody lbl  => "non_echr:" ++ lbl
+
+def ExternalAuthorityBody.isConventionOrgan : ExternalAuthorityBody → Bool
+  | .echrFormation _ => true
+  | _                => false
+
+/-- Outcome of institutional authority checking with explicit Convention-organ scope guard. -/
+inductive ScopedAuthorityOutcome where
+  | echrResolved (res : AuthorityResolution) (verdict : Verdict)
+  | outOfScopeNonEchrBody (challengerBodyCode baselineBodyCode : String) (verdict : Verdict)
+  deriving Repr
+
+/-- Evaluate institutional precedent authority while explicitly rejecting non-Convention organs
+    (such as UN Human Rights Committee Views) so they are NEVER assigned an ECHR binding tier
+    or override status (`supersedes` / `prevailsInstitutionally`). -/
+def evaluateAuthorityWithBodyScope
+    (challengerBody baselineBody : ExternalAuthorityBody)
+    (inp : PrecedentConflictInput) : ScopedAuthorityOutcome :=
+  match challengerBody, baselineBody with
+  | .echrFormation fc, .echrFormation fb =>
+    let synced : PrecedentConflictInput := {
+      inp with
+      challengerFormation := fc
+      baselineFormation := fb
+    }
+    let (res, v) := evalPrecedentAuthorityWithResolution synced
+    .echrResolved res v
+  | cb, bb =>
+    .outOfScopeNonEchrBody cb.toCode bb.toCode
+      (Verdict.mkViol "Authority:non_echr_body_out_of_convention_hierarchy")
+
+/-- **Theorem 14 (UN Human Rights Committee Views Never Enter ECHR Binding Tiers)**:
+    Keeping identical facts, dates, and `sameLegalIssue`, replacing the challenger body with
+    `unHumanRightsCommitteeView` ALWAYS yields `.outOfScopeNonEchrBody` with `.viol` — NEVER
+    `.echrResolved .supersedes _` or `.echrResolved .prevailsInstitutionally _`. -/
+theorem un_hrc_view_never_assigned_echr_binding_tier
+    (baselineBody : ExternalAuthorityBody) (inp : PrecedentConflictInput) :
+    evaluateAuthorityWithBodyScope .unHumanRightsCommitteeView baselineBody inp =
+      .outOfScopeNonEchrBody "un_hrc_view" baselineBody.toCode
+        (Verdict.mkViol "Authority:non_echr_body_out_of_convention_hierarchy") := by
+  cases baselineBody <;> rfl
+
+/-- **Theorem 15 (Any Non-Convention Challenger or Baseline Is Flagged Out of Scope)**:
+    Whenever either `challengerBody` or `baselineBody` is not a Convention organ,
+    `evaluateAuthorityWithBodyScope` ALWAYS returns `.outOfScopeNonEchrBody` with `.viol`. -/
+theorem non_convention_body_always_out_of_scope
+    (cb bb : ExternalAuthorityBody) (inp : PrecedentConflictInput)
+    (hOut : cb.isConventionOrgan = false ∨ bb.isConventionOrgan = false) :
+    ∃ v, evaluateAuthorityWithBodyScope cb bb inp =
+      .outOfScopeNonEchrBody cb.toCode bb.toCode v ∧ v.status = .viol := by
+  cases cb <;> cases bb <;> simp [ExternalAuthorityBody.isConventionOrgan] at hOut
+  all_goals exact ⟨Verdict.mkViol "Authority:non_echr_body_out_of_convention_hierarchy", rfl, rfl⟩
+
+/-- **Theorem 16 (Convention Organs Delegate Faithfully to `evalPrecedentAuthorityWithResolution`)**:
+    When both bodies are genuine ECHR formations matching `inp`, `evaluateAuthorityWithBodyScope`
+    reproduces `evalPrecedentAuthorityWithResolution inp` identically. -/
+theorem echr_bodies_delegate_exactly_to_authority
+    (inp : PrecedentConflictInput) :
+    evaluateAuthorityWithBodyScope
+      (.echrFormation inp.challengerFormation)
+      (.echrFormation inp.baselineFormation) inp =
+      let r := evalPrecedentAuthorityWithResolution inp
+      .echrResolved r.1 r.2 := by
+  rfl
+
 end Echr.Core.Authority

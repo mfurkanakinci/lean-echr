@@ -2573,4 +2573,150 @@ theorem covidExtension_irrelevant_when_intro_after_both_deadlines
   rw [hIntroEq, hTaken]
   simp only [hOut1, hOut2]
 
+/-! #### Group 12: Multi-Ground Inadmissibility Completeness, Order Invariance & Partial-Cure Persistence -/
+
+/-- The eight independent admissibility gate verdicts evaluated for case `c` under reading `r`. -/
+def admissibilityComponents (r : AdmissibilityReading) (c : AdmissibilityCase) : List Verdict :=
+  [
+    evalChronology c,
+    evalArt34Standing r c,
+    evalExhaustion r c,
+    evalRule47ExaminationBar r c,
+    evalTimeLimit r c,
+    evalArt35_2 c,
+    evalArt35_3a c,
+    evalArt35_3b c
+  ]
+
+/-- Named admissibility ground audit listing every ground that produced one or more
+    inadmissibility violations (never stops at the first failing ground). -/
+def collectAdmissibilityViolationGrounds (r : AdmissibilityReading) (c : AdmissibilityCase) :
+    List (String × List String) :=
+  let pairs : List (String × Verdict) := [
+    ("chronology", evalChronology c),
+    ("art34_standing", evalArt34Standing r c),
+    ("art35_1_exhaustion", evalExhaustion r c),
+    ("rule47_examination_bar", evalRule47ExaminationBar r c),
+    ("art35_1_time_limit", evalTimeLimit r c),
+    ("art35_2_anonymous_or_duplicate", evalArt35_2 c),
+    ("art35_3a_incompatible_or_abuse", evalArt35_3a c),
+    ("art35_3b_significant_disadvantage", evalArt35_3b c)
+  ]
+  pairs.filterMap (fun (name, v) =>
+    if v.violations.isEmpty then none else some (name, v.violations))
+
+private theorem allOf_violations_mem_iff (vs : List Verdict) (code : String) :
+    code ∈ (Verdict.allOf vs).violations ↔ ∃ v ∈ vs, code ∈ v.violations := by
+  induction vs with
+  | nil =>
+    simp [Verdict.allOf, Verdict.mkSat]
+  | cons v rest ih =>
+    cases rest with
+    | nil =>
+      simp [Verdict.allOf]
+    | cons w ws =>
+      simp only [Verdict.allOf, Verdict.and, List.mem_append]
+      constructor
+      · intro h
+        rcases h with hv | hrest
+        · exact ⟨v, List.mem_cons_self .., hv⟩
+        · rcases ih.mp hrest with ⟨u, huMem, huCode⟩
+          exact ⟨u, List.mem_cons_of_mem _ huMem, huCode⟩
+      · rintro ⟨u, huMem, huCode⟩
+        rcases List.mem_cons.mp huMem with rfl | hrest
+        · exact Or.inl huCode
+        · exact Or.inr (ih.mpr ⟨u, hrest, huCode⟩)
+
+/-- **Universal Multi-Ground Completeness Theorem**:
+    `evalAdmissibility` NEVER short-circuits on the first failing gate. Every violation code
+    produced by ANY of the eight admissibility gates is preserved in `(evalAdmissibility r c).violations`. -/
+theorem evalAdmissibility_preserves_all_component_violations
+    (r : AdmissibilityReading) (c : AdmissibilityCase) (code : String) :
+    code ∈ (evalAdmissibility r c).violations ↔
+      ∃ v ∈ admissibilityComponents r c, code ∈ v.violations := by
+  simpa [evalAdmissibility, admissibilityComponents] using
+    allOf_violations_mem_iff (admissibilityComponents r c) code
+
+/-- **Universal Dual-Ground Visibility Theorem**:
+    Whenever two independent admissibility gates `v1, v2 ∈ admissibilityComponents r c` produce
+    violations `code1 ∈ v1.violations` and `code2 ∈ v2.violations`, BOTH violation codes appear
+    simultaneously in `(evalAdmissibility r c).violations`, and `evalAdmissibility` never returns `.sat`. -/
+theorem evalAdmissibility_dual_ground_both_visible
+    (r : AdmissibilityReading) (c : AdmissibilityCase)
+    (v1 v2 : Verdict) (code1 code2 : String)
+    (hv1 : v1 ∈ admissibilityComponents r c) (hv2 : v2 ∈ admissibilityComponents r c)
+    (hc1 : code1 ∈ v1.violations) (hc2 : code2 ∈ v2.violations) :
+    code1 ∈ (evalAdmissibility r c).violations ∧
+    code2 ∈ (evalAdmissibility r c).violations ∧
+    (evalAdmissibility r c).status ≠ .sat := by
+  have h1 : code1 ∈ (evalAdmissibility r c).violations :=
+    (evalAdmissibility_preserves_all_component_violations r c code1).mpr ⟨v1, hv1, hc1⟩
+  have h2 : code2 ∈ (evalAdmissibility r c).violations :=
+    (evalAdmissibility_preserves_all_component_violations r c code2).mpr ⟨v2, hv2, hc2⟩
+  refine ⟨h1, h2, ?_⟩
+  intro hSat
+  have hWf := (evalAdmissibility r c).wf
+  rw [hSat] at hWf
+  have hNil : (evalAdmissibility r c).violations = [] := hWf.1
+  rw [hNil] at h1
+  exact nomatch h1
+
+/-- **Universal Gate-Order Invariance Theorem**:
+    Reordering the admissibility gates (`vs1` vs any permutation/reordering `vs2` containing the
+    exact same verdicts) preserves the exact set of reported inadmissibility violation codes. -/
+theorem allOf_violations_order_invariant (vs1 vs2 : List Verdict)
+    (hSame : ∀ v, v ∈ vs1 ↔ v ∈ vs2) (code : String) :
+    code ∈ (Verdict.allOf vs1).violations ↔ code ∈ (Verdict.allOf vs2).violations := by
+  rw [allOf_violations_mem_iff, allOf_violations_mem_iff]
+  constructor
+  · rintro ⟨v, hv, hc⟩; exact ⟨v, (hSame v).mp hv, hc⟩
+  · rintro ⟨v, hv, hc⟩; exact ⟨v, (hSame v).mpr hv, hc⟩
+
+/-- **Universal Partial-Cure Persistence Theorem**:
+    If a case fails two independent admissibility gates (e.g. non-exhaustion and time-limit, or
+    Art. 35 § 2 anonymity and time-limit) and a remedial update `c'` cures one gate while leaving
+    another gate `vRem ∈ admissibilityComponents r c'` with violation `codeRem ∈ vRem.violations`,
+    `evalAdmissibility r c'` still reports `codeRem` and never becomes `.sat`. -/
+theorem evalAdmissibility_partial_cure_retains_remaining_violation
+    (r : AdmissibilityReading) (c' : AdmissibilityCase)
+    (vRem : Verdict) (codeRem : String)
+    (hMem : vRem ∈ admissibilityComponents r c')
+    (hCode : codeRem ∈ vRem.violations) :
+    codeRem ∈ (evalAdmissibility r c').violations ∧
+    (evalAdmissibility r c').status ≠ .sat := by
+  have hIn : codeRem ∈ (evalAdmissibility r c').violations :=
+    (evalAdmissibility_preserves_all_component_violations r c' codeRem).mpr ⟨vRem, hMem, hCode⟩
+  refine ⟨hIn, ?_⟩
+  intro hSat
+  have hWf := (evalAdmissibility r c').wf
+  rw [hSat] at hWf
+  have hNil : (evalAdmissibility r c').violations = [] := hWf.1
+  rw [hNil] at hIn
+  exact nomatch hIn
+
+/-- Witness confirming dual-ground visibility, order invariance, and partial-cure persistence on
+    an Art. 35 § 2(a) anonymous + Art. 35 § 1 time-barred application:
+    1. Both grounds appear in `(evalAdmissibility r_orthodox cDual).violations` and in
+       `collectAdmissibilityViolationGrounds`;
+    2. Curing anonymity (`isAnonymous := .no`) keeps the time-limit violation visible and `.viol`. -/
+theorem witness_dual_ground_admissibility_and_partial_cure :
+    let cDual : AdmissibilityCase := {
+      isAnonymousToCourt := .yes
+      finalDecisionTakenDate := some ⟨2025, 1, 10⟩
+      timeLimitStartDate := some ⟨2025, 1, 10⟩
+      applicationDate := ⟨2025, 6, 1⟩
+      examinationDate := ⟨2025, 7, 1⟩
+    }
+    let cCuredAnon : AdmissibilityCase := { cDual with isAnonymousToCourt := .no }
+    let vDual := evalAdmissibility canonicalReading cDual
+    let vCured := evalAdmissibility canonicalReading cCuredAnon
+    vDual.status = .viol ∧
+    (collectAdmissibilityViolationGrounds canonicalReading cDual).length = 2 ∧
+    "Art.35§2(a):anonymous_application" ∈ vDual.violations ∧
+    "Art.35§1:time_limit_expired" ∈ vDual.violations ∧
+    vCured.status = .viol ∧
+    "Art.35§2(a):anonymous_application" ∉ vCured.violations ∧
+    "Art.35§1:time_limit_expired" ∈ vCured.violations := by
+  decide
+
 end Echr.Reasoning.AdmissibilityDefeasible

@@ -2059,4 +2059,163 @@ def runReadingInvarianceJson (raw : String) : Except String (UInt32 × String) :
     let r ← evalSingleQueryJson j
     return (0, r.compress)
 
+/-! ### 9. Non-Vacuous vs Vacuous Invariance Diagnosis & Same-Day Boundary -/
+
+/-- Explicit vacuity diagnostic separating genuinely supported reading-invariant constraints
+    from vacuous zero-prior outcomes, invalid query dates, reading-sensitive targets, and
+    invariant *Chapman* § 70 tensions. -/
+inductive InvarianceVacuityKind where
+  | invalidQueryDate
+  | vacuousZeroPriorEligible
+  | nonVacuousConstrained (mustSupportCount priorEligibleCount : Nat)
+  | nonVacuousChapmanTension (mustSupportCount priorEligibleCount : Nat)
+  | nonVacuousReadingSensitive (sensitiveCount priorEligibleCount : Nat)
+  | nonVacuousUnconstrained (priorEligibleCount : Nat)
+  deriving DecidableEq, Repr
+
+/-- Count of prior eligible base entries strictly before `queryDate` in reading space `rs`. -/
+def readingSpacePriorEligibleCount (rs : CaseReadingSpace) (queryDate : SimpleDate)
+    (q : TargetCase) : Nat :=
+  evalAtPriorEligibleCount rs.baseCaseBase queryDate q
+
+/-- Diagnose whether a reading-invariance evaluation is invalid-date, vacuous due to zero
+    prior eligible entries, genuinely constrained across all readings (`invariantApplicant` /
+    `invariantState`), reading-sensitive, in invariant *Chapman* tension, or unconstrained.
+    Dispatches directly on `res.invariantStatus` so `readingSensitive` and
+    `invariantChapmanTension` are NEVER misclassified as `nonVacuousConstrained`. -/
+def diagnoseInvarianceVacuity (rs : CaseReadingSpace) (queryDate : SimpleDate)
+    (q : TargetCase) : InvarianceVacuityKind :=
+  if !queryDate.isValid then
+    .invalidQueryDate
+  else
+    let priorCount := readingSpacePriorEligibleCount rs queryDate q
+    if priorCount == 0 then
+      .vacuousZeroPriorEligible
+    else
+      let res := evalReadingInvariantAt rs queryDate q Verdict.mkSat
+      match res.invariantStatus with
+      | .invariantApplicant =>
+        .nonVacuousConstrained res.mustSupportApplicant.length priorCount
+      | .invariantState =>
+        .nonVacuousConstrained res.mustSupportState.length priorCount
+      | .invariantChapmanTension =>
+        .nonVacuousChapmanTension
+          (res.mustSupportApplicant.length + res.mustSupportState.length) priorCount
+      | .readingSensitive =>
+        .nonVacuousReadingSensitive res.readingSensitiveIds.length priorCount
+      | .invariantUnconstrained =>
+        .nonVacuousUnconstrained priorCount
+
+/-- **Universal Diagnostic Fidelity Theorem (`readingSensitive` Never Misclassified as Constrained)**:
+    Whenever `queryDate` is valid, at least one prior eligible entry exists, and
+    `evalReadingInvariantAt` yields `.readingSensitive`, `diagnoseInvarianceVacuity` ALWAYS
+    returns `.nonVacuousReadingSensitive` (never `.nonVacuousConstrained`). -/
+theorem diagnoseInvarianceVacuity_readingSensitive_exact
+    (rs : CaseReadingSpace) (queryDate : SimpleDate) (q : TargetCase)
+    (hVal : queryDate.isValid = true)
+    (hPrior : readingSpacePriorEligibleCount rs queryDate q ≠ 0)
+    (hSens : (evalReadingInvariantAt rs queryDate q Verdict.mkSat).invariantStatus = .readingSensitive) :
+    diagnoseInvarianceVacuity rs queryDate q =
+      .nonVacuousReadingSensitive
+        (evalReadingInvariantAt rs queryDate q Verdict.mkSat).readingSensitiveIds.length
+        (readingSpacePriorEligibleCount rs queryDate q) := by
+  unfold diagnoseInvarianceVacuity
+  simp [hVal, hPrior, hSens]
+
+/-- **Universal Diagnostic Fidelity Theorem (`invariantChapmanTension` Never Misclassified as Constrained)**:
+    Whenever `queryDate` is valid, at least one prior eligible entry exists, and
+    `evalReadingInvariantAt` yields `.invariantChapmanTension`, `diagnoseInvarianceVacuity`
+    ALWAYS returns `.nonVacuousChapmanTension` (never `.nonVacuousConstrained`). -/
+theorem diagnoseInvarianceVacuity_chapmanTension_exact
+    (rs : CaseReadingSpace) (queryDate : SimpleDate) (q : TargetCase)
+    (hVal : queryDate.isValid = true)
+    (hPrior : readingSpacePriorEligibleCount rs queryDate q ≠ 0)
+    (hChap : (evalReadingInvariantAt rs queryDate q Verdict.mkSat).invariantStatus = .invariantChapmanTension) :
+    diagnoseInvarianceVacuity rs queryDate q =
+      .nonVacuousChapmanTension
+        ((evalReadingInvariantAt rs queryDate q Verdict.mkSat).mustSupportApplicant.length +
+         (evalReadingInvariantAt rs queryDate q Verdict.mkSat).mustSupportState.length)
+        (readingSpacePriorEligibleCount rs queryDate q) := by
+  unfold diagnoseInvarianceVacuity
+  simp [hVal, hPrior, hChap]
+
+/-- **Universal Non-Vacuous Invariance Theorem (`invariantApplicant`)**:
+    Whenever `evalReadingInvariantAt` yields `.invariantApplicant` (on a valid `queryDate`),
+    `mustSupportApplicant` is strictly non-empty (`≥ 1`), proving the constraint is never vacuous. -/
+theorem invariantApplicant_has_nonempty_must_support
+    (rs : CaseReadingSpace) (queryDate : SimpleDate) (q : TargetCase) (v : Verdict)
+    (hInv : (evalReadingInvariantAt rs queryDate q v).invariantStatus = .invariantApplicant) :
+    (evalReadingInvariantAt rs queryDate q v).mustSupportApplicant.length ≥ 1 := by
+  unfold evalReadingInvariantAt at hInv ⊢
+  by_cases hVal : queryDate.isValid = true
+  · simp only [hVal, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hInv ⊢
+    rcases hFold : rs.entries.foldl
+        (evalReadingStep rs.specs (rs.baseCaseBase.before queryDate).cases
+          (rs.baseCaseBase.before queryDate).departures queryDate q)
+        ([], [], [], [], [], []) with ⟨muA, maA, muS, maS, sens, excl⟩
+    rw [hFold] at hInv
+    dsimp only at hInv ⊢
+    cases muA with
+    | nil =>
+      cases maA <;> cases muS <;> cases maS <;> simp [resolveInvariantStatus] at hInv
+    | cons _ _ =>
+      simp
+  · simp [hVal] at hInv
+
+/-- **Universal Non-Vacuous Invariance Theorem (`invariantState`)**:
+    Whenever `evalReadingInvariantAt` yields `.invariantState`, `mustSupportState` is strictly
+    non-empty (`≥ 1`), proving the state constraint is never vacuous. -/
+theorem invariantState_has_nonempty_must_support
+    (rs : CaseReadingSpace) (queryDate : SimpleDate) (q : TargetCase) (v : Verdict)
+    (hInv : (evalReadingInvariantAt rs queryDate q v).invariantStatus = .invariantState) :
+    (evalReadingInvariantAt rs queryDate q v).mustSupportState.length ≥ 1 := by
+  unfold evalReadingInvariantAt at hInv ⊢
+  by_cases hVal : queryDate.isValid = true
+  · simp only [hVal, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hInv ⊢
+    rcases hFold : rs.entries.foldl
+        (evalReadingStep rs.specs (rs.baseCaseBase.before queryDate).cases
+          (rs.baseCaseBase.before queryDate).departures queryDate q)
+        ([], [], [], [], [], []) with ⟨muA, maA, muS, maS, sens, excl⟩
+    rw [hFold] at hInv
+    dsimp only at hInv ⊢
+    cases muS with
+    | nil =>
+      cases muA <;> cases maA <;> cases maS <;> simp [resolveInvariantStatus] at hInv
+    | cons _ _ =>
+      simp
+  · simp [hVal] at hInv
+
+/-- **Same-Day Vacuity vs 1-Day Prior Support Witness**:
+    When a reading space contains only a single same-day entry (`2020-05-10`), querying at
+    `2020-05-10` yields `readingSpacePriorEligibleCount = 0` and `.vacuousZeroPriorEligible`;
+    moving the same precedent 1 day earlier (`2020-05-09`) increases prior count to `1` and
+    yields `.nonVacuousConstrained 1 1`. -/
+theorem witness_same_day_vacuous_vs_prior_day_nonvacuous :
+    let baseP (d : SimpleDate) : PrecedentCase := {
+      caseId := "P_BOUNDARY", hudocItemId := "SYNTH-BOUNDARY-1", caseName := "Boundary Case",
+      article := "Art.10", decisionDate := d, formation := .chamber,
+      docKind := .judgment, holding := .applicant, margin := .narrow,
+      ratioFactors := [{ dimId := "art10_speech_public_interest", val := .known 2 }],
+      counterFactors := [], allCaseFacts := [], paragraphRefs := []
+    }
+    let rsSame : CaseReadingSpace := {
+      specs := defaultStrasbourgCaseBase.specs,
+      entries := [{ baseCase := baseP ⟨2020, 5, 10⟩, readings := [originalReading (baseP ⟨2020, 5, 10⟩)] }],
+      departures := []
+    }
+    let rsPrior : CaseReadingSpace := {
+      specs := defaultStrasbourgCaseBase.specs,
+      entries := [{ baseCase := baseP ⟨2020, 5, 9⟩, readings := [originalReading (baseP ⟨2020, 5, 9⟩)] }],
+      departures := []
+    }
+    let q : TargetCase := {
+      article := "Art.10",
+      dims := [{ dimId := "art10_speech_public_interest", val := .known 2 }]
+    }
+    readingSpacePriorEligibleCount rsSame ⟨2020, 5, 10⟩ q = 0 ∧
+    diagnoseInvarianceVacuity rsSame ⟨2020, 5, 10⟩ q = .vacuousZeroPriorEligible ∧
+    readingSpacePriorEligibleCount rsPrior ⟨2020, 5, 10⟩ q = 1 ∧
+    diagnoseInvarianceVacuity rsPrior ⟨2020, 5, 10⟩ q = .nonVacuousConstrained 1 1 := by
+  decide
+
 end Echr.Core.ReadingInvariance

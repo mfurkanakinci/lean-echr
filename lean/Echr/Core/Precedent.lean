@@ -2154,4 +2154,233 @@ theorem witness_art53_limb_separation :
     "IDALOV_GC_2012" ∈ res.supportingApplicant := by
   decide
 
+/-! ### 10. Vacuity Diagnostics, Empty-Fact Indistinguishability & Subset Removal Robustness -/
+
+/-- Predicate checking whether a precedent `p` is temporally, institutionally, and topically
+    eligible strictly before `queryDate` (valid date `< queryDate`, binding primary formation,
+    same article, and not departed by an authorized prior departure). -/
+def isPriorEligiblePrecedent (activeCases : List PrecedentCase) (activeDeps : List DepartureRecord)
+    (queryDate : SimpleDate) (article : String) (p : PrecedentCase) : Bool :=
+  p.decisionDate.isValid &&
+  p.decisionDate.lt queryDate &&
+  isBindingPrimaryPrecedent p &&
+  p.article == article &&
+  (findActiveDeparture activeCases activeDeps p).isNone
+
+/-- Count of prior eligible precedents strictly before `queryDate` for `q.article`. -/
+def evalAtPriorEligibleCount (cb : CaseBase) (queryDate : SimpleDate) (q : TargetCase) : Nat :=
+  if !queryDate.isValid then 0
+  else
+    let past := cb.before queryDate
+    (cb.cases.filter (isPriorEligiblePrecedent past.cases past.departures queryDate q.article)).length
+
+/-- Explicit diagnostic separating invalid query dates and vacuous zero-prior outcomes
+    from non-vacuous support or active distinguishing. -/
+inductive PrecedentSupportDiagnostic where
+  | invalidQueryDate
+  | nonVacuousSupport (supportingCount priorEligibleCount : Nat)
+  | vacuousZeroPriorEligible
+  | nonVacuousDistinguishedOrMissing (priorEligibleCount : Nat)
+  deriving DecidableEq, Repr
+
+def diagnosePrecedentSupport (cb : CaseBase) (queryDate : SimpleDate) (q : TargetCase) :
+    PrecedentSupportDiagnostic :=
+  if !queryDate.isValid then
+    .invalidQueryDate
+  else
+    let priorCount := evalAtPriorEligibleCount cb queryDate q
+    if priorCount == 0 then
+      .vacuousZeroPriorEligible
+    else
+      let res := evalAt cb queryDate q Verdict.mkSat
+      let supCount := res.supportingApplicant.length + res.supportingState.length
+      if supCount > 0 then
+        .nonVacuousSupport supCount priorCount
+      else
+        .nonVacuousDistinguishedOrMissing priorCount
+
+/-- A case carries NO encoded factual dimensions (both `ratioFactors` and `counterFactors` empty). -/
+def isEmptyFactPrecedent (p : PrecedentCase) : Bool :=
+  p.ratioFactors.isEmpty && p.counterFactors.isEmpty
+
+/-- Count opposite-holding pairs among same-article empty-fact cases:
+    `min(emptyApplicantCount, emptyStateCount)` measures the minimum number of unavoidable
+    misclassifications forced on ANY deterministic binary predictor that must assign a single
+    outcome to identical empty-fact records (distinct from legal precedent conflict). -/
+structure EmptyFactOppositionAudit where
+  emptyFactApplicantCount : Nat
+  emptyFactStateCount     : Nat
+  indistinguishablePairs  : Nat
+  forcedBinaryMinErrors   : Nat
+  deriving DecidableEq, Repr
+
+def auditEmptyFactOpposition (cases : List PrecedentCase) (queryDate : SimpleDate)
+    (article : String) : EmptyFactOppositionAudit :=
+  if !queryDate.isValid then
+    { emptyFactApplicantCount := 0, emptyFactStateCount := 0,
+      indistinguishablePairs := 0, forcedBinaryMinErrors := 0 }
+  else
+    let empties := cases.filter (fun p =>
+      p.decisionDate.isValid && p.decisionDate.lt queryDate &&
+      p.article == article && isEmptyFactPrecedent p)
+    let appCnt := (empties.filter (fun p => p.holding == .applicant)).length
+    let stCnt  := (empties.filter (fun p => p.holding == .state)).length
+    {
+      emptyFactApplicantCount := appCnt
+      emptyFactStateCount     := stCnt
+      indistinguishablePairs  := appCnt * stCnt
+      forcedBinaryMinErrors   := Nat.min appCnt stCnt
+    }
+
+/-- Evaluate `cb` with empty-fact cases explicitly excluded from precedent conflict so that
+    undifferentiated empty-fact records strictly prior to `queryDate` are flagged as
+    insufficient factual encoding rather than legal precedent conflict (`.chapmanTension`). -/
+def evalAtExcludingEmptyFactCases (cb : CaseBase) (queryDate : SimpleDate) (q : TargetCase)
+    (baseVerdict : Verdict) : PrecedentConstraintResult × EmptyFactOppositionAudit :=
+  let filteredCb : CaseBase := {
+    cb with cases := cb.cases.filter (fun p => !isEmptyFactPrecedent p)
+  }
+  (evalAt filteredCb queryDate q baseVerdict, auditEmptyFactOpposition cb.cases queryDate q.article)
+
+/-- Evaluate `cb` after removing a set of precedent IDs (`dropIds`) from `cb.cases`
+    (for leave-one-out / leave-two-out subset-removal sensitivity testing). -/
+def evalAtWithoutIds (cb : CaseBase) (dropIds : List String) (queryDate : SimpleDate)
+    (q : TargetCase) (baseVerdict : Verdict) : PrecedentConstraintResult :=
+  evalAt { cb with cases := cb.cases.filter (fun p => !dropIds.contains p.caseId) }
+    queryDate q baseVerdict
+
+private theorem evalAtStep_no_support_when_not_eligible
+    (specs : List DimensionSpec) (activeCases : List PrecedentCase)
+    (activeDeps : List DepartureRecord) (queryDate : SimpleDate) (q : TargetCase)
+    (cases : List PrecedentCase)
+    (hNone : ∀ p ∈ cases, isPriorEligiblePrecedent activeCases activeDeps queryDate q.article p = false)
+    (excl0 : List ExcludedPrecedent) :
+    let r := cases.foldl (evalAtStep specs activeCases activeDeps queryDate q) ([], [], excl0, [])
+    r.1 = [] ∧ r.2.1 = [] := by
+  induction cases generalizing excl0 with
+  | nil => exact ⟨rfl, rfl⟩
+  | cons p ps ih =>
+    have hp : isPriorEligiblePrecedent activeCases activeDeps queryDate q.article p = false :=
+      hNone p (List.mem_cons_self ..)
+    have hps : ∀ x ∈ ps, isPriorEligiblePrecedent activeCases activeDeps queryDate q.article x = false :=
+      fun x hx => hNone x (List.mem_cons_of_mem _ hx)
+    have hExcl : ∃ reason, classifyPrecedent specs activeCases activeDeps queryDate q p = .inr reason := by
+      unfold isPriorEligiblePrecedent at hp
+      unfold classifyPrecedent
+      by_cases h1 : p.decisionDate.isValid = true
+      · by_cases h2 : p.decisionDate.lt queryDate = true
+        · by_cases h3 : isBindingPrimaryPrecedent p = true
+          · by_cases h4 : (p.article == q.article) = true
+            · simp [h1, h2, h3, h4] at hp
+              cases hDep : findActiveDeparture activeCases activeDeps p with
+              | none => simp [hDep] at hp
+              | some d =>
+                have hNe : (p.article != q.article) = false := by
+                  simp [bne, h4]
+                exact ⟨"departed_by:" ++ d.departingCaseId, by simp [h1, h2, h3, hNe]⟩
+            · have hNe : (p.article != q.article) = true := by
+                simp [bne, h4]
+              exact ⟨"different_article", by simp [h1, h2, h3, hNe]⟩
+          · exact ⟨"not_binding_primary_precedent", by simp [h1, h2, h3]⟩
+        · exact ⟨"future_or_same_day", by simp [h1, h2]⟩
+      · exact ⟨"invalid_precedent_date", by simp [h1]⟩
+    rcases hExcl with ⟨reason, hCls⟩
+    simp only [List.foldl_cons, evalAtStep, hCls]
+    exact ih hps (excl0 ++ [{ caseId := p.caseId, reason := reason }])
+
+/-- **Universal Zero-Prior Vacuity Theorem**:
+    Whenever `evalAtPriorEligibleCount cb queryDate q = 0`, `evalAt` ALWAYS returns
+    `.unconstrained` with empty applicant and state support lists. -/
+theorem evalAt_unconstrained_when_zero_prior_eligible
+    (cb : CaseBase) (queryDate : SimpleDate) (q : TargetCase) (baseVerdict : Verdict)
+    (hZero : evalAtPriorEligibleCount cb queryDate q = 0) :
+    (evalAt cb queryDate q baseVerdict).precedentStatus = .unconstrained ∧
+    (evalAt cb queryDate q baseVerdict).supportingApplicant = [] ∧
+    (evalAt cb queryDate q baseVerdict).supportingState = [] := by
+  unfold evalAt
+  by_cases hVal : queryDate.isValid = true
+  · simp only [hVal, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    unfold evalAtPriorEligibleCount at hZero
+    simp only [hVal, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hZero
+    have hFilterNil : cb.cases.filter (isPriorEligiblePrecedent (cb.before queryDate).cases
+        (cb.before queryDate).departures queryDate q.article) = [] :=
+      List.eq_nil_of_length_eq_zero hZero
+    have hNone : ∀ p ∈ cb.cases, isPriorEligiblePrecedent (cb.before queryDate).cases
+        (cb.before queryDate).departures queryDate q.article p = false := by
+      intro p hp
+      cases hB : isPriorEligiblePrecedent (cb.before queryDate).cases
+          (cb.before queryDate).departures queryDate q.article p with
+      | false => rfl
+      | true =>
+        have hIn : p ∈ cb.cases.filter (isPriorEligiblePrecedent (cb.before queryDate).cases
+            (cb.before queryDate).departures queryDate q.article) :=
+          List.mem_filter.mpr ⟨hp, hB⟩
+        rw [hFilterNil] at hIn
+        exact nomatch hIn
+    have hStep := evalAtStep_no_support_when_not_eligible cb.specs (cb.before queryDate).cases
+      (cb.before queryDate).departures queryDate q cb.cases hNone []
+    rcases hFold : cb.cases.foldl
+        (evalAtStep cb.specs (cb.before queryDate).cases (cb.before queryDate).departures queryDate q)
+        ([], [], [], []) with ⟨appIds, stIds, excl, matched⟩
+    rw [hFold] at hStep
+    rcases hStep with ⟨hApp, hSt⟩
+    dsimp only at hApp hSt
+    simp [hApp, hSt]
+  · simp [hVal]
+
+/-- **Witness 6 (Empty-Fact Opposite Decisions Separated from Legal Conflict)**:
+    Two empty-fact opposite-holding cases yield `0` precedent conflict under
+    `evalAtExcludingEmptyFactCases` (`.unconstrained`), while `auditEmptyFactOpposition`
+    explicitly reports `indistinguishablePairs = 1` and `forcedBinaryMinErrors = 1`. -/
+theorem witness_empty_fact_opposite_cases_not_conflict :
+    let eApp : PrecedentCase := {
+      caseId := "EMPTY_APP", hudocItemId := "SYNTH-EMPTY-1", caseName := "Empty App",
+      article := "Art.10", decisionDate := ⟨2010, 1, 1⟩, formation := .chamber,
+      docKind := .judgment, holding := .applicant, margin := .narrow,
+      ratioFactors := [], counterFactors := [], allCaseFacts := [], paragraphRefs := []
+    }
+    let eSt : PrecedentCase := {
+      caseId := "EMPTY_ST", hudocItemId := "SYNTH-EMPTY-2", caseName := "Empty State",
+      article := "Art.10", decisionDate := ⟨2011, 1, 1⟩, formation := .chamber,
+      docKind := .judgment, holding := .state, margin := .wide,
+      ratioFactors := [], counterFactors := [], allCaseFacts := [], paragraphRefs := []
+    }
+    let cb : CaseBase := { specs := defaultStrasbourgCaseBase.specs, cases := [eApp, eSt], departures := [] }
+    let q : TargetCase := { article := "Art.10", dims := [] }
+    let (res, audit) := evalAtExcludingEmptyFactCases cb ⟨2020, 1, 1⟩ q Verdict.mkSat
+    res.precedentStatus = .unconstrained ∧
+    res.supportingApplicant = [] ∧
+    res.supportingState = [] ∧
+    audit.indistinguishablePairs = 1 ∧
+    audit.forcedBinaryMinErrors = 1 := by
+  decide
+
+/-- **Witness 7 (5-Precedent Leave-One-Out vs Leave-Two-Out Subset Robustness)**:
+    With 2 independent supporting precedents (`LABITA_GC_2000`, `IDALOV_GC_2012`) and 3
+    irrelevant precedents (`HANDYSIDE_1976`, `MORICE_GC_2015`, `BROGAN_1988`), dropping ANY
+    single precedent preserves `.constrainedApplicant`, while dropping BOTH independent
+    supporters lifts the constraint to `.unconstrained`. -/
+theorem witness_five_case_leave_one_out_and_two_out :
+    let subsetCases := defaultStrasbourgCaseBase.cases.filter (fun p =>
+      ["LABITA_GC_2000", "IDALOV_GC_2012", "HANDYSIDE_1976", "MORICE_GC_2015", "BROGAN_1988"].contains p.caseId)
+    let cb5 : CaseBase := { specs := defaultStrasbourgCaseBase.specs, cases := subsetCases, departures := [] }
+    let qRemand : TargetCase := {
+      article := "Art.5§3-remand",
+      dims := [
+        { dimId := "art5_3_remand_duration_band", val := .known 3 },
+        { dimId := "art5_3_individualised_reasons", val := .known 0 },
+        { dimId := "art5_3_alternatives_considered", val := .known 0 },
+        { dimId := "art5_3_special_diligence", val := .known 1 }
+      ]
+    }
+    let t : SimpleDate := ⟨2015, 1, 1⟩
+    (evalAt cb5 t qRemand Verdict.mkSat).precedentStatus = .constrainedApplicant ∧
+    (evalAtWithoutIds cb5 ["LABITA_GC_2000"] t qRemand Verdict.mkSat).precedentStatus = .constrainedApplicant ∧
+    (evalAtWithoutIds cb5 ["IDALOV_GC_2012"] t qRemand Verdict.mkSat).precedentStatus = .constrainedApplicant ∧
+    (evalAtWithoutIds cb5 ["HANDYSIDE_1976"] t qRemand Verdict.mkSat).precedentStatus = .constrainedApplicant ∧
+    (evalAtWithoutIds cb5 ["MORICE_GC_2015"] t qRemand Verdict.mkSat).precedentStatus = .constrainedApplicant ∧
+    (evalAtWithoutIds cb5 ["BROGAN_1988"] t qRemand Verdict.mkSat).precedentStatus = .constrainedApplicant ∧
+    (evalAtWithoutIds cb5 ["LABITA_GC_2000", "IDALOV_GC_2012"] t qRemand Verdict.mkSat).precedentStatus = .unconstrained := by
+  decide
+
 end Echr.Core.Precedent

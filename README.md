@@ -39,14 +39,15 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build -- -DwarningAsError=true` |
 | Formalized modules | `23` (`11` core + `10` Level-3/composite + `2` verifier/claim-bundle) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `888` (`673` universal, `63` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Public axiom-clean theorems | `907` (`689` universal, `63` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
 | Kernel-rejected negative controls | `39 / 39` (`NC01`–`NC39`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional EN–FR treaty & Rules of Court checks | `60 / 60` (`ECHR-A01`–`ECHR-A60`: `45` EN + `15` FR authentic) | `python3 tools/verify_treaty_anchors.py --check` |
 | Formal Blueprint matrix nodes | `15 / 15` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
 | Article 15 Derogation Register (`1957`–`2024`) | `27` canonical CoE episodes across all `17` derogating States (`17/17` `treaty_registry` binding-interval parity, explicit `TerminationKind`, `0` non-derogable core derogations, Ukraine 2022 structural-clause flag cleared in 2024) | `python3 tools/verify_derogation_register.py --check` |
 | VCLT Art. 33 EN–FR authentic concordance | `57/57` articles paragraph-equal, Arts. 8–11 closed legitimate-aim parity in both authentic languages, `12` VCLT Art. 33 doctrinal pairs | `lean/Echr/Core/Concordance.lean` |
-| v0.5.0 Verifier regression & fault-injection suite | `36 / 36` suites (17 CLI claim kinds across M1–M9 + 6-tier Authority + Art. 5 § 3 Limb-1/Limb-2 separated Horty/Chapman Precedent Constraint + Treaty Registry v2.0.0 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
+| v0.5.1 Verifier regression & fault-injection suite | `39 / 39` suites (17 CLI claim kinds across M1–M9 + 6-tier Authority & non-ECHR body guard + Art. 5 § 3 Limb-1/Limb-2 separated Horty/Chapman Precedent Constraint + Art. 10 stepwise premature-conclusion guard + ReadingInvariance vacuity boundary + Treaty Registry v2.0.0 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |
+| Symbolic Coverage–Accuracy Frontier & SV-ECHR Art. 10 split-vote cross-analysis | `918` blind HUDOC cases (`Mode A` T1 `134/155` [16.88% cov, 86.45% acc] → T2 `84/97` [10.57%, 86.60%] → T3 `93/102` [11.11%, 91.18%]; `Mode B` T1 `120/145` [15.80%, 82.76%] → T2 `30/36` [3.92%, 83.33%] → T3 `69/75` [8.17%, 92.00%]); `412/412` verified Art. 10 ground-truth overlap with `sxu/SV-ECHR` (`68` split-vote judgments: `reading_sensitive` split-vote rate `20.83%` [Mode A] / `18.50%` [Mode B] vs `10.00%` / `9.09%` for reading-invariant constrained cases; Art. 5 § 3 explicitly excluded due to article-level label conflation) | `python3 tools/eval_coverage_and_votes.py --check` |
 | Reading-Invariant Precedent Reasoning (`Echr.Core.ReadingInvariance`) | `918 / 918` blind HUDOC cases over canonical product space `∏ R(p)` (`0` soundness violations): Mode A `84/97` (`86.60%`) invariant-constrained, `282` reading-sensitive exposed, `727` with 1-step counterfactual flip; Mode B (`199` `< t` LFO pool) `30/36` (`83.33%`) invariant-constrained, `388` reading-sensitive | `python3 tools/eval_reading_invariance.py --check` |
 | Offline Proof-Carrying Claim Bundles (`Echr.ClaimBundle`) | `160 / 160` real ECHR bundles verified across `5` claim kinds (two-stage: offline pinned-source SHA-256 + paragraph-localized verbatim substring + non-empty `paragraphRefs` + Lean kernel replay), `550 / 550` corrupted bundles rejected (`100.0%`, `0` false accepts) | `python3 tools/verify_claim_bundles.py --check` |
 | Exhaustive official HUDOC metadata catalog | `83,089` records (`29,507` judgments · `53,512` decisions · `70` advisory-opinion collection records: 24 opinion texts, 14 request/competence decisions, 32 legal summaries in ENG/FRE; 6-tier `originatingbody` hierarchy: `564` GC · `104` Plenary Court 1959–1994 · `42,733` Chamber · `70` AO · `28,295` Committee · `11,302` former Commission 1955–1998 · `21` unclassified, `1955-09-23` to `2026-12-10`) | `results/hudoc_catalog_manifest.json` |
@@ -76,16 +77,16 @@ A common first-glance misconception about legal formalization is that it reduces
 | Core | `Echr.Core.Date` | Checked Gregorian calendar arithmetic, P15 4-month cutoff (`2022-02-01`), COVID-19 windows | 18 | — |
 | Core | `Echr.Core.Verdict` | 4-valued `Verdict`, `WellFormedFields`, associative `TracedVerdict`, `EvaluativeJudgment`, non-blank guards | 36 | — |
 | Core | `Echr.Core.Partial` | Information-order monotonicity (`TriBool.infoLe`, `StatusTag.infoLe`), orthogonal `AuditVerdict` meta-layer | 30 | — |
-| Core | `Echr.Core.Authority` | 6-tier ECtHR formation hierarchy (`GC`, `PL_COURT`, `CH`, `AO`, `CM`, `COMM`), Art. 28/30/43/44 & P16 Art. 5 | 13 | `NC28` |
+| Core | `Echr.Core.Authority` | 6-tier ECtHR formation hierarchy (`GC`, `PL_COURT`, `CH`, `AO`, `CM`, `COMM`), Art. 28/30/43/44, P16 Art. 5 & non-ECHR body scope guard | 16 | `NC28` |
 | Core | `Echr.Core.Defeasible` | Hohfeldian positions, memoized Dung grounded fixpoint, typed three-stage test, *Merabishvili* Art. 18 | 20 | — |
-| P1 | `Echr.Core.Precedent` | Horty directional dimension/reason model + *Chapman* § 70, strict `< t` temporal filter, Art. 5 § 3 Limb-1/Limb-2 split, Authority-gated GC departures, partial-departure & cross-article isolation, 22 HUDOC precedents | 20 | `NC30`–`NC34` |
-| P2 | `Echr.Core.ReadingInvariance` | Polynomial-time universal quantification over exponential product reading spaces `∏ R(p)`, constructive separation witness, refinement monotonicity, maximal applicable ratio, counterfactual flips | 12 | `NC37`–`NC38` |
+| P1 | `Echr.Core.Precedent` | Horty directional dimension/reason model + *Chapman* § 70, strict `< t` temporal filter, Art. 5 § 3 Limb-1/Limb-2 split, Authority-gated GC departures, partial-departure & cross-article isolation, vacuity/empty-fact/leave-one-out diagnostics, 22 HUDOC precedents | 23 | `NC30`–`NC34` |
+| P2 | `Echr.Core.ReadingInvariance` | Polynomial-time universal quantification over exponential product reading spaces `∏ R(p)`, constructive separation witness, refinement monotonicity, maximal applicable ratio, vacuity fidelity, counterfactual flips | 17 | `NC37`–`NC38` |
 | P2 | `Echr.Core.AxisDecisiveness` | Exact per-axis single-flip decisiveness quantification over 4-axis (`2^4 = 16`) reading cubes: involution pairing (`2 * pairCount`), parity (`even`), zero/full `↔` equivalences | 12 | — |
 | Core | `Echr.Core.Corpus` | 57-article ECHR/Protocol catalog, textual vs doctrinal cross-refs, 3-way derogability partition (`8` non-derogable / `21` derogable / `28` institutional) | 10 | — |
 | C2 | `Echr.Core.DerogationRegister` | 27 canonical CoE Art. 15 derogation episodes across 17 States (1957–2024), exact-day binding intervals, termination kinds, non-derogable & structural-clause flags | 12 | `NC35` |
 | C2 | `Echr.Core.Concordance` | 57-article EN–FR authentic text concordance (VCLT Art. 33), Arts. 8–11 closed-aim bilingual parity, 12 doctrinal pairs | 8 | `NC36` |
 | M1 | `Echr.Reasoning.JurisdictionAttributionDefeasible` | Arts. 1, 32, 33, 34, 47, 56–58, P16, *Al-Skeini*, *Bosphorus*, *Belilos*, *Silih*/*Janowiec*, *Quark Fishing* | 92 | `NC01`–`NC02`, `NC25`, `NC29` |
-| M2 | `Echr.Reasoning.AdmissibilityDefeasible` | Arts. 34–35, 4/6-month rule (*Orhan*), COVID extensions (*Saakashvili*/*Kryuk*/*Hajili*), Protocol 15 vs COVID axis decisiveness, Rule 47 | 83 | `NC03`–`NC05` |
+| M2 | `Echr.Reasoning.AdmissibilityDefeasible` | Arts. 34–35, 4/6-month rule (*Orhan*), COVID extensions (*Saakashvili*/*Kryuk*/*Hajili*), Protocol 15 vs COVID axis decisiveness, multi-ground completeness & partial-cure persistence, Rule 47 | 88 | `NC03`–`NC05` |
 | M3 | `Echr.Reasoning.DerogationAbuseDefeasible` | Arts. 15–18, non-derogable hard core, *Perincek*/*Piermont*, *Merabishvili*/*Demirtas No. 2* | 72 | `NC06`–`NC08` |
 | M4 | `Echr.Reasoning.RemediesExecutionDefeasible` | Rule 39, Art. 37 / Rule 43, Art. 41 / Rule 60, Art. 30 / Rule 72, Art. 43, Art. 46 / Rule 61, P16 | 72 | `NC09`–`NC10` |
 | M5 | `Echr.Reasoning.Articles2to4Defeasible` | Arts. 2, 3, 4, Protocols 6 & 13 (*McCann*, *Osman*, *Bouyid*, *Gafgen*, *Saadi*, *Ocalan*, *S.M.*) | 61 | `NC11`–`NC13` |
@@ -93,7 +94,7 @@ A common first-glance misconception about legal formalization is that it reduces
 | M7 | `Echr.Reasoning.Articles6and7Defeasible` | Arts. 6 & 7 (*Engel*, *Eskelinen*, *Astradsson*, *Allen*, *Salduz*/*Beuze*, *Scoppola No. 2*, *Kononov*) | 61 | `NC16`–`NC18` |
 | M8 | `Echr.Reasoning.Articles8to11Defeasible` | Arts. 8–11 closed-aim asymmetries (*Nolan and K.*), surveillance (*Zakharov*/*BBW*), objective-only & Art. 17 locks | 82 | `NC19`–`NC21`, `NC26` |
 | M9 | `Echr.Reasoning.Articles13_14_ProtocolsDefeasible` | Arts. 12–14 & Protocols 1, 4, 7, 12, date-derived `deriveProtocolBinding`, objective-only locks | 87 | `NC22`–`NC24` |
-| V2 | `Echr.Reasoning.Composite` & `Echr.Verify` | Vertical A (M3×M6×M2×M4) & Vertical B (M5×M4×M9×M2+M8) composite theorems + zero-default JSON CLI verifier | 14 | `NC27` |
+| V2 | `Echr.Reasoning.Composite` & `Echr.Verify` | Vertical A (M3×M6×M2×M4) & Vertical B (M5×M4×M9×M2+M8) composite theorems, stepwise Art. 10 premature-conclusion guard + zero-default JSON CLI verifier | 17 | `NC27` |
 | V3 | `Echr.ClaimBundle` | Offline proof-carrying claim bundles (`verify-bundle --stdin`), Unicode blank/paragraphRefs/pinned-source/theorem-allowlist guards & kernel replay | 11 | `NC39` |
 
 ## Quick Verification
@@ -169,3 +170,11 @@ Specifically, the empirical cross-audit and optional extraction pipeline in `too
 **Upstream citation:**
 
 > Szoszkiewicz, Ł., & Marcisz, S. (2026). *HUDOC Researcher — ECtHR case-law search and RAG* [Computer software and dataset: `lszoszk/ecthr-judgments`]. Zenodo. https://doi.org/10.5281/zenodo.21319703 · https://huggingface.co/datasets/lszoszk/ecthr-judgments · https://lszoszk.github.io/ECHR-Dashboard/
+
+### Acknowledgments & External Dataset Citation (`sxu/SV-ECHR`)
+
+We gratefully thank **Shanshan Xu, Santosh T.Y.S.S., Oana Ichim, Barbara Plank, and Matthias Grabmair** for releasing the [`sxu/SV-ECHR`](https://huggingface.co/datasets/sxu/SV-ECHR) judicial split-vote dataset (pinned commit `f08bc241c3c733b5a1971d8ca7a9002c4a3ef64f`; zero raw judgment text redistributed — only pinned SHA-256 CSV vote counts are read at build time by `tools/eval_coverage_and_votes.py` to cross-check Article 10 judicial split-vote rates against Lean `ReadingInvariance` categories in `results/coverage_and_votes_eval.json`).
+
+**Upstream citation:**
+
+> Xu, S., Santosh, T.Y.S.S., Ichim, O., Plank, B., & Grabmair, M. (2024). *Through the Lens of Split Vote: Exploring Disagreement, Difficulty and Calibration in Legal Case Outcome Classification*. In *Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)*, pp. 217–234. https://doi.org/10.18653/v1/2024.acl-long.13 · https://huggingface.co/datasets/sxu/SV-ECHR

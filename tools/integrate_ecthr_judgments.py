@@ -162,6 +162,137 @@ def verify_citation_context_classifier() -> list[str]:
             errs.append(f"classify_citation_context({ref!r}): expected {expected!r}, got {got!r}")
     if classify_citation_context("The Court reiterates this principle.", "Morice v. France") != "undetermined":
         errs.append("classify_citation_context must return 'undetermined' when case_ref is absent")
+    errs.extend(_self_test_version_and_topic_ranking())
+    return errs
+
+
+def resolve_same_application_version(
+    candidates: list[dict[str, str]],
+    citing_date: str,
+    explicit_cited_date: str | None = None,
+) -> dict[str, str] | None:
+    """Resolve which judgment version (e.g. Chamber vs Grand Chamber) sharing the same
+    application number a citation refers to:
+    1. Only candidates strictly earlier than `citing_date` are temporally eligible.
+    2. If `explicit_cited_date` is stated in the citing text and matches an eligible candidate
+       date, select THAT exact dated candidate (do NOT blindly jump to a later Grand Chamber).
+    3. Otherwise select the latest eligible candidate strictly before `citing_date`.
+    """
+    eligible = [
+        c for c in candidates
+        if c.get("judgmentDate") and c["judgmentDate"] < citing_date
+    ]
+    if not eligible:
+        return None
+    if explicit_cited_date:
+        exact = [c for c in eligible if c["judgmentDate"] == explicit_cited_date]
+        if exact:
+            # Prefer primary judgment deterministically by hudocItemId if multiple share exact date
+            return sorted(exact, key=lambda c: c.get("hudocItemId", ""))[0]
+    return sorted(eligible, key=lambda c: (c["judgmentDate"], c.get("hudocItemId", "")))[-1]
+
+
+def rank_topic_applied_precedents(
+    citations: list[dict[str, str]],
+    topic_article: str,
+) -> list[dict[str, Any]]:
+    """Rank cited precedents strictly by how many distinct citing judgments in `topic_article`
+    had the Court APPLY (`citationFunction == 'applied'`) the precedent — separating court
+    application from mere party submissions or distinguished mentions. Strictly informational;
+    never alters institutional binding hierarchy (`Echr.Core.Authority`)."""
+    stats: dict[str, dict[str, Any]] = {}
+    for row in citations:
+        if row.get("topicArticle") != topic_article:
+            continue
+        pid = row["citedCaseId"]
+        entry = stats.setdefault(
+            pid,
+            {
+                "citedCaseId": pid,
+                "appliedJudgments": set(),
+                "distinguishedJudgments": set(),
+                "partySubmissionJudgments": set(),
+                "undeterminedJudgments": set(),
+                "totalMentions": 0,
+            },
+        )
+        entry["totalMentions"] += 1
+        citing_id = row["citingCaseId"]
+        fn = row.get("citationFunction", "undetermined")
+        if fn == "applied":
+            entry["appliedJudgments"].add(citing_id)
+        elif fn == "distinguished":
+            entry["distinguishedJudgments"].add(citing_id)
+        elif fn == "party_submission":
+            entry["partySubmissionJudgments"].add(citing_id)
+        else:
+            entry["undeterminedJudgments"].add(citing_id)
+
+    ranked = [
+        {
+            "citedCaseId": e["citedCaseId"],
+            "appliedJudgmentCount": len(e["appliedJudgments"]),
+            "distinguishedJudgmentCount": len(e["distinguishedJudgments"]),
+            "partySubmissionJudgmentCount": len(e["partySubmissionJudgments"]),
+            "totalMentions": e["totalMentions"],
+        }
+        for e in stats.values()
+    ]
+    ranked.sort(key=lambda r: (-r["appliedJudgmentCount"], -r["totalMentions"], r["citedCaseId"]))
+    return ranked
+
+
+def _self_test_version_and_topic_ranking() -> list[str]:
+    errs: list[str] = []
+    # 1. Real HUDOC catalog Chamber vs Grand Chamber same-application disambiguation
+    #    (Salduz 36391/02, Cumpana 33348/96, Morice 29369/10 read directly from data/hudoc_complete_catalog.json.gz)
+    hudoc_gz = REPO_ROOT / "data" / "hudoc_complete_catalog.json.gz"
+    if hudoc_gz.exists():
+        import gzip
+        cat_rows = json.loads(gzip.open(hudoc_gz, "rt", encoding="utf-8").read())
+        landmark_pairs = [
+            ("36391/02", "001-80303", "2007-04-26", "001-89893", "2008-11-27", "2008-05-15", "2012-03-01"),
+            ("33348/96", "001-61127", "2003-06-10", "001-67816", "2004-12-17", "2004-06-01", "2010-01-01"),
+            ("29369/10", "001-122787", "2013-07-11", "001-154265", "2015-04-23", "2014-06-01", "2018-01-01"),
+        ]
+        for appno, ch_id, ch_date, gc_id, gc_date, mid_date, post_date in landmark_pairs:
+            cands = [
+                {"hudocItemId": r["id"], "formation": r.get("f", ""), "judgmentDate": r.get("d", "")}
+                for r in cat_rows
+                if r.get("a") == appno and r.get("k") == "J" and r.get("f") in ("CH", "GC")
+            ]
+            r_mid = resolve_same_application_version(cands, citing_date=mid_date)
+            if not r_mid or r_mid["hudocItemId"] != ch_id:
+                errs.append(f"HUDOC {appno}: mid-window citation must resolve to CH {ch_id}, got {r_mid}")
+            r_exp = resolve_same_application_version(cands, citing_date=post_date, explicit_cited_date=ch_date)
+            if not r_exp or r_exp["hudocItemId"] != ch_id:
+                errs.append(f"HUDOC {appno}: explicit CH-date citation must resolve to CH {ch_id}, got {r_exp}")
+            r_post = resolve_same_application_version(cands, citing_date=post_date)
+            if not r_post or r_post["hudocItemId"] != gc_id:
+                errs.append(f"HUDOC {appno}: post-GC citation without explicit CH date must resolve to GC {gc_id}, got {r_post}")
+            r_pre = resolve_same_application_version(cands, citing_date=ch_date)
+            if r_pre is not None:
+                errs.append(f"HUDOC {appno}: same-day/pre-CH citation must resolve to None, got {r_pre}")
+    else:
+        errs.append(f"Missing HUDOC catalog at {hudoc_gz}")
+
+    # 2. Topic-specific applied-only ranking:
+    #    Case A has 5 mentions ALL in party_submission; Case B has 2 mentions classified 'applied'
+    #    in topic 'Art.8-eviction' -> Case B MUST rank ahead of Case A.
+    synth_cites = [
+        {"citingCaseId": f"C{i}", "citedCaseId": "CASE_A", "topicArticle": "Art.8-eviction", "citationFunction": "party_submission"}
+        for i in range(5)
+    ] + [
+        {"citingCaseId": "C10", "citedCaseId": "CASE_B", "topicArticle": "Art.8-eviction", "citationFunction": "applied"},
+        {"citingCaseId": "C11", "citedCaseId": "CASE_B", "topicArticle": "Art.8-eviction", "citationFunction": "applied"},
+        # Unrelated topic must be ignored
+        {"citingCaseId": "C12", "citedCaseId": "CASE_A", "topicArticle": "Art.10", "citationFunction": "applied"},
+    ]
+    ranked = rank_topic_applied_precedents(synth_cites, "Art.8-eviction")
+    if len(ranked) != 2 or ranked[0]["citedCaseId"] != "CASE_B" or ranked[0]["appliedJudgmentCount"] != 2:
+        errs.append(f"Topic applied ranking failed: expected CASE_B first with applied=2, got {ranked}")
+    if ranked[1]["citedCaseId"] != "CASE_A" or ranked[1]["appliedJudgmentCount"] != 0:
+        errs.append(f"Topic applied ranking leaked non-topic/party submission into CASE_A: {ranked}")
     return errs
 
 

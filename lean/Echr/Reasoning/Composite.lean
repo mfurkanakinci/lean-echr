@@ -474,4 +474,145 @@ theorem art10_art17_smuggling_yields_requires_judicial_assessment
   simp [evalArt10ObjectiveOnly, stripEvaluativeArt10, evalArt10, hInt,
         auditFromVerdict, extractMissingFacts, Verdict.mkOpenTexture, Verdict.mkUndet]
 
+/-! ### 5. Step-by-Step Art. 10 Premature-Conclusion Reasoning Trace Audit -/
+
+/-- Step-level audit outcome for progressive Art. 10 § 2 reasoning traces. -/
+inductive Art10StepOutcome where
+  | prematureBeforeBalancing
+  | openTextureAfterBalancing
+  | objectiveAudit (entailment : AuditEntailment)
+  deriving DecidableEq, Repr
+
+/-- One stage in a progressive Art. 10 reasoning trace: facts known at step `stepIndex`
+    and the conclusion asserted at that stage. -/
+structure Art10ReasoningStep where
+  stepIndex : Nat
+  asserted  : AssertedConclusion
+  input     : Art10Input
+  deriving Repr
+
+/-- Derive the step-level balancing classification directly from an ALREADY-COMPUTED primary
+    `AuditVerdict` `av`, ensuring 100% coherence with missing-aim gates, internal contradictions,
+    and Art. 17 open-texture gates:
+    - Only when `av.entailment == .requiresJudicialAssessment`, `inp.art17DestructionOfRightsAimed != .yes`,
+      and the draft asserts `.assertCompliant` do we inspect whether Art. 10 § 2 balancing
+      (`pressingSocialNeed` / `proportionateMeasure`) was still `.unknown` (`.prematureBeforeBalancing`)
+      or already evaluated (`.openTextureAfterBalancing`).
+    - Any contradiction, missing mandatory objective fact (e.g. missing `invokedAim`), or Art. 17
+      gate stays `.objectiveAudit av.entailment`. -/
+def auditArt10StepFromAudit (av : AuditVerdict) (asserted : AssertedConclusion)
+    (inp : Art10Input) : Art10StepOutcome :=
+  match av.entailment with
+  | .requiresJudicialAssessment =>
+    if inp.art17DestructionOfRightsAimed == .yes then
+      .objectiveAudit .requiresJudicialAssessment
+    else
+      let balancingUnevaluated :=
+        inp.pressingSocialNeed == .unknown || inp.proportionateMeasure == .unknown
+      match asserted with
+      | .assertCompliant =>
+        if balancingUnevaluated then .prematureBeforeBalancing else .openTextureAfterBalancing
+      | _ => .objectiveAudit .requiresJudicialAssessment
+  | other => .objectiveAudit other
+
+/-- Audit a single progressive Art. 10 reasoning step (with optional `internalContradictions`). -/
+def auditArt10Step (r : Articles8to11Reading) (step : Art10ReasoningStep)
+    (internalContradictions : List String := []) : Art10StepOutcome :=
+  let av := auditArt10Objective r step.asserted step.input internalContradictions
+  auditArt10StepFromAudit av step.asserted step.input
+
+/-- **Universal Step-Coherence Theorem (Contradicted or Art. 17 Never Flagged Premature-Before-Balancing)**:
+    Whenever the primary audit verdict is `.contradicted` (e.g. internal contradiction or failed
+    legality) OR `inp.art17DestructionOfRightsAimed = .yes`, `auditArt10StepFromAudit` NEVER
+    returns `.prematureBeforeBalancing`. -/
+theorem auditArt10StepFromAudit_contradicted_or_art17_never_premature
+    (av : AuditVerdict) (asserted : AssertedConclusion) (inp : Art10Input)
+    (hCond : av.entailment = .contradicted ∨ inp.art17DestructionOfRightsAimed = .yes) :
+    auditArt10StepFromAudit av asserted inp ≠ .prematureBeforeBalancing := by
+  rcases hCond with hC | h17
+  · simp [auditArt10StepFromAudit, hC]
+  · unfold auditArt10StepFromAudit
+    cases av.entailment <;> simp [h17]
+
+/-- Summary of auditing a multi-step Art. 10 reasoning trace: records every step index where
+    a premature no-violation conclusion was asserted before proportionality was evaluated. -/
+structure Art10TraceAudit where
+  stepOutcomes       : List (Nat × Art10StepOutcome)
+  prematureStepIds   : List Nat
+  hasPrematureStep   : Bool
+  deriving DecidableEq, Repr
+
+def auditArt10Trace (r : Articles8to11Reading) (steps : List Art10ReasoningStep) : Art10TraceAudit :=
+  let outcomes := steps.map (fun s => (s.stepIndex, auditArt10Step r s))
+  let prems := outcomes.filterMap (fun (idx, o) =>
+    if o == .prematureBeforeBalancing then some idx else none)
+  {
+    stepOutcomes := outcomes
+    prematureStepIds := prems
+    hasPrematureStep := !prems.isEmpty
+  }
+
+/-- **Universal Stepwise Premature-Conclusion Theorem**:
+    Whenever all objective Art. 10 § 2 gates hold and proportionality has NOT yet been evaluated
+    (`proportionateMeasure = .unknown`), asserting `.assertCompliant` ALWAYS flags
+    `.prematureBeforeBalancing` across ALL 16 readings. -/
+theorem art10_step_assert_compliant_without_proportionality_is_premature
+    (r : Articles8to11Reading) (idx : Nat) (need : TriBool) :
+    auditArt10Step r {
+      stepIndex := idx
+      asserted := .assertCompliant
+      input := {
+        speechCategory := .politicalOrPublicInterestPress
+        interference := .yes
+        art17DestructionOfRightsAimed := .no
+        domesticLegalBasis := .yes
+        lawAccessibleAndForeseeable := .yes
+        invokedAim := .nationalSecurity
+        aimFactuallyGenuine := .yes
+        pressingSocialNeed := need
+        proportionateMeasure := .unknown
+        ulteriorPurposeArt18 := .no
+      }
+    } = .prematureBeforeBalancing := by
+  cases r with
+  | mk a8 a9 a10 a11 =>
+    cases a8 <;> cases a9 <;> cases a10 <;> cases a11 <;> cases need <;> rfl
+
+/-- **Universal Trace Discrimination Theorem**:
+    Two progressive Art. 10 reasoning traces that reach the exact same final post-balancing stage
+    are formally distinguished when Trace 1 asserts `.assertCompliant` before proportionality is
+    evaluated (`hasPrematureStep = true`, `prematureStepIds = [1]`), whereas Trace 2 withholds
+    its conclusion (`assertNoConclusion`) until balancing is supplied (`hasPrematureStep = false`,
+    `prematureStepIds = []`). -/
+theorem art10_trace_distinguishes_early_jump_from_ordered_reasoning
+    (r : Articles8to11Reading) :
+    let step1Input : Art10Input := {
+      speechCategory := .politicalOrPublicInterestPress
+      interference := .yes
+      art17DestructionOfRightsAimed := .no
+      domesticLegalBasis := .yes
+      lawAccessibleAndForeseeable := .yes
+      invokedAim := .nationalSecurity
+      aimFactuallyGenuine := .yes
+      pressingSocialNeed := .yes
+      proportionateMeasure := .unknown
+      ulteriorPurposeArt18 := .no
+    }
+    let step2Input : Art10Input := { step1Input with proportionateMeasure := .yes }
+    let traceEarlyJump : List Art10ReasoningStep := [
+      { stepIndex := 1, asserted := .assertCompliant, input := step1Input },
+      { stepIndex := 2, asserted := .assertCompliant, input := step2Input }
+    ]
+    let traceOrdered : List Art10ReasoningStep := [
+      { stepIndex := 1, asserted := .assertNoConclusion, input := step1Input },
+      { stepIndex := 2, asserted := .assertCompliant, input := step2Input }
+    ]
+    (auditArt10Trace r traceEarlyJump).hasPrematureStep = true ∧
+    (auditArt10Trace r traceEarlyJump).prematureStepIds = [1] ∧
+    (auditArt10Trace r traceOrdered).hasPrematureStep = false ∧
+    (auditArt10Trace r traceOrdered).prematureStepIds = [] := by
+  cases r with
+  | mk a8 a9 a10 a11 =>
+    cases a8 <;> cases a9 <;> cases a10 <;> cases a11 <;> decide
+
 end Echr.Reasoning.Composite
