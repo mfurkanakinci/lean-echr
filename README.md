@@ -38,12 +38,13 @@ Every metric below is mechanically checked in GitHub Actions CI on every push an
 | Metric | Verified Value | Gate |
 |---|---:|---|
 | Lean 4 toolchain | `v4.36.0` (zero Mathlib) | `cd lean && lake build --wfail` |
-| Formalized modules | `23` (`11` core + `10` Level-3/composite + `2` verifier/claim-bundle) | `results/axiom_audit.json` |
-| Public axiom-clean theorems | `914` (`694` universal, `63` zero-axiom) | `python3 tools/audit_axioms.py --check` |
+| Formalized modules | `24` (`11` core + `11` Level-3/composite/obligation-spectrum + `2` verifier/claim-bundle) | `results/axiom_audit.json` |
+| Public axiom-clean theorems | `931` (`708` universal, `63` zero-axiom) | `python3 tools/audit_axioms.py --check` |
 | `sorry`, `admit`, `native_decide`, custom `axiom`, `unsafe` | `0` | `python3 tools/audit_axioms.py --check` |
-| Kernel-rejected negative controls | `40 / 40` (`NC01`–`NC40`) | `python3 tools/run_negative_controls.py --check` |
+| Kernel-rejected negative controls | `41 / 41` (`NC01`–`NC41`) | `python3 tools/run_negative_controls.py --check` |
 | Bidirectional EN–FR treaty & Rules of Court checks | `60 / 60` (`ECHR-A01`–`ECHR-A60`: `45` EN + `15` FR authentic) | `python3 tools/verify_treaty_anchors.py --check` |
-| Formal Blueprint matrix nodes | `15 / 15` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
+| Formal Blueprint matrix nodes | `16 / 16` (100% module/NC/check coverage) | `python3 tools/build_blueprint.py --check` |
+| Tripartite Obligation Spectrum (`Echr.Reasoning.ObligationSpectrum`) | Universal `respect–protect–fulfil` passive-state separation across Art. 1/*Ilaşcu* scope, *Osman* § 116 burden guard & compiled M1/M4/M5/M8/M9 evaluators across all 16 readings (`NC41`) | `lean/Echr/Reasoning/ObligationSpectrum.lean` |
 | Article 15 Derogation Register (`1957`–`2024`) | `27` canonical CoE episodes across all `17` derogating States (`17/17` `treaty_registry` binding-interval parity, explicit `TerminationKind`, `0` non-derogable core derogations, Ukraine 2022 structural-clause flag cleared in 2024) | `python3 tools/verify_derogation_register.py --check` |
 | VCLT Art. 33 EN–FR authentic concordance | `57/57` articles paragraph-equal, Arts. 8–11 closed legitimate-aim parity in both authentic languages, `12` VCLT Art. 33 doctrinal pairs | `lean/Echr/Core/Concordance.lean` |
 | v0.5.1 Verifier regression & fault-injection suite | `39 / 39` suites (17 CLI claim kinds across M1–M9 + 6-tier Authority & non-ECHR body guard + Art. 5 § 3 Limb-1/Limb-2 separated Horty/Chapman Precedent Constraint + Art. 10 stepwise premature-conclusion guard + ReadingInvariance vacuity boundary + Treaty Registry v2.0.0 + CLI exit codes) | `python3 tools/test_v02_verifier.py` |

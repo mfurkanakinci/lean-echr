@@ -19,5 +19,6 @@ import Echr.Reasoning.Articles6and7Defeasible
 import Echr.Reasoning.Articles8to11Defeasible
 import Echr.Reasoning.Articles13_14_ProtocolsDefeasible
 import Echr.Reasoning.Composite
+import Echr.Reasoning.ObligationSpectrum
 import Echr.Verify
 import Echr.ClaimBundle

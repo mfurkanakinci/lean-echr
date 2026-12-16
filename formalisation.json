@@ -8,7 +8,7 @@
     "criminal",
     "civil"
   ],
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "sources": [
     {
       "id": "convention_eng",
@@ -106,13 +106,13 @@
     "data": "CC-BY-4.0"
   },
   "metrics": {
-    "modules": 23,
-    "publicTheorems": 914,
-    "universalTheorems": 694,
+    "modules": 24,
+    "publicTheorems": 931,
+    "universalTheorems": 708,
     "zeroAxiomTheorems": 63,
-    "negativeControls": 40,
+    "negativeControls": 41,
     "treatyTextChecksEnFr": 60,
-    "blueprintNodes": 15,
+    "blueprintNodes": 16,
     "derogationRegisterEntries": 27,
     "derogatingStatesCovered": 17,
     "hudocMetadataRecords": 83089,

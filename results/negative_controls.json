@@ -1,7 +1,7 @@
 {
-  "verifiedDate": "2026-12-15",
-  "totalControls": 40,
-  "rejectedByKernel": 40,
+  "verifiedDate": "2026-12-16",
+  "totalControls": 41,
+  "rejectedByKernel": 41,
   "allRejectedCleanly": true,
   "controls": [
     {
@@ -363,6 +363,15 @@
       "kernelRejected": true,
       "exitCode": 1,
       "kernelDiagnostic": "NegativeControls/NC40_Art15SequentialBypassNonDerogable.lean:32:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC41",
+      "file": "lean/NegativeControls/NC41_ObligationRespectImpliesProtectFulfil.lean",
+      "provision": "Unknown",
+      "falseClaim": "",
+      "kernelRejected": true,
+      "exitCode": 1,
+      "kernelDiagnostic": "NegativeControls/NC41_ObligationRespectImpliesProtectFulfil.lean:24:14: error: Application type mismatch: The argument"
     }
   ]
 }

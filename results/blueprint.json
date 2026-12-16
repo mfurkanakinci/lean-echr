@@ -1,15 +1,15 @@
 {
-  "generatedDate": "2026-12-15",
+  "generatedDate": "2026-12-16",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
-    "totalNodes": 15,
-    "totalModules": 23,
+    "totalNodes": 16,
+    "totalModules": 24,
     "reasoningModules": 9,
-    "totalPublicTheorems": 914,
-    "universalTheorems": 694,
-    "concreteCaseTheorems": 220,
+    "totalPublicTheorems": 931,
+    "universalTheorems": 708,
+    "concreteCaseTheorems": 223,
     "zeroAxiomTheorems": 63,
-    "totalNegativeControls": 40,
+    "totalNegativeControls": 41,
     "totalTreatyAnchors": 60,
     "allClean": true
   },
@@ -1716,6 +1716,91 @@
           "verified": true,
           "fullName": "Echr.ClaimBundle.verifyEchrClaimCore_contradicted_rejected",
           "typeSha256": "7ba1780418359afb685db034ff6384404363a97e6271ffbb3da344148252a49d"
+        }
+      ]
+    },
+    {
+      "id": "bp-obligation-spectrum",
+      "code": "O1",
+      "level": "L3-ObligationSpectrum",
+      "category": "obligation_spectrum",
+      "titleEn": "Tripartite Obligation Spectrum (Respect, Protect, Fulfil) & Passive-State Separation",
+      "titleTr": "Uclu Yukumluluk Tayfi (Saygi Goster, Koru, Yerine Getir) ve Pasif Devlet Ayrimi",
+      "summaryEn": "Formalizes the respect-protect-fulfil human rights obligation spectrum under Art. 1 jurisdiction (including Ilascu reduced positive-obligation scope and Osman § 116 operational burden separation) and proves directly over compiled ECHR evaluators (M1, M4, M5, M8, M9) across all 16 readings that a purely passive State satisfies all negative prohibitions while violating triggered protect and fulfil duties.",
+      "summaryTr": "Madde 1 yetki siniri (Ilascu daraltilmis pozitif yukumluluk kapsami ve Osman § 116 orantisiz yuk ayrimi dahil) altinda saygi goster-koru-yerine getir uclu yukumluluk tayfini bicimsellestirir; derlenmis AIHS degerlendiricileri (M1, M4, M5, M8, M9) uzerinde tum 16 okumada pasif devletin negatif yasaklari saglayip tetiklenmis koruma ve yerine getirme odevlerini ihlal ettigini kanitlar.",
+      "provisions": [
+        "Art. 1",
+        "Art. 2",
+        "Art. 3",
+        "Art. 8",
+        "Art. 13",
+        "Art. 46 § 1"
+      ],
+      "landmarkCases": [
+        "Osman v. the United Kingdom [GC]",
+        "McCann and Others v. the United Kingdom [GC]",
+        "Opuz v. Turkey",
+        "X and Y v. the Netherlands",
+        "Ilascu and Others v. Moldova and Russia [GC]"
+      ],
+      "leanModules": [
+        "Echr.Reasoning.ObligationSpectrum"
+      ],
+      "negativeControls": [
+        "NC41"
+      ],
+      "treatyAnchors": [],
+      "dependsOn": [
+        "bp-m1",
+        "bp-m4",
+        "bp-m5",
+        "bp-m8",
+        "bp-m9"
+      ],
+      "theoremCount": 17,
+      "axiomClean": true,
+      "keyTheorems": [
+        {
+          "module": "Echr.Reasoning.ObligationSpectrum",
+          "theorem": "passiveState_satisfies_all_respect_obligations",
+          "verified": true,
+          "fullName": "Echr.Reasoning.ObligationSpectrum.passiveState_satisfies_all_respect_obligations",
+          "typeSha256": "c8787b4b667ff231675556d5b6cd773bcf2ee0d09a7a03b1229257367190724a"
+        },
+        {
+          "module": "Echr.Reasoning.ObligationSpectrum",
+          "theorem": "osman_burden_excuses_protect_not_fulfil_or_respect",
+          "verified": true,
+          "fullName": "Echr.Reasoning.ObligationSpectrum.osman_burden_excuses_protect_not_fulfil_or_respect",
+          "typeSha256": "e08235a606465e3fd2da69ee4685d7610a45c75cf45e3013411a2d07c55f6815"
+        },
+        {
+          "module": "Echr.Reasoning.ObligationSpectrum",
+          "theorem": "respect_compliance_does_not_imply_protect_or_fulfil",
+          "verified": true,
+          "fullName": "Echr.Reasoning.ObligationSpectrum.respect_compliance_does_not_imply_protect_or_fulfil",
+          "typeSha256": "453e3d08f1beb5c59d3e1f89cc74a50d55d377ab060effadff47f18f6fae7651"
+        },
+        {
+          "module": "Echr.Reasoning.ObligationSpectrum",
+          "theorem": "echr_art13_fulfil_passive_universal",
+          "verified": true,
+          "fullName": "Echr.Reasoning.ObligationSpectrum.echr_art13_fulfil_passive_universal",
+          "typeSha256": "11a38bf07f012630eaee95d3cf22bc319a0c17e961b527f2106e9d33c7d043cb"
+        },
+        {
+          "module": "Echr.Reasoning.ObligationSpectrum",
+          "theorem": "echr_art46_fulfil_passive_universal",
+          "verified": true,
+          "fullName": "Echr.Reasoning.ObligationSpectrum.echr_art46_fulfil_passive_universal",
+          "typeSha256": "4d6b61b695c798da25c8f50e8b254fb45406ec6b3573a9602d2991e55c2c782e"
+        },
+        {
+          "module": "Echr.Reasoning.ObligationSpectrum",
+          "theorem": "echr_passive_state_satisfies_respect_violates_protect_and_fulfil_all_readings",
+          "verified": true,
+          "fullName": "Echr.Reasoning.ObligationSpectrum.echr_passive_state_satisfies_respect_violates_protect_and_fulfil_all_readings",
+          "typeSha256": "f1cea1bcd62fb68a9c4038181145bb762b24ff8d65dfd4b2981b0edf39ee27bf"
         }
       ]
     }

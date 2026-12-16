@@ -766,6 +766,36 @@ BLUEPRINT_NODES: list[dict[str, Any]] = [
         "treatyAnchors": [],
         "dependsOn": ["bp-verifier", "bp-reading-invariance"],
     },
+    {
+        "id": "bp-obligation-spectrum",
+        "code": "O1",
+        "level": "L3-ObligationSpectrum",
+        "category": "obligation_spectrum",
+        "titleEn": "Tripartite Obligation Spectrum (Respect, Protect, Fulfil) & Passive-State Separation",
+        "titleTr": "Uclu Yukumluluk Tayfi (Saygi Goster, Koru, Yerine Getir) ve Pasif Devlet Ayrimi",
+        "summaryEn": "Formalizes the respect-protect-fulfil human rights obligation spectrum under Art. 1 jurisdiction (including Ilascu reduced positive-obligation scope and Osman § 116 operational burden separation) and proves directly over compiled ECHR evaluators (M1, M4, M5, M8, M9) across all 16 readings that a purely passive State satisfies all negative prohibitions while violating triggered protect and fulfil duties.",
+        "summaryTr": "Madde 1 yetki siniri (Ilascu daraltilmis pozitif yukumluluk kapsami ve Osman § 116 orantisiz yuk ayrimi dahil) altinda saygi goster-koru-yerine getir uclu yukumluluk tayfini bicimsellestirir; derlenmis AIHS degerlendiricileri (M1, M4, M5, M8, M9) uzerinde tum 16 okumada pasif devletin negatif yasaklari saglayip tetiklenmis koruma ve yerine getirme odevlerini ihlal ettigini kanitlar.",
+        "provisions": ["Art. 1", "Art. 2", "Art. 3", "Art. 8", "Art. 13", "Art. 46 § 1"],
+        "landmarkCases": [
+            "Osman v. the United Kingdom [GC]",
+            "McCann and Others v. the United Kingdom [GC]",
+            "Opuz v. Turkey",
+            "X and Y v. the Netherlands",
+            "Ilascu and Others v. Moldova and Russia [GC]",
+        ],
+        "leanModules": ["Echr.Reasoning.ObligationSpectrum"],
+        "keyTheorems": [
+            ("Echr.Reasoning.ObligationSpectrum", "passiveState_satisfies_all_respect_obligations"),
+            ("Echr.Reasoning.ObligationSpectrum", "osman_burden_excuses_protect_not_fulfil_or_respect"),
+            ("Echr.Reasoning.ObligationSpectrum", "respect_compliance_does_not_imply_protect_or_fulfil"),
+            ("Echr.Reasoning.ObligationSpectrum", "echr_art13_fulfil_passive_universal"),
+            ("Echr.Reasoning.ObligationSpectrum", "echr_art46_fulfil_passive_universal"),
+            ("Echr.Reasoning.ObligationSpectrum", "echr_passive_state_satisfies_respect_violates_protect_and_fulfil_all_readings"),
+        ],
+        "negativeControls": ["NC41"],
+        "treatyAnchors": [],
+        "dependsOn": ["bp-m1", "bp-m4", "bp-m5", "bp-m8", "bp-m9"],
+    },
 ]
 
 
