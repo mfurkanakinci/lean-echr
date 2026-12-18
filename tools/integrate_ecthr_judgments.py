@@ -68,9 +68,9 @@ CITATION_FUNCTION_CAVEAT = (
 )
 
 _PARTY_SUBMISSION_RE = re.compile(
-    r"\b(?:the\s+government\s+(?:submitted|argued|relied\s+on|referred\s+to|contended)|"
-    r"the\s+applicant(?:s)?\s+(?:submitted|argued|relied\s+on|referred\s+to|contended)|"
-    r"in\s+the\s+government['’]s\s+submission|in\s+the\s+applicant['’]s\s+view)\b",
+    r"\b(?:the\s+government\s+(?:submitted|argued|relied\s+on|referred\s+to|contended|invoked)|"
+    r"the\s+applicant(?:s)?\s+(?:submitted|argued|relied\s+on|referred\s+to|contended|invoked)|"
+    r"in\s+the\s+government['’]s\s+submission|in\s+the\s+applicant(?:s['’]|['’]s)\s+(?:view|submission))\b",
     re.I,
 )
 _DISTINGUISHED_RE = re.compile(
@@ -80,51 +80,112 @@ _DISTINGUISHED_RE = re.compile(
     re.I,
 )
 _APPLIED_RE = re.compile(
-    r"\b(?:the\s+court\s+(?:reiterates|recalls|notes|observes|applies|finds|considers)|"
+    r"\b(?:the\s+court\s+(?:reiterates|reiterated|recalls|recalled|notes|noted|"
+    r"observes|observed|applies|applied|finds|found|considers|considered|follows|followed)|"
     r"in\s+accordance\s+with|as\s+(?:established|held|stated)\s+in|"
     r"see,?\s+(?:among\s+other\s+authorities|for\s+example|in\s+particular|also)|"
-    r"applying\s+the\s+principles\s+(?:set\s+out|laid\s+down)\s+in)\b",
+    r"appl(?:ying|ied)\s+the\s+principles\s+(?:set\s+out|laid\s+down)\s+in)\b",
     re.I,
 )
 
 
-def _split_legal_sentences(paragraph_text: str) -> list[str]:
-    """Split a paragraph into sentence/clause spans without splitting on legal abbreviations like `v.`, `no.`, `para.`, `Art.`."""
+def _split_legal_clauses(paragraph_text: str) -> list[str]:
+    """Split a paragraph into sentence/clause spans without splitting on legal abbreviations like `v.`, `no.`, `para.`, `Art.`.
+
+    Also splits contrastive/actor-transition comma clauses (e.g., `, but ...`, `, whereas ...`,
+    `, however ...`, `, and the Court ...`) so distinct citation functions in one sentence do not
+    cross-contaminate.
+    """
     protected = re.sub(
         r"\b(v|vs|no|nos|para|paras|art|arts|sec|cf|ibid|e\.g|i\.e)\.",
         lambda m: m.group(1) + "\u0000",
         paragraph_text,
         flags=re.I,
     )
-    parts = re.split(r"(?<=[.!?;])\s+", protected)
+    parts = re.split(
+        r"(?<=[.!?;])\s+"
+        r"|,\s+(?=(?:but|however|whereas|while|although|yet)\b)"
+        r"|,?\s+(?=(?:but|whereas|and)\s+the\s+(?:court|government|applicant(?:s)?)\b)",
+        protected,
+        flags=re.I,
+    )
     return [p.replace("\u0000", ".") for p in parts if p.strip()]
 
 
-def classify_citation_context(paragraph_text: str, case_ref: str) -> str:
-    """Deterministically classify how a judgment paragraph cites `case_ref`.
+def _compile_case_ref_pattern(case_ref: str) -> re.Pattern[str]:
+    """Compile a token-boundary case-reference pattern preventing substring false positives
+    (e.g., `NotAlpha v. Beta` or `Alpha v. Betaland` must NOT match `Alpha v. Beta`)."""
+    prefix = r"(?<!\w)" if case_ref and case_ref[0].isalnum() else ""
+    suffix = r"(?!\w)" if case_ref and case_ref[-1].isalnum() else ""
+    return re.compile(rf"{prefix}{re.escape(case_ref)}{suffix}", re.I)
 
-    Scopes cue matching to the sentence/clause(s) mentioning `case_ref` so two different
-    cases cited in the same paragraph with distinct functions do not cross-contaminate.
-    Returns one of: `"party_submission"`, `"distinguished"`, `"applied"`, `"undetermined"`.
-    """
-    if not paragraph_text or not case_ref:
-        return "undetermined"
-    ref_low = case_ref.lower()
-    if ref_low not in paragraph_text.lower():
-        return "undetermined"
-    local_sents = [s for s in _split_legal_sentences(paragraph_text) if ref_low in s.lower()]
-    scope = " ".join(local_sents) if local_sents else paragraph_text
-    if _PARTY_SUBMISSION_RE.search(scope):
+
+def _classify_sentence_function(sentence: str) -> str:
+    """Classify a single sentence/clause span mentioning a precedent."""
+    if _PARTY_SUBMISSION_RE.search(sentence):
         return "party_submission"
-    if _DISTINGUISHED_RE.search(scope):
+    if _DISTINGUISHED_RE.search(sentence):
         return "distinguished"
-    if _APPLIED_RE.search(scope):
+    if _APPLIED_RE.search(sentence):
         return "applied"
     return "undetermined"
 
 
+def classify_citation_occurrences(paragraph_text: str, case_ref: str) -> list[str]:
+    """Classify EACH token-bounded occurrence of `case_ref` across clause spans in `paragraph_text`.
+
+    Preserves multi-function citations of the same precedent within one paragraph or
+    contrastive sentence (e.g., an applicant relying on X and the Court applying X
+    yields `["party_submission", "applied"]` rather than dropping `"applied"`), and
+    emits one label per exact token-bounded occurrence. Returns `[]` if `case_ref` is absent.
+    """
+    if not paragraph_text or not case_ref:
+        return []
+    ref_re = _compile_case_ref_pattern(case_ref)
+    if not ref_re.search(paragraph_text):
+        return []
+    out: list[str] = []
+    for clause in _split_legal_clauses(paragraph_text):
+        matches = list(ref_re.finditer(clause))
+        if matches:
+            fn = _classify_sentence_function(clause)
+            out.extend([fn] * len(matches))
+    return out
+
+
+def classify_citation_functions(paragraph_text: str, case_ref: str) -> set[str]:
+    """Return the set of distinct semantic citation functions for `case_ref` in `paragraph_text`.
+
+    Drops `"undetermined"` only when at least one concrete function (`"party_submission"`,
+    `"distinguished"`, `"applied"`) is detected in another sentence of the same paragraph.
+    Returns `{"undetermined"}` when `case_ref` is absent or all mentions are undetermined.
+    """
+    occs = classify_citation_occurrences(paragraph_text, case_ref)
+    if not occs:
+        return {"undetermined"}
+    concrete = {fn for fn in occs if fn != "undetermined"}
+    return concrete if concrete else {"undetermined"}
+
+
+def classify_citation_context(paragraph_text: str, case_ref: str) -> str:
+    """Deterministically summarize how a judgment paragraph cites `case_ref`.
+
+    Scopes cue matching per sentence so neither distinct cases nor repeated mentions of
+    the same case silently overwrite one another.
+    Returns one of: `"party_submission"`, `"distinguished"`, `"applied"`, `"mixed"`, `"undetermined"`.
+    When multiple distinct concrete functions appear for the same `case_ref` within one
+    paragraph, returns `"mixed"` instead of dropping any function; use
+    `classify_citation_occurrences` / `classify_citation_functions` for lossless per-occurrence labels.
+    """
+    fns = classify_citation_functions(paragraph_text, case_ref)
+    if len(fns) == 1:
+        return next(iter(fns))
+    return "mixed"
+
+
 def verify_citation_context_classifier() -> list[str]:
-    """Deterministic self-test verifying all four citation-context labels and multi-case sentence scoping."""
+    """Deterministic self-test verifying all citation-context labels, multi-case scoping,
+    and same-precedent multi-function preservation (same paragraph forward/reverse & separate paragraphs)."""
     multi_case_para = (
         "The Court reiterates the principles set out in Morice v. France [GC], § 125. "
         "Unlike in Delfi AS v. Estonia [GC], the present case must be distinguished because the portal was non-commercial. "
@@ -162,6 +223,97 @@ def verify_citation_context_classifier() -> list[str]:
             errs.append(f"classify_citation_context({ref!r}): expected {expected!r}, got {got!r}")
     if classify_citation_context("The Court reiterates this principle.", "Morice v. France") != "undetermined":
         errs.append("classify_citation_context must return 'undetermined' when case_ref is absent")
+    if classify_citation_occurrences("The Court reiterates this principle.", "Morice v. France") != []:
+        errs.append("classify_citation_occurrences must return [] when case_ref is absent")
+
+    # Same precedent, two distinct functions (party_submission + applied):
+    # 1) Same paragraph, forward order
+    # 2) Same paragraph, reverse order
+    # 3) Two separate paragraphs
+    sent_party = "The applicant relied on Morice v. France [GC]."
+    sent_court = "The Court applied the principles set out in Morice v. France [GC] to the present case."
+    para_fwd = f"{sent_party} {sent_court}"
+    para_rev = f"{sent_court} {sent_party}"
+
+    occ_fwd = classify_citation_occurrences(para_fwd, "Morice v. France")
+    occ_rev = classify_citation_occurrences(para_rev, "Morice v. France")
+    occ_sep = (
+        classify_citation_occurrences(sent_party, "Morice v. France")
+        + classify_citation_occurrences(sent_court, "Morice v. France")
+    )
+    if occ_fwd != ["party_submission", "applied"]:
+        errs.append(f"Same-paragraph forward occurrences mismatch: got {occ_fwd!r}")
+    if occ_rev != ["applied", "party_submission"]:
+        errs.append(f"Same-paragraph reverse occurrences mismatch: got {occ_rev!r}")
+    if occ_sep != ["party_submission", "applied"]:
+        errs.append(f"Separate-paragraph occurrences mismatch: got {occ_sep!r}")
+    if classify_citation_functions(para_fwd, "Morice v. France") != {"party_submission", "applied"}:
+        errs.append("Same-paragraph forward functions failed to preserve both party_submission and applied")
+    if classify_citation_functions(para_rev, "Morice v. France") != {"party_submission", "applied"}:
+        errs.append("Same-paragraph reverse functions failed to preserve both party_submission and applied")
+    if classify_citation_context(para_fwd, "Morice v. France") != "mixed":
+        errs.append("classify_citation_context(para_fwd) must return 'mixed' rather than dropping 'applied'")
+    if classify_citation_context(para_rev, "Morice v. France") != "mixed":
+        errs.append("classify_citation_context(para_rev) must return 'mixed' rather than dropping 'applied'")
+
+    # All three layouts must produce identical ranking counts (applied=1, party_submission=1, totalMentions=2)
+    rank_fwd = rank_topic_applied_precedents(
+        [{"citingCaseId": "J1", "citedCaseId": "MORICE", "topicArticle": "Art.10", "citationFunctions": occ_fwd}],
+        "Art.10",
+    )
+    rank_rev = rank_topic_applied_precedents(
+        [{"citingCaseId": "J1", "citedCaseId": "MORICE", "topicArticle": "Art.10", "citationFunctions": occ_rev}],
+        "Art.10",
+    )
+    rank_sep = rank_topic_applied_precedents(
+        [
+            {"citingCaseId": "J1", "citedCaseId": "MORICE", "topicArticle": "Art.10", "citationFunctions": classify_citation_occurrences(sent_party, "Morice v. France")},
+            {"citingCaseId": "J1", "citedCaseId": "MORICE", "topicArticle": "Art.10", "citationFunctions": classify_citation_occurrences(sent_court, "Morice v. France")},
+        ],
+        "Art.10",
+    )
+    expected_rank = [{
+        "citedCaseId": "MORICE",
+        "appliedJudgmentCount": 1,
+        "distinguishedJudgmentCount": 0,
+        "partySubmissionJudgmentCount": 1,
+        "totalMentions": 2,
+    }]
+    for label, got_rank in (("forward", rank_fwd), ("reverse", rank_rev), ("separate", rank_sep)):
+        if got_rank != expected_rank:
+            errs.append(f"Multi-function ranking ({label}) mismatch: expected {expected_rank}, got {got_rank}")
+    rank_empty = rank_topic_applied_precedents(
+        [{"citingCaseId": "J1", "citedCaseId": "GHOST", "topicArticle": "Art.10", "citationFunctions": []}],
+        "Art.10",
+    )
+    if rank_empty != []:
+        errs.append(f"Empty citationFunctions must not create ghost entries: got {rank_empty}")
+
+    # Contrastive single-sentence comma+conjunction clause separation (distinct & same precedent)
+    contrast_diff = "The applicant relied on Alpha v. Beta, but the Court applied Gamma v. Delta."
+    if classify_citation_context(contrast_diff, "Alpha v. Beta") != "party_submission":
+        errs.append("Contrastive clause failed on Alpha v. Beta")
+    if classify_citation_context(contrast_diff, "Gamma v. Delta") != "applied":
+        errs.append("Contrastive clause leaked party_submission into Gamma v. Delta")
+    contrast_same = "The applicant relied on Alpha v. Beta, but the Court applied Alpha v. Beta."
+    if classify_citation_occurrences(contrast_same, "Alpha v. Beta") != ["party_submission", "applied"]:
+        errs.append("Contrastive same-precedent sentence dropped applied function")
+    if classify_citation_context(contrast_same, "Alpha v. Beta") != "mixed":
+        errs.append("Contrastive same-precedent sentence must summarize as 'mixed'")
+
+    # Token-boundary matching: substring inside another case name must NOT match
+    if classify_citation_occurrences("The Court applied NotAlpha v. Beta.", "Alpha v. Beta") != []:
+        errs.append("Token-boundary violation: NotAlpha v. Beta falsely matched Alpha v. Beta")
+    if classify_citation_context("The Court applied NotAlpha v. Beta.", "Alpha v. Beta") != "undetermined":
+        errs.append("Token-boundary violation: context should be undetermined for NotAlpha v. Beta")
+    if classify_citation_occurrences("The Court applied Alpha v. Betaland.", "Alpha v. Beta") != []:
+        errs.append("Token-boundary violation: Alpha v. Betaland falsely matched Alpha v. Beta")
+
+    # Repeated identical occurrence inside one clause counts exact occurrence count
+    dup_clause = "The Court applied Alpha v. Beta and reiterated Alpha v. Beta."
+    if classify_citation_occurrences(dup_clause, "Alpha v. Beta") != ["applied", "applied"]:
+        errs.append("Repeated mention inside single clause must yield 2 occurrences")
+
     errs.extend(_self_test_version_and_topic_ranking())
     return errs
 
@@ -193,17 +345,27 @@ def resolve_same_application_version(
 
 
 def rank_topic_applied_precedents(
-    citations: list[dict[str, str]],
+    citations: list[dict[str, Any]],
     topic_article: str,
 ) -> list[dict[str, Any]]:
     """Rank cited precedents strictly by how many distinct citing judgments in `topic_article`
-    had the Court APPLY (`citationFunction == 'applied'`) the precedent — separating court
-    application from mere party submissions or distinguished mentions. Strictly informational;
+    had the Court APPLY (`citationFunction == 'applied'` or `'applied'` in `citationFunctions`)
+    the precedent — separating court application from mere party submissions or distinguished
+    mentions without dropping co-occurring functions in the same paragraph. Strictly informational;
     never alters institutional binding hierarchy (`Echr.Core.Authority`)."""
     stats: dict[str, dict[str, Any]] = {}
     for row in citations:
         if row.get("topicArticle") != topic_article:
             continue
+        if "citationFunctions" in row:
+            raw_fns = row["citationFunctions"]
+            if not isinstance(raw_fns, (list, tuple, set)):
+                raise ValueError(f"citationFunctions must be a sequence/set, got {type(raw_fns).__name__}")
+            fns = list(raw_fns)
+            if not fns:
+                continue
+        else:
+            fns = [row.get("citationFunction", "undetermined")]
         pid = row["citedCaseId"]
         entry = stats.setdefault(
             pid,
@@ -216,17 +378,17 @@ def rank_topic_applied_precedents(
                 "totalMentions": 0,
             },
         )
-        entry["totalMentions"] += 1
         citing_id = row["citingCaseId"]
-        fn = row.get("citationFunction", "undetermined")
-        if fn == "applied":
-            entry["appliedJudgments"].add(citing_id)
-        elif fn == "distinguished":
-            entry["distinguishedJudgments"].add(citing_id)
-        elif fn == "party_submission":
-            entry["partySubmissionJudgments"].add(citing_id)
-        else:
-            entry["undeterminedJudgments"].add(citing_id)
+        entry["totalMentions"] += len(fns)
+        for fn in fns:
+            if fn == "applied":
+                entry["appliedJudgments"].add(citing_id)
+            elif fn == "distinguished":
+                entry["distinguishedJudgments"].add(citing_id)
+            elif fn == "party_submission":
+                entry["partySubmissionJudgments"].add(citing_id)
+            else:
+                entry["undeterminedJudgments"].add(citing_id)
 
     ranked = [
         {
