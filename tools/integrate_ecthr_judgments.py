@@ -27,9 +27,12 @@ License boundary:
 from __future__ import annotations
 
 import argparse
+from decimal import Decimal, localcontext
 import hashlib
 import json
+import math
 import re
+import subprocess
 import sys
 import unicodedata
 import urllib.request
@@ -328,8 +331,17 @@ _SPEAKER_THIRD_PARTY_RE = re.compile(
     r"in\s+the\s+third[- ]party(?:\s+intervener(?:s)?)?(?:'s|s')\s+(?:submission|view))\b",
     re.I,
 )
+_SPEAKER_DOMESTIC_COURT_RE = re.compile(
+    r"\b(?:the\s+(?:domestic|national|supreme|constitutional|regional|district|municipal|administrative|first[- ]instance|appellate|trial)\s+courts?|"
+    r"the\s+court\s+of\s+(?:appeal|cassation|first\s+instance))\b",
+    re.I,
+)
 _SPEAKER_COURT_RE = re.compile(
-    r"\bthe\s+(?:court|grand\s+chamber|chamber|commission)\b",
+    r"\bthe\s+(?:grand\s+chamber|chamber|commission|court(?!\s+of\s+(?:appeal|cassation|first\s+instance)\b))\b",
+    re.I,
+)
+_SPEAKER_COURT_SUBJECT_RE = re.compile(
+    r"\bthe\s+(?:grand\s+chamber|chamber|commission|court(?!\s+of\s+(?:appeal|cassation|first\s+instance)\b))(?!'s\b|\u2019s\b)\b",
     re.I,
 )
 _STANDALONE_CITE_START_RE = re.compile(
@@ -422,9 +434,9 @@ def classify_judgment_section_header(header_text: str) -> str | None:
 
 
 def detect_clause_speaker(clause: str, *, section_hint: str | None = None) -> str:
-    """Attribute the speaker of a clause (`court`, `government`, `applicant`, `third_party`, or
-    `unknown`). Explicit clause-level speaker cues ALWAYS take precedence over `section_hint`,
-    and `section_hint` never directly assigns a citation function."""
+    """Attribute the speaker of a clause (`court`, `government`, `applicant`, `third_party`,
+    `domestic_court`, or `unknown`). Explicit clause-level speaker cues ALWAYS take precedence
+    over `section_hint`, and `section_hint` never directly assigns a citation function."""
     norm = _normalize_legal_text(clause)
     if _SPEAKER_GOVERNMENT_RE.search(norm):
         return "government"
@@ -432,6 +444,12 @@ def detect_clause_speaker(clause: str, *, section_hint: str | None = None) -> st
         return "applicant"
     if _SPEAKER_THIRD_PARTY_RE.search(norm):
         return "third_party"
+    m_dom = _SPEAKER_DOMESTIC_COURT_RE.search(norm)
+    m_court_subj = _SPEAKER_COURT_SUBJECT_RE.search(norm)
+    if m_dom is not None:
+        if m_court_subj is not None and m_court_subj.start() < m_dom.start():
+            return "court"
+        return "domestic_court"
     if _SPEAKER_COURT_RE.search(norm):
         return "court"
     sec = classify_judgment_section_header(section_hint) if section_hint else None
@@ -1152,6 +1170,16 @@ def _find_best_clause_index_for_norm_span(
     return best_idx
 
 
+def _has_visible_non_whitespace_text(s: str) -> bool:
+    """Return True iff `s` contains at least one visible character outside Unicode whitespace
+    (`str.isspace()` / `Zs`/`Zl`/`Zp`) and invisible control/format characters (`Cc`/`Cf`,
+    including U+200B zero-width space and U+FEFF BOM)."""
+    return any(
+        (not ch.isspace()) and unicodedata.category(ch) not in ("Cc", "Cf", "Zl", "Zp", "Zs")
+        for ch in s
+    )
+
+
 def classify_citation_span_at(
     paragraph_text: str,
     span_start: int,
@@ -1166,6 +1194,8 @@ def classify_citation_span_at(
     with separate `speaker`, normalized `section`, `contextSource`, and `reasonCode`."""
     if span_start < 0 or span_end <= span_start or span_end > len(paragraph_text):
         raise ValueError(f"Invalid span ({span_start}, {span_end}) for text length {len(paragraph_text)}")
+    if not _has_visible_non_whitespace_text(paragraph_text[span_start:span_end]):
+        raise ValueError(f"Citation span ({span_start}, {span_end}) contains only whitespace or invisible characters")
     norm_section = classify_judgment_section_header(section_hint) if section_hint else None
     empty_res = {
         "start": span_start,
@@ -1561,6 +1591,520 @@ def classify_citation_context(paragraph_text: str, case_ref: str) -> str:
     if len(fns) == 1:
         return next(iter(fns))
     return "mixed"
+
+
+# ---------------------------------------------------------------------------
+# Layer 2 Calibrated Fusion & Selective Abstention (Strictly Non-Kernel Metadata)
+# ---------------------------------------------------------------------------
+# Probabilistic Layer 2 predictions are empirical citation-context metadata only;
+# they NEVER enter Lean 4 kernel proofs or alter Echr.Core.Authority hierarchy.
+
+LAYER2_POLARITIES: tuple[str, ...] = ("Negative", "Neutral", "Positive")
+_LAYER2_POLARITY_SET: frozenset[str] = frozenset(LAYER2_POLARITIES)
+DEFAULT_CLASS_THRESHOLDS: dict[str, float] = {
+    "Negative": 0.70,
+    "Neutral": 0.72,
+    "Positive": 0.65,
+}
+DEFAULT_LAYER1_OVERRIDE_CEILING: float = 0.80
+_PROB_SUM_TOL: float = 1e-4
+_PROB_SUM_TOL_DEC: Decimal = Decimal("0.0001")
+_TIE_TOL: float = 1e-9
+_TIE_TOL_DEC: Decimal = Decimal("1E-9")
+
+_VALID_L1_SUBFUNCTIONS_BY_FN: dict[str, frozenset[str]] = {
+    "applied": frozenset({"general_principle", "applied_to_facts", "followed"}),
+    "distinguished": frozenset({"distinguished", "not_followed", "overruled"}),
+    "party_submission": frozenset({"party_submission"}),
+    "undetermined": frozenset({"undetermined"}),
+}
+_VALID_L1_SPEAKERS: frozenset[str] = frozenset(
+    {"court", "applicant", "government", "third_party", "domestic_court", "unknown"}
+)
+_NON_STRASBOURG_SPEAKERS: frozenset[str] = frozenset(
+    {"applicant", "government", "third_party", "domestic_court"}
+)
+_ALLOWED_L2_KEYS: frozenset[str] = frozenset(
+    {"modelId", "calibrated", "probabilities", "temperature", "calibrationEce"}
+)
+_REQUIRED_L2_KEYS: frozenset[str] = frozenset({"modelId", "calibrated", "probabilities"})
+_ALLOWED_FUSE_STDIN_KEYS: frozenset[str] = frozenset(
+    {
+        "paragraphText",
+        "spanStart",
+        "spanEnd",
+        "sectionHint",
+        "prevSentence",
+        "nextSentence",
+        "layer2Prediction",
+        "classThresholds",
+        "minMargin",
+        "layer1OverrideCeiling",
+        "requireCalibrated",
+    }
+)
+
+
+def _require_finite_number(
+    val: Any,
+    name: str,
+    *,
+    lo: float | None = None,
+    hi: float | None = None,
+    strict_gt: float | None = None,
+) -> float:
+    if isinstance(val, bool) or not isinstance(val, (int, float)):
+        raise ValueError(f"{name} must be a finite number, got {type(val).__name__}")
+    f = float(val)
+    if not math.isfinite(f):
+        raise ValueError(f"{name} must be finite, got {val!r}")
+    if strict_gt is not None and not (f > strict_gt):
+        raise ValueError(f"{name} must be > {strict_gt}, got {f}")
+    if lo is not None and f < lo:
+        raise ValueError(f"{name} must be >= {lo}, got {f}")
+    if hi is not None and f > hi:
+        raise ValueError(f"{name} must be <= {hi}, got {f}")
+    return f
+
+
+def apply_temperature_scaling(
+    logits: dict[str, float],
+    temperature: float = 1.0,
+) -> dict[str, float]:
+    """Convert raw 3-class citation-polarity logits into calibrated probabilities via
+    exact high-precision `Decimal` temperature scaling (`softmax((logits - max(logits)) / T)`).
+    Uses extended-exponent `Decimal` arithmetic before exponentiation so neither large-range
+    subtraction (`1e308 - (-1e308)`) nor tiny positive temperatures (`1e-303`) overflow."""
+    if not isinstance(logits, dict):
+        raise ValueError(f"logits must be a dict, got {type(logits).__name__}")
+    if set(logits.keys()) != _LAYER2_POLARITY_SET:
+        raise ValueError(
+            f"logits keys must be exactly {sorted(_LAYER2_POLARITY_SET)}, got {sorted(logits.keys())}"
+        )
+    temp_f = _require_finite_number(temperature, "temperature", strict_gt=0.0)
+    raw_f = {k: _require_finite_number(logits[k], f"logits[{k!r}]") for k in LAYER2_POLARITIES}
+    with localcontext() as ctx:
+        ctx.prec = 50
+        d_temp = Decimal(str(temp_f))
+        d_raw = {k: Decimal(str(raw_f[k])) for k in LAYER2_POLARITIES}
+        d_max = max(d_raw.values())
+        d_exps: dict[str, Decimal] = {}
+        for k in LAYER2_POLARITIES:
+            d_z = (d_raw[k] - d_max) / d_temp
+            if d_z < Decimal("-750"):
+                d_exps[k] = Decimal("0")
+            else:
+                d_exps[k] = d_z.exp()
+        d_total = sum(d_exps.values(), Decimal("0"))
+        if d_total <= Decimal("0") or not d_total.is_finite():
+            raise ValueError("apply_temperature_scaling produced non-finite normalization total")
+        out = {k: float(d_exps[k] / d_total) for k in LAYER2_POLARITIES}
+    if not all(math.isfinite(v) for v in out.values()):
+        raise ValueError(f"apply_temperature_scaling produced non-finite probability: {out!r}")
+    return out
+
+
+def _validate_layer2_prediction_internal(pred: dict[str, Any]) -> tuple[dict[str, Any], Decimal, Decimal]:
+    if not isinstance(pred, dict):
+        raise ValueError(f"layer2_prediction must be a dict, got {type(pred).__name__}")
+    keys = set(pred.keys())
+    extra = sorted(keys - _ALLOWED_L2_KEYS)
+    missing = sorted(_REQUIRED_L2_KEYS - keys)
+    if extra:
+        raise ValueError(f"layer2_prediction has unexpected extra key(s): {extra}")
+    if missing:
+        raise ValueError(f"layer2_prediction missing required key(s): {missing}")
+
+    raw_mid = pred["modelId"]
+    if not isinstance(raw_mid, str) or not raw_mid.strip():
+        raise ValueError("layer2_prediction.modelId must be a non-empty string")
+    model_id = raw_mid.strip()
+
+    calibrated = pred["calibrated"]
+    if not isinstance(calibrated, bool):
+        raise ValueError(f"layer2_prediction.calibrated must be a bool, got {type(calibrated).__name__}")
+
+    temp_val: float | None = None
+    if "temperature" in pred:
+        temp_val = _require_finite_number(pred["temperature"], "layer2_prediction.temperature", strict_gt=0.0)
+
+    ece_val: float | None = None
+    if "calibrationEce" in pred:
+        ece_val = _require_finite_number(pred["calibrationEce"], "layer2_prediction.calibrationEce", lo=0.0, hi=1.0)
+
+    raw_probs = pred["probabilities"]
+    if not isinstance(raw_probs, dict):
+        raise ValueError(f"layer2_prediction.probabilities must be a dict, got {type(raw_probs).__name__}")
+    if set(raw_probs.keys()) != _LAYER2_POLARITY_SET:
+        raise ValueError(
+            f"layer2_prediction.probabilities keys must be exactly {sorted(_LAYER2_POLARITY_SET)}, "
+            f"got {sorted(raw_probs.keys())}"
+        )
+    checked_probs = {
+        k: _require_finite_number(raw_probs[k], f"layer2_prediction.probabilities[{k!r}]", lo=0.0, hi=1.0)
+        for k in LAYER2_POLARITIES
+    }
+    with localcontext() as ctx:
+        ctx.prec = 50
+        d_checked = {k: Decimal(str(checked_probs[k])) for k in LAYER2_POLARITIES}
+        d_sum = sum(d_checked.values(), Decimal("0"))
+        if abs(d_sum - Decimal("1")) > _PROB_SUM_TOL_DEC:
+            raise ValueError(f"layer2_prediction.probabilities must sum to 1.0 (±{_PROB_SUM_TOL}), got {float(d_sum):.6f}")
+        d_probs = d_checked if d_sum == Decimal("1") else {k: d_checked[k] / d_sum for k in LAYER2_POLARITIES}
+        ranked_d = sorted(d_probs.items(), key=lambda kv: (-kv[1], kv[0]))
+        top1_label, d_top1 = ranked_d[0]
+        top2_label, d_top2 = ranked_d[1]
+        d_margin = max(Decimal("0"), d_top1 - d_top2)
+        is_tie = d_margin <= _TIE_TOL_DEC
+        probs = {k: float(d_probs[k]) for k in LAYER2_POLARITIES}
+        top1_prob = float(d_top1)
+        top2_prob = float(d_top2)
+        margin = float(d_margin)
+    entropy = -sum(p * math.log(p) for p in probs.values() if p > 0.0)
+    public = {
+        "modelId": model_id,
+        "calibrated": calibrated,
+        "temperature": temp_val,
+        "calibrationEce": ece_val,
+        "probabilities": probs,
+        "top1Label": None if is_tie else top1_label,
+        "top1Prob": top1_prob,
+        "top2Label": None if is_tie else top2_label,
+        "top2Prob": top2_prob,
+        "margin": margin,
+        "isTie": is_tie,
+        "entropy": round(entropy, 6),
+    }
+    return public, d_top1, d_margin
+
+
+def validate_layer2_prediction(pred: dict[str, Any]) -> dict[str, Any]:
+    """Fail-closed validator for an external Layer 2 probabilistic citation-context prediction.
+
+    Requires exact allowlisted keys (`modelId`, `calibrated`, `probabilities`, optional
+    `temperature` and `calibrationEce`), exact 3-class simplex (`Negative`, `Neutral`,
+    `Positive`) with finite non-bool probabilities in `[0, 1]` whose exact decimal sum lies
+    within `1.0 ± 1e-4` (normalized in high-precision `Decimal` to unit sum within float64
+    precision `±1e-15`). Ties within exact `Decimal("1E-9")` set `isTie=True` and
+    `top1Label=None` rather than breaking ties arbitrarily. Returns a JSON-serializable dict."""
+    public, _, _ = _validate_layer2_prediction_internal(pred)
+    return public
+
+
+def layer1_polarity_prior(layer1_result: dict[str, Any]) -> dict[str, Any]:
+    """Map a deterministic Layer 1 `classify_citation_span_at` / `classify_citation_spans`
+    result to a structured polarity prior, activating `isHighPrecisionLock` STRICTLY ONLY when
+    `speaker == "court"` (explicit ECtHR clause speaker or court-assessment section hint) and
+    `subFunction` is judicial distinguishing (`distinguished`, `not_followed`, `overruled`) or
+    explicit judicial following (`followed`). Unknown, missing, party, and domestic-court
+    speakers NEVER activate a high-precision lock."""
+    if not isinstance(layer1_result, dict):
+        raise ValueError(f"layer1_result must be a dict, got {type(layer1_result).__name__}")
+    fn = layer1_result.get("function")
+    if not isinstance(fn, str) or fn not in _VALID_L1_SUBFUNCTIONS_BY_FN:
+        raise ValueError(f"Invalid layer1_result.function: {fn!r}")
+    sub = layer1_result.get("subFunction")
+    if not isinstance(sub, str) or sub not in _VALID_L1_SUBFUNCTIONS_BY_FN[fn]:
+        raise ValueError(f"Inconsistent layer1_result (function={fn!r}, subFunction={sub!r})")
+    speaker = layer1_result.get("speaker", "unknown")
+    if not isinstance(speaker, str) or speaker not in _VALID_L1_SPEAKERS:
+        raise ValueError(f"Invalid layer1_result.speaker: {speaker!r}")
+
+    is_strasbourg_court = speaker == "court"
+    is_non_strasbourg = speaker in _NON_STRASBOURG_SPEAKERS
+    if is_strasbourg_court and fn == "distinguished":
+        if sub == "overruled":
+            return {"polarity": "Negative", "isHighPrecisionLock": True, "priorConfidence": 0.85, "function": fn, "subFunction": sub, "speaker": speaker}
+        return {"polarity": "Negative", "isHighPrecisionLock": True, "priorConfidence": 0.82, "function": fn, "subFunction": sub, "speaker": speaker}
+    if is_strasbourg_court and fn == "applied" and sub == "followed":
+        return {"polarity": "Positive", "isHighPrecisionLock": True, "priorConfidence": 0.89, "function": fn, "subFunction": sub, "speaker": speaker}
+    if is_strasbourg_court and fn == "applied" and sub == "applied_to_facts":
+        return {"polarity": "Positive", "isHighPrecisionLock": False, "priorConfidence": 0.56, "function": fn, "subFunction": sub, "speaker": speaker}
+    if is_strasbourg_court and fn == "applied" and sub == "general_principle":
+        return {"polarity": "Neutral", "isHighPrecisionLock": False, "priorConfidence": 0.64, "function": fn, "subFunction": sub, "speaker": speaker}
+    if fn == "party_submission" or is_non_strasbourg:
+        return {"polarity": "Neutral", "isHighPrecisionLock": False, "priorConfidence": 0.58, "function": fn, "subFunction": sub, "speaker": speaker}
+    return {"polarity": None, "isHighPrecisionLock": False, "priorConfidence": 0.0, "function": fn, "subFunction": sub, "speaker": speaker}
+
+
+def _validate_class_thresholds(class_thresholds: dict[str, float] | None) -> dict[str, float]:
+    if class_thresholds is None:
+        return dict(DEFAULT_CLASS_THRESHOLDS)
+    if not isinstance(class_thresholds, dict):
+        raise ValueError(f"class_thresholds must be a dict, got {type(class_thresholds).__name__}")
+    if set(class_thresholds.keys()) != _LAYER2_POLARITY_SET:
+        raise ValueError(
+            f"class_thresholds keys must be exactly {sorted(_LAYER2_POLARITY_SET)}, "
+            f"got {sorted(class_thresholds.keys())}"
+        )
+    return {
+        k: _require_finite_number(class_thresholds[k], f"class_thresholds[{k!r}]", lo=0.0, hi=1.0)
+        for k in LAYER2_POLARITIES
+    }
+
+
+def fuse_citation_context(
+    layer1_result: dict[str, Any],
+    layer2_prediction: dict[str, Any] | None = None,
+    *,
+    class_thresholds: dict[str, float] | None = None,
+    min_margin: float = 0.0,
+    layer1_override_ceiling: float = DEFAULT_LAYER1_OVERRIDE_CEILING,
+    require_calibrated: bool = True,
+) -> dict[str, Any]:
+    """Fuse deterministic Layer 1 citation metadata with an optional calibrated Layer 2
+    probabilistic classifier under per-class selective abstention.
+
+    Policy & invariants:
+      - Strictly non-kernel metadata (`nonKernelMetadata: True`); never alters Lean 4 proofs.
+      - High-precision Layer 1 locks activate STRICTLY ONLY when `speaker == "court"` and
+        `subFunction` is `distinguished`/`not_followed`/`overruled` (`Negative`) or `followed`
+        (`Positive`) — never for unknown, missing, party, or domestic-court speakers — and govern
+        when Layer 2 is absent, tied, uncalibrated (under `require_calibrated=True`), or has
+        `top1Prob < layer1_override_ceiling`. `layer1_rule` confidence stays strictly fixed at
+        `l1_prior["priorConfidence"]` (never inflated by Layer 2 probabilities).
+      - Even when a Layer 1 lock is active, caller-supplied `class_thresholds` are strictly
+        enforced (never bypassed).
+      - `min_margin` applies to probabilistic Layer 2 decisions (`top1Prob - top2Prob < min_margin`
+        abstains); exact Layer 2 ties always abstain unless resolved by a Layer 1 lock.
+      - Uncalibrated Layer 2 outputs fail closed when `require_calibrated=True`, and emit
+        `provenance="layer2_uncalibrated"` (never `"layer2_calibrated"`) when `require_calibrated=False`.
+      - Invariant: `abstained == (polarity == "abstain") == (provenance == "abstain")`.
+    """
+    thresholds = _validate_class_thresholds(class_thresholds)
+    min_m = _require_finite_number(min_margin, "min_margin", lo=0.0, hi=1.0)
+    l1_ceil = _require_finite_number(layer1_override_ceiling, "layer1_override_ceiling", lo=0.0, hi=1.0)
+    if not isinstance(require_calibrated, bool):
+        raise ValueError(f"require_calibrated must be a bool, got {type(require_calibrated).__name__}")
+
+    l1_prior = layer1_polarity_prior(layer1_result)
+    l2: dict[str, Any] | None = None
+    d_l2_top1: Decimal | None = None
+    d_l2_margin: Decimal | None = None
+    if layer2_prediction is not None:
+        l2, d_l2_top1, d_l2_margin = _validate_layer2_prediction_internal(layer2_prediction)
+
+    def _emit(
+        *,
+        polarity: str,
+        confidence: float,
+        provenance: str,
+        abstention_reason: str | None,
+        l1_lock_active: bool,
+        l2_ignored_reason: str | None = None,
+    ) -> dict[str, Any]:
+        abstained = provenance == "abstain"
+        return {
+            "polarity": polarity,
+            "confidence": confidence,
+            "provenance": provenance,
+            "abstained": abstained,
+            "abstentionReason": abstention_reason,
+            "layer1LockEligible": l1_prior["isHighPrecisionLock"],
+            "layer1LockActive": l1_lock_active,
+            "layer1Function": l1_prior["function"],
+            "layer1SubFunction": l1_prior["subFunction"],
+            "layer1Speaker": l1_prior["speaker"],
+            "layer2ModelId": l2["modelId"] if l2 is not None else None,
+            "layer2Calibrated": l2["calibrated"] if l2 is not None else None,
+            "layer2Margin": l2["margin"] if l2 is not None else None,
+            "layer2IgnoredReason": l2_ignored_reason,
+            "classThresholds": thresholds,
+            "nonKernelMetadata": True,
+        }
+
+    # Case 1: No Layer 2 prediction supplied
+    if l2 is None:
+        if l1_prior["isHighPrecisionLock"]:
+            pol = l1_prior["polarity"]
+            conf = l1_prior["priorConfidence"]
+            if conf >= thresholds[pol]:
+                return _emit(polarity=pol, confidence=conf, provenance="layer1_rule", abstention_reason=None, l1_lock_active=True)
+            return _emit(polarity="abstain", confidence=conf, provenance="abstain", abstention_reason="below_class_threshold", l1_lock_active=False)
+        return _emit(
+            polarity="abstain",
+            confidence=l1_prior["priorConfidence"],
+            provenance="abstain",
+            abstention_reason="no_layer2_and_no_high_precision_rule",
+            l1_lock_active=False,
+        )
+
+    # Case 2: Uncalibrated Layer 2 rejected under require_calibrated=True
+    if require_calibrated and not l2["calibrated"]:
+        if l1_prior["isHighPrecisionLock"]:
+            pol = l1_prior["polarity"]
+            conf = l1_prior["priorConfidence"]
+            if conf >= thresholds[pol]:
+                return _emit(
+                    polarity=pol,
+                    confidence=conf,
+                    provenance="layer1_rule",
+                    abstention_reason=None,
+                    l1_lock_active=True,
+                    l2_ignored_reason="uncalibrated_layer2",
+                )
+            return _emit(
+                polarity="abstain",
+                confidence=conf,
+                provenance="abstain",
+                abstention_reason="below_class_threshold",
+                l1_lock_active=False,
+                l2_ignored_reason="uncalibrated_layer2",
+            )
+        return _emit(
+            polarity="abstain",
+            confidence=l1_prior["priorConfidence"],
+            provenance="abstain",
+            abstention_reason="uncalibrated_layer2",
+            l1_lock_active=False,
+            l2_ignored_reason="uncalibrated_layer2",
+        )
+
+    # Case 3: High-precision Layer 1 lock governs when Layer 2 is tied or below override ceiling.
+    # Confidence stays strictly at `l1_prior["priorConfidence"]` (never boosted by Layer 2
+    # probabilities) so `layer1_rule` never leaks or launders Layer 2 scores past caller gates.
+    assert d_l2_top1 is not None and d_l2_margin is not None
+    d_l1_ceil = Decimal(str(l1_ceil))
+    if l1_prior["isHighPrecisionLock"] and (l2["isTie"] or d_l2_top1 < d_l1_ceil):
+        pol = l1_prior["polarity"]
+        conf = l1_prior["priorConfidence"]
+        if Decimal(str(conf)) >= Decimal(str(thresholds[pol])):
+            return _emit(polarity=pol, confidence=conf, provenance="layer1_rule", abstention_reason=None, l1_lock_active=True)
+        return _emit(polarity="abstain", confidence=conf, provenance="abstain", abstention_reason="below_class_threshold", l1_lock_active=False)
+
+    # Case 4: Layer 2 decides (fail closed on exact tie, class threshold, or margin gate)
+    if l2["isTie"]:
+        return _emit(
+            polarity="abstain",
+            confidence=l2["top1Prob"],
+            provenance="abstain",
+            abstention_reason="layer2_probability_tie",
+            l1_lock_active=False,
+        )
+    pol = l2["top1Label"]
+    conf = l2["top1Prob"]
+    if d_l2_top1 < Decimal(str(thresholds[pol])):
+        return _emit(
+            polarity="abstain",
+            confidence=conf,
+            provenance="abstain",
+            abstention_reason="below_class_threshold",
+            l1_lock_active=False,
+        )
+    if d_l2_margin < Decimal(str(min_m)):
+        return _emit(
+            polarity="abstain",
+            confidence=conf,
+            provenance="abstain",
+            abstention_reason="below_min_margin",
+            l1_lock_active=False,
+        )
+    l2_prov = "layer2_calibrated" if l2["calibrated"] else "layer2_uncalibrated"
+    return _emit(polarity=pol, confidence=conf, provenance=l2_prov, abstention_reason=None, l1_lock_active=False)
+
+
+def compute_expected_calibration_error(
+    predictions: Sequence[dict[str, Any]],
+    gold_labels: Sequence[str],
+    *,
+    n_bins: int = 10,
+) -> float:
+    """Compute standard equal-width Expected Calibration Error (ECE) over `[0, 1]` using
+    only Python stdlib. Requires ordered `list`/`tuple` inputs (rejecting unordered sets/dicts
+    and one-shot iterators), validates every prediction via `validate_layer2_prediction`, and
+    counts top-1 ties as incorrect (`0.0`) rather than arbitrarily breaking ties."""
+    if isinstance(n_bins, bool) or not isinstance(n_bins, int) or n_bins < 1:
+        raise ValueError(f"n_bins must be a positive int, got {n_bins!r}")
+    if not isinstance(predictions, (list, tuple)):
+        raise ValueError(f"predictions must be a list or tuple, got {type(predictions).__name__}")
+    if not isinstance(gold_labels, (list, tuple)):
+        raise ValueError(f"gold_labels must be a list or tuple, got {type(gold_labels).__name__}")
+    if len(predictions) != len(gold_labels) or len(predictions) == 0:
+        raise ValueError(f"predictions ({len(predictions)}) and gold_labels ({len(gold_labels)}) must be non-empty and equal length")
+    validated = [validate_layer2_prediction(p) for p in predictions]
+    for idx, g in enumerate(gold_labels):
+        if not isinstance(g, str) or g not in _LAYER2_POLARITY_SET:
+            raise ValueError(f"Invalid gold label at index {idx}: {g!r}")
+
+    n = len(validated)
+    ece = 0.0
+    for b in range(n_bins):
+        lo = b / n_bins
+        hi = (b + 1) / n_bins
+        in_bin = [
+            (v["top1Prob"], 0.0 if v["isTie"] else (1.0 if v["top1Label"] == g else 0.0))
+            for v, g in zip(validated, gold_labels)
+            if (v["top1Prob"] >= lo and (v["top1Prob"] < hi if b < n_bins - 1 else v["top1Prob"] <= hi))
+        ]
+        if in_bin:
+            mean_conf = sum(c for c, _ in in_bin) / len(in_bin)
+            mean_acc = sum(a for _, a in in_bin) / len(in_bin)
+            ece += (len(in_bin) / n) * abs(mean_acc - mean_conf)
+    return round(ece, 6)
+
+
+def _strict_json_loads(raw_text: str) -> Any:
+    """Strict JSON parser rejecting duplicate object keys and non-standard NaN/Infinity constants."""
+    def _no_dup_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError(f"Duplicate JSON object key: {k!r}")
+            out[k] = v
+        return out
+
+    def _reject_const(token: str) -> Any:
+        raise ValueError(f"Non-standard JSON constant not allowed: {token!r}")
+
+    return json.loads(raw_text, object_pairs_hook=_no_dup_pairs, parse_constant=_reject_const)
+
+
+def fuse_stdin_payload(payload: Any) -> Any:
+    """Fail-closed decoder for `--fuse-stdin` accepting one JSON request object or a non-empty
+    list of request objects."""
+    def _run_one(obj: Any, idx_label: str) -> dict[str, Any]:
+        if not isinstance(obj, dict):
+            raise ValueError(f"{idx_label}: expected JSON object, got {type(obj).__name__}")
+        keys = set(obj.keys())
+        extra = sorted(keys - _ALLOWED_FUSE_STDIN_KEYS)
+        missing = sorted({"paragraphText", "spanStart", "spanEnd"} - keys)
+        if extra:
+            raise ValueError(f"{idx_label}: unexpected extra key(s): {extra}")
+        if missing:
+            raise ValueError(f"{idx_label}: missing required key(s): {missing}")
+        para = obj["paragraphText"]
+        s = obj["spanStart"]
+        e = obj["spanEnd"]
+        if not isinstance(para, str):
+            raise ValueError(f"{idx_label}: paragraphText must be a string")
+        if isinstance(s, bool) or not isinstance(s, int) or isinstance(e, bool) or not isinstance(e, int):
+            raise ValueError(f"{idx_label}: spanStart and spanEnd must be integers")
+        for opt_str in ("sectionHint", "prevSentence", "nextSentence"):
+            if opt_str in obj and obj[opt_str] is not None and not isinstance(obj[opt_str], str):
+                raise ValueError(f"{idx_label}: {opt_str} must be a string or null")
+        l1 = classify_citation_span_at(
+            para,
+            s,
+            e,
+            section_hint=obj.get("sectionHint"),
+            prev_sentence=obj.get("prevSentence"),
+            next_sentence=obj.get("nextSentence"),
+        )
+        fused = fuse_citation_context(
+            l1,
+            obj.get("layer2Prediction"),
+            class_thresholds=obj.get("classThresholds"),
+            min_margin=obj.get("minMargin", 0.0),
+            layer1_override_ceiling=obj.get("layer1OverrideCeiling", DEFAULT_LAYER1_OVERRIDE_CEILING),
+            require_calibrated=obj.get("requireCalibrated", True),
+        )
+        return {"layer1": l1, "fused": fused}
+
+    if isinstance(payload, list):
+        if not payload:
+            raise ValueError("Input JSON list must be non-empty")
+        return [_run_one(item, f"$[{i}]") for i, item in enumerate(payload)]
+    return _run_one(payload, "$")
 
 
 def verify_citation_context_classifier() -> list[str]:
@@ -2235,6 +2779,276 @@ def _self_test_alias_and_span_resolver() -> list[str]:
         errs.append("(dec.) query must not match non-(dec.) full citation")
     if classify_citation_spans("The Court reiterates Morice v. France (dec.), § 125.", "Morice v. France") != []:
         errs.append("Non-(dec.) query must not match (dec.) full citation")
+
+    # 6. Layer 2 calibrated fusion & selective-abstention self-tests (strictly non-kernel metadata)
+    #    (a) Numerically stable temperature scaling (including extreme logits + tiny positive T)
+    p_scaled = apply_temperature_scaling({"Negative": 2.0, "Neutral": 0.5, "Positive": -1.0}, temperature=1.47)
+    if abs(sum(p_scaled.values()) - 1.0) > 1e-9 or not (p_scaled["Negative"] > p_scaled["Neutral"] > p_scaled["Positive"] > 0.0):
+        errs.append(f"apply_temperature_scaling ordering/sum failed: {p_scaled!r}")
+    for ext_logits, ext_temp in (
+        ({"Negative": 1e4, "Neutral": 0.0, "Positive": -1e4}, 1.0),
+        ({"Negative": 1e6, "Neutral": 0.0, "Positive": -1e6}, 1e-303),
+        ({"Negative": 1e9, "Neutral": 0.0, "Positive": -1e9}, 1e-300),
+    ):
+        p_ext = apply_temperature_scaling(ext_logits, temperature=ext_temp)
+        if not all(math.isfinite(v) for v in p_ext.values()) or abs(p_ext["Negative"] - 1.0) > 1e-9 or abs(sum(p_ext.values()) - 1.0) > 1e-9:
+            errs.append(f"apply_temperature_scaling failed on extreme ({ext_logits!r}, {ext_temp!r}): {p_ext!r}")
+    p_scale_inv_1 = apply_temperature_scaling({"Negative": 1.0, "Neutral": 0.0, "Positive": -1.0}, temperature=1.0)
+    p_scale_inv_big = apply_temperature_scaling({"Negative": 1e308, "Neutral": 0.0, "Positive": -1e308}, temperature=1e308)
+    if any(abs(p_scale_inv_1[k] - p_scale_inv_big[k]) > 1e-12 for k in LAYER2_POLARITIES):
+        errs.append(f"apply_temperature_scaling scale invariance failed at 1e308: {p_scale_inv_big!r} vs {p_scale_inv_1!r}")
+    for bad_logits, bad_temp in (
+        ({"Negative": 1.0, "Neutral": 0.0}, 1.0),
+        ({"Negative": True, "Neutral": 0.0, "Positive": 0.0}, 1.0),
+        ({"Negative": float("nan"), "Neutral": 0.0, "Positive": 0.0}, 1.0),
+        ({"Negative": 1.0, "Neutral": 0.0, "Positive": 0.0}, 0.0),
+        ({"Negative": 1.0, "Neutral": 0.0, "Positive": 0.0}, -1.5),
+        ({"Negative": 1.0, "Neutral": 0.0, "Positive": 0.0}, True),
+    ):
+        try:
+            apply_temperature_scaling(bad_logits, temperature=bad_temp)  # type: ignore[arg-type]
+            errs.append(f"apply_temperature_scaling failed to reject ({bad_logits!r}, {bad_temp!r})")
+        except ValueError:
+            pass
+
+    #    (b) Fail-closed Layer 2 prediction schema validation + decimal boundary/renormalization checks
+    for bad_l2 in (
+        {"modelId": "", "calibrated": True, "probabilities": {"Negative": 0.2, "Neutral": 0.5, "Positive": 0.3}},
+        {"modelId": "m", "calibrated": 1, "probabilities": {"Negative": 0.2, "Neutral": 0.5, "Positive": 0.3}},
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": 0.5, "Neutral": 0.5}},
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": 0.5, "Neutral": 0.5, "Positive": 0.5}},
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": -0.1, "Neutral": 0.6, "Positive": 0.5}},
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": True, "Neutral": 0.0, "Positive": 0.0}},
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": 0.2, "Neutral": 0.5, "Positive": 0.3}, "extra": 1},
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": 0.2, "Neutral": 0.5, "Positive": 0.3}, "temperature": 0.0},
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": 0.2, "Neutral": 0.5, "Positive": 0.3}, "calibrationEce": 1.5},
+    ):
+        try:
+            validate_layer2_prediction(bad_l2)  # type: ignore[arg-type]
+            errs.append(f"validate_layer2_prediction failed to reject {bad_l2!r}")
+        except ValueError:
+            pass
+    v_9999 = validate_layer2_prediction({
+        "modelId": "m",
+        "calibrated": True,
+        "probabilities": {"Negative": 0.3518, "Neutral": 0.0307, "Positive": 0.6174},
+    })
+    json.dumps(v_9999)
+    if abs(sum(v_9999["probabilities"].values()) - 1.0) > 1e-15:
+        errs.append(f"0.9999 simplex must be accepted and normalized within float64 precision: {v_9999!r}")
+    v_near_tie = validate_layer2_prediction({
+        "modelId": "m",
+        "calibrated": True,
+        "probabilities": {"Negative": 0.5, "Neutral": 0.499999999, "Positive": 0.000000001},
+    })
+    if not v_near_tie["isTie"] or v_near_tie["top1Label"] is not None:
+        errs.append(f"1e-9 tie boundary must set isTie=True and top1Label=None: {v_near_tie!r}")
+
+    #    (c) Contradictory Layer 1 (function, subFunction) fails closed & strict speaker=='court' lock guard
+    try:
+        layer1_polarity_prior({"function": "party_submission", "subFunction": "followed", "speaker": "applicant"})
+        errs.append("layer1_polarity_prior failed to reject inconsistent (party_submission, followed)")
+    except ValueError:
+        pass
+    #    Only speaker=='court' may activate a high-precision judicial lock (never unknown/missing/parties/domestic_court)
+    for non_court_spk in ("unknown", "applicant", "government", "third_party", "domestic_court"):
+        ns_prior = layer1_polarity_prior({"function": "distinguished", "subFunction": "distinguished", "speaker": non_court_spk})
+        if ns_prior["isHighPrecisionLock"]:
+            errs.append(f"Speaker {non_court_spk!r} must NEVER activate high-precision judicial lock: {ns_prior!r}")
+    missing_spk_prior = layer1_polarity_prior({"function": "distinguished", "subFunction": "distinguished"})
+    if missing_spk_prior["isHighPrecisionLock"]:
+        errs.append(f"Missing speaker must NEVER activate high-precision judicial lock: {missing_spk_prior!r}")
+    p_dom = "The domestic court found that the present case was distinguishable from the Court’s judgment in Morice v. France."
+    for sh in (None, "The Court's assessment"):
+        l1_dom = classify_citation_span_at(p_dom, p_dom.index("Morice"), p_dom.index("France") + len("France"), section_hint=sh)
+        if l1_dom["speaker"] != "domestic_court":
+            errs.append(f"Domestic court clause mentioning 'the Court's judgment' must attribute speaker='domestic_court' (hint={sh!r}), got {l1_dom!r}")
+        if layer1_polarity_prior(l1_dom)["isHighPrecisionLock"]:
+            errs.append(f"Domestic court clause must NOT activate Strasbourg lock (hint={sh!r}): {l1_dom!r}")
+    p_court_notes_dom = "The Court notes that the domestic court erred in applying Morice v. France."
+    if detect_clause_speaker(p_court_notes_dom) != "court":
+        errs.append("Outer 'The Court notes that the domestic court...' must keep speaker='court'")
+
+    #    (d) Hybrid fusion invariants across real classify_citation_span_at outputs
+    p_dist = "The Court finds that the present case is distinguishable from Delfi AS v. Estonia on the facts."
+    l1_dist = classify_citation_span_at(p_dist, p_dist.index("Delfi"), p_dist.index("Estonia") + len("Estonia"))
+    p_foll = "The Court follows Morice v. France on this point."
+    l1_foll = classify_citation_span_at(p_foll, p_foll.index("Morice"), p_foll.index("France") + len("France"))
+    p_gen = "The Court reiterates the general principles in Handyside v. the United Kingdom."
+    l1_gen = classify_citation_span_at(p_gen, p_gen.index("Handyside"), p_gen.index("Kingdom") + len("Kingdom"))
+    # Whitespace-only & invisible Unicode (U+00A0, U+200B) spans must fail closed in classify_citation_span_at
+    for ws_para, ws_s, ws_e in (
+        (p_foll, 3, 4),
+        ("The Court follows\u00a0\u200b Morice v. France.", 17, 20),
+    ):
+        try:
+            classify_citation_span_at(ws_para, ws_s, ws_e)
+            errs.append(f"classify_citation_span_at failed to reject whitespace/invisible span ({ws_s}, {ws_e})")
+        except ValueError:
+            pass
+
+    l2_uncertain_neu = {
+        "modelId": "cal-transformer-v1",
+        "calibrated": True,
+        "temperature": 1.47,
+        "calibrationEce": 0.025,
+        "probabilities": {"Negative": 0.20, "Neutral": 0.68, "Positive": 0.12},
+    }
+    l2_high_neu = {
+        "modelId": "cal-transformer-v1",
+        "calibrated": True,
+        "probabilities": {"Negative": 0.05, "Neutral": 0.88, "Positive": 0.07},
+    }
+    l2_mid_pos = {
+        "modelId": "cal-transformer-v1",
+        "calibrated": True,
+        "probabilities": {"Negative": 0.07, "Neutral": 0.25, "Positive": 0.68},
+    }
+    l2_tie = {
+        "modelId": "cal-transformer-v1",
+        "calibrated": True,
+        "probabilities": {"Negative": 0.0, "Neutral": 0.50, "Positive": 0.50},
+    }
+    l2_uncal = {
+        "modelId": "raw-transformer-v1",
+        "calibrated": False,
+        "probabilities": {"Negative": 0.05, "Neutral": 0.05, "Positive": 0.90},
+    }
+
+    # 1. Layer 1 high-precision lock overrides uncertain Layer 2 (< 0.80) using strictly Layer 1 confidence
+    f_lock = fuse_citation_context(l1_dist, l2_uncertain_neu)
+    if f_lock["polarity"] != "Negative" or f_lock["provenance"] != "layer1_rule" or f_lock["confidence"] != 0.82 or f_lock["abstained"] or not f_lock["nonKernelMetadata"]:
+        errs.append(f"Layer 1 distinguished lock failed against uncertain L2: {f_lock!r}")
+    f_foll = fuse_citation_context(l1_foll, l2_uncertain_neu)
+    if f_foll["polarity"] != "Positive" or f_foll["provenance"] != "layer1_rule" or f_foll["confidence"] != 0.89 or f_foll["abstained"]:
+        errs.append(f"Layer 1 followed lock failed against uncertain L2: {f_foll!r}")
+    # 1b. Layer 2 agreement (calibrated or uncalibrated) must NEVER inflate layer1_rule confidence past caller gates
+    f_no_boost = fuse_citation_context(
+        l1_dist,
+        {"modelId": "raw-v1", "calibrated": False, "probabilities": {"Negative": 0.94, "Neutral": 0.03, "Positive": 0.03}},
+        class_thresholds={"Negative": 0.93, "Neutral": 0.93, "Positive": 0.93},
+        min_margin=0.99,
+        layer1_override_ceiling=0.95,
+        require_calibrated=False,
+    )
+    if not f_no_boost["abstained"] or f_no_boost["confidence"] != 0.82 or f_no_boost["abstentionReason"] != "below_class_threshold":
+        errs.append(f"Layer 2 must NEVER boost layer1_rule confidence past threshold: {f_no_boost!r}")
+    # 2. High-confidence Layer 2 (>= 0.80) overrides Layer 1 lock
+    f_override = fuse_citation_context(l1_dist, l2_high_neu)
+    if f_override["polarity"] != "Neutral" or f_override["provenance"] != "layer2_calibrated" or f_override["layer1LockActive"]:
+        errs.append(f"High-confidence L2 (>=0.80) must override Layer 1 lock: {f_override!r}")
+    # 3. Strict caller threshold (0.95) is never bypassed even by Layer 1 lock
+    f_strict = fuse_citation_context(l1_dist, l2_uncertain_neu, class_thresholds={"Negative": 0.95, "Neutral": 0.95, "Positive": 0.95})
+    if not f_strict["abstained"] or f_strict["abstentionReason"] != "below_class_threshold":
+        errs.append(f"Strict caller threshold 0.95 must force abstain on 0.82 lock: {f_strict!r}")
+    # 4. Per-class thresholds & exact floating-point boundary consistency
+    f_neu_abs = fuse_citation_context(l1_gen, l2_uncertain_neu)
+    if not f_neu_abs["abstained"] or f_neu_abs["abstentionReason"] != "below_class_threshold":
+        errs.append(f"Neutral 0.68 (<0.72 default) must abstain on weak L1: {f_neu_abs!r}")
+    f_pos_ok = fuse_citation_context(l1_gen, l2_mid_pos)
+    if f_pos_ok["polarity"] != "Positive" or f_pos_ok["provenance"] != "layer2_calibrated" or f_pos_ok["abstained"]:
+        errs.append(f"Positive 0.68 (>=0.65 default) must accept on weak L1: {f_pos_ok!r}")
+    f_margin_exact = fuse_citation_context(
+        l1_gen,
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": 0.7, "Neutral": 0.2, "Positive": 0.1}},
+        min_margin=0.5,
+    )
+    if f_margin_exact["abstained"] or f_margin_exact["layer2Margin"] != 0.5:
+        errs.append(f"Exact margin boundary 0.7-0.2=0.5 with min_margin=0.5 must accept: {f_margin_exact!r}")
+    f_margin_just_below = fuse_citation_context(
+        l1_gen,
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": 0.7, "Neutral": 0.2000000000004, "Positive": 0.0999999999996}},
+        min_margin=0.5,
+    )
+    if not f_margin_just_below["abstained"] or f_margin_just_below["abstentionReason"] != "below_min_margin":
+        errs.append(f"Margin strictly below 0.5 (0.4999999999996) must abstain without rounding up: {f_margin_just_below!r}")
+    f_exact_conf = fuse_citation_context(
+        l1_gen,
+        {"modelId": "m", "calibrated": True, "probabilities": {"Negative": 0.7000004, "Neutral": 0.2, "Positive": 0.0999996}},
+        class_thresholds={"Negative": 0.7000003, "Neutral": 0.72, "Positive": 0.65},
+    )
+    if f_exact_conf["abstained"] or f_exact_conf["confidence"] < 0.7000003:
+        errs.append(f"Reported confidence must match threshold comparison precision: {f_exact_conf!r}")
+    # 5. Margin gate abstains when top1-top2 < min_margin
+    f_margin = fuse_citation_context(l1_gen, l2_mid_pos, min_margin=0.50)
+    if not f_margin["abstained"] or f_margin["abstentionReason"] != "below_min_margin":
+        errs.append(f"Margin gate 0.50 must reject margin 0.43: {f_margin!r}")
+    # 6. Exact tie abstains on weak L1, yields to L1 lock on strong L1
+    f_tie_weak = fuse_citation_context(l1_gen, l2_tie, class_thresholds={"Negative": 0.4, "Neutral": 0.4, "Positive": 0.4})
+    if not f_tie_weak["abstained"] or f_tie_weak["abstentionReason"] != "layer2_probability_tie":
+        errs.append(f"Exact L2 tie must fail closed with layer2_probability_tie: {f_tie_weak!r}")
+    f_tie_lock = fuse_citation_context(l1_dist, l2_tie)
+    if f_tie_lock["polarity"] != "Negative" or f_tie_lock["provenance"] != "layer1_rule":
+        errs.append(f"Exact L2 tie must yield to L1 high-precision lock: {f_tie_lock!r}")
+    # 7. Uncalibrated Layer 2 fails closed under require_calibrated=True and tags layer2_uncalibrated when explicitly allowed
+    f_uncal_weak = fuse_citation_context(l1_gen, l2_uncal, require_calibrated=True)
+    if not f_uncal_weak["abstained"] or f_uncal_weak["abstentionReason"] != "uncalibrated_layer2":
+        errs.append(f"Uncalibrated L2 must abstain under require_calibrated=True: {f_uncal_weak!r}")
+    f_uncal_lock = fuse_citation_context(l1_dist, l2_uncal, require_calibrated=True)
+    if f_uncal_lock["polarity"] != "Negative" or f_uncal_lock["provenance"] != "layer1_rule" or f_uncal_lock["layer2IgnoredReason"] != "uncalibrated_layer2":
+        errs.append(f"Uncalibrated L2 with L1 lock must fall back to layer1_rule: {f_uncal_lock!r}")
+    f_uncal_allow = fuse_citation_context(l1_gen, l2_uncal, require_calibrated=False)
+    if f_uncal_allow["polarity"] != "Positive" or f_uncal_allow["provenance"] != "layer2_uncalibrated":
+        errs.append(f"require_calibrated=False must tag provenance='layer2_uncalibrated': {f_uncal_allow!r}")
+    # 8. No Layer 2 supplied
+    f_nol2_lock = fuse_citation_context(l1_foll, None)
+    if f_nol2_lock["polarity"] != "Positive" or f_nol2_lock["provenance"] != "layer1_rule":
+        errs.append(f"No-L2 high-precision lock must emit layer1_rule: {f_nol2_lock!r}")
+    f_nol2_weak = fuse_citation_context(l1_gen, None)
+    if not f_nol2_weak["abstained"] or f_nol2_weak["abstentionReason"] != "no_layer2_and_no_high_precision_rule":
+        errs.append(f"No-L2 weak cue must abstain: {f_nol2_weak!r}")
+
+    #    (e) ECE exact arithmetic + ordered-sequence enforcement + real CLI `--fuse-stdin` subprocess checks
+    ece_val = compute_expected_calibration_error([l2_high_neu, l2_tie], ["Neutral", "Neutral"], n_bins=10)
+    if abs(ece_val - 0.31) > 1e-6:
+        errs.append(f"compute_expected_calibration_error expected 0.31, got {ece_val}")
+    for bad_preds, bad_golds in (
+        ([l2_high_neu, l2_tie], {"Neutral", "Negative"}),
+        ([l2_high_neu], {"Neutral": 1}),
+        ((p for p in [l2_high_neu]), ["Neutral"]),
+        ([l2_high_neu], (g for g in ["Neutral"])),
+    ):
+        try:
+            compute_expected_calibration_error(bad_preds, bad_golds)  # type: ignore[arg-type]
+            errs.append(f"compute_expected_calibration_error failed to reject unordered/iterator input ({type(bad_preds).__name__}, {type(bad_golds).__name__})")
+        except ValueError:
+            pass
+
+    cli_ok = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), "--fuse-stdin"],
+        input=json.dumps({
+            "paragraphText": p_dist,
+            "spanStart": p_dist.index("Delfi"),
+            "spanEnd": p_dist.index("Estonia") + len("Estonia"),
+            "layer2Prediction": l2_uncertain_neu,
+        }),
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if cli_ok.returncode != 0:
+        errs.append(f"--fuse-stdin CLI failed on valid input: rc={cli_ok.returncode}, stderr={cli_ok.stderr!r}")
+    else:
+        parsed_cli = json.loads(cli_ok.stdout)
+        if parsed_cli["fused"]["polarity"] != "Negative" or parsed_cli["fused"]["provenance"] != "layer1_rule":
+            errs.append(f"--fuse-stdin CLI returned unexpected result: {parsed_cli!r}")
+
+    for bad_cli_label, bad_cli_raw in (
+        ("whitespace_span", json.dumps({"paragraphText": p_foll, "spanStart": 3, "spanEnd": 4})),
+        ("invisible_zwsp_span", json.dumps({"paragraphText": "The Court follows\u00a0\u200b Morice v. France.", "spanStart": 17, "spanEnd": 20})),
+        ("duplicate_key", '{"paragraphText":"x","paragraphText":"y","spanStart":0,"spanEnd":1}'),
+        ("nan_constant", '{"paragraphText":"The Court follows Morice v. France.","spanStart":18,"spanEnd":34,"minMargin":NaN}'),
+        ("bool_span", '{"paragraphText":"The Court follows Morice v. France.","spanStart":true,"spanEnd":34}'),
+    ):
+        cli_bad = subprocess.run(
+            [sys.executable, str(Path(__file__).resolve()), "--fuse-stdin"],
+            input=bad_cli_raw,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        if cli_bad.returncode == 0:
+            errs.append(f"--fuse-stdin CLI failed to reject {bad_cli_label}: stdout={cli_bad.stdout!r}")
 
     return errs
 
@@ -3270,6 +4084,7 @@ def main() -> int:
     ap.add_argument("--fetch", action="store_true", help="Download pinned HF Parquet shards into --cache-dir")
     ap.add_argument("--build", action="store_true", help="Compute and write results/ecthr_judgments_integration.json")
     ap.add_argument("--check", action="store_true", help="Offline zero-dependency CI check of committed report")
+    ap.add_argument("--fuse-stdin", action="store_true", help="Fail-closed Layer 1 + optional calibrated Layer 2 citation-context fusion over JSON stdin")
     ap.add_argument("--extract-circumstances", metavar="HUDOC_ID", help="Extract clean Circumstances/Facts JSON packet for one HUDOC case ID")
     ap.add_argument("--cache-dir", type=Path, default=Path("/tmp/ecthr_judgments_hf"), help="Local directory for pinned HF Parquet shards")
     ap.add_argument("--blind-jsonl", type=Path, default=None, help="Optional Track 1B blind JSONL path for paragraph-level leakage cross-audit")
@@ -3277,6 +4092,15 @@ def main() -> int:
 
     if args.fetch:
         return fetch_shards(args.cache_dir)
+    if args.fuse_stdin:
+        try:
+            payload = _strict_json_loads(sys.stdin.read())
+            out = fuse_stdin_payload(payload)
+        except Exception as exc:
+            print(f"ERROR: --fuse-stdin failed: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
     if args.extract_circumstances:
         pkt = extract_clean_circumstances(args.cache_dir, args.extract_circumstances)
         print(json.dumps(pkt, ensure_ascii=False, indent=2))
