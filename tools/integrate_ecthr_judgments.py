@@ -189,23 +189,82 @@ _NO_DEPARTURE_RE = re.compile(
     r"(?:(?:will|does|did|would|should|need|ought)\s+not|cannot|could\s+not)\s+(?:to\s+)?depart\s+from|"
     r"(?:declin(?:es?|ed|ing)|refus(?:es?|ed|ing)|not)\s+to\s+depart\s+from|"
     r"(?:cannot|could\s+not|is\s+not|are\s+not)\s+(?:be\s+)?distinguish(?:ed|able)\s+from|"
+    r"not\s+(?:materially\s+|significantly\s+)?different\s+from|"
     r"not\s+dissimilar\s+(?:to|from)|"
-    r"(?:rejects?\s+(?:the\s+)?(?:(?:respondent\s+)?government's\s+|applicant(?:s'|'s)\s+)?"
+    r"can\s+be\s+transposed|"
+    r"reliance\s+on\s+[^;\n]{1,90}?\bis\s+not\s+(?:misplaced|unfounded|untenable)|"
+    r"(?:(?:will|does|did|would|should|need|ought|has|have)\s+not|cannot|could\s+not|"
+    r"declin(?:es?|ed|ing)\s+to|refus(?:es?|ed|ing)\s+to)\s+overrul(?:e|ed|ing)|"
+    r"(?:reject(?:s|ed|ing)?\s+(?:the\s+)?(?:(?:respondent\s+)?government's\s+|applicant(?:s'|'s)\s+)?"
     r"(?:argument|submission|contention)|"
     r"(?:does|did|would)\s+not\s+(?:consider|find|accept|agree)|cannot\s+(?:accept|agree))\s+that\s+[^;\n]*?\b"
-    r"(?:distinguish(?:ed|able)\s+from|not\s+(?:applicable|analogous|similar|comparable)\s+to))\b",
+    r"(?:distinguish(?:ed|able)\s+from|not\s+(?:applicable|analogous|similar|comparable)\s+to|"
+    r"cannot\s+be\s+transposed|not\s+transposable|no\s+parallel\s+can\s+be\s+drawn|"
+    r"(?:do|does|did)\s+not\s+apply|is\s+(?:misplaced|unfounded|untenable)))\b",
     re.I,
 )
 _DISTINGUISHED_RE = re.compile(
-    r"(?:\b(?:distinguish(?:ed|able)\s+from|unlike\s+in|(?:in|by)\s+contrast\s+(?:to|with)|"
-    r"contra|but\s+see|"
-    r"cannot\s+be\s+(?:likened|compared|regarded\s+as\s+(?:similar|analogous)|considered\s+(?:similar|analogous))\s+(?:to|with)|"
+    r"(?:\b(?:distinguish(?:ed|able)\s+from|"
+    r"unlike\s+(?:in\b|the\s+(?:case|situation|circumstances|position|facts)\s+(?:of|in)\b|(?:that|those)\s+(?:case|cases|judgment|decision)\b)|"
+    r"(?:in|by)\s+contrast\s+(?:to|with)|"
+    r"contra|but\s+see|a\s+contrario|conversely|compare\s+and\s+contrast|"
+    r"cannot\s+be\s+(?:likened|compared|transposed|regarded\s+as\s+(?:similar|analogous)|considered\s+(?:similar|analogous))(?:\s+(?:to|with))?|"
+    r"not\s+transposable|no\s+parallel\s+can\s+be\s+drawn|"
+    r"reliance\s+on\s+[^;\n]{1,90}?\bis\s+(?:misplaced|unfounded|untenable)|"
+    r"(?:principles?|reasoning|approach|findings?|case[- ]law)\s+(?:established|set\s+out|laid\s+down|adopted|in)\s+[^;\n]{0,90}?\b(?:do|does|did)\s+not\s+apply|"
+    r"(?:circumstances|facts)\s+(?:are|were)\s+(?:materially\s+|significantly\s+|fundamentally\s+)?different\s+from|"
+    r"not\s+persuaded\s+that\s+[^;\n]{0,90}?\bis\s+(?:applicable|analogous|comparable)|"
     r"differs?\s+(?:materially\s+|significantly\s+)?from|"
     r"not\s+(?:directly\s+|strictly\s+|entirely\s+)?(?:applicable|analogous|similar|comparable)\s+to(?:\s+the\s+present\s+case)?|"
     r"dissimilar\s+(?:to|from)|"
     r"the\s+present\s+case\s+(?:must|is\s+to)\s+be\s+distinguished|"
     r"compare,?\s+however|depart(?:s|ed|ing)?\s+from|overrul(?:e|es|ed|ing))\b"
-    r"|(?:^|[(;,]\s*)(?:and\s+)?contrast\s+(?!(?:with\s+the\s+fact|between|is|was|are|were|in\s+the|of\s+the)\b))",
+    r"|(?:^|[(;,]\s*)(?:and\s+)?contrast(?:,|\s+(?!(?:with\s+the\s+fact|between|is|was|are|were|in\s+the|of\s+the)\b)))",
+    re.I,
+)
+_UNLIKE_CAPITALIZED_CASE_RE = re.compile(
+    r"(?:^|[(;,]\s*)(?:and\s+)?[Uu]nlike\s+(?!(?:The|A|An|This|That|These|Those|Most|Many|Some|Other|Such|All|Both|Each|Every)\b)([A-Z][A-Za-z0-9'.]*)",
+)
+_OVERRULED_SUB_RE = re.compile(r"\b(?:overrul(?:e|es|ed|ing)|depart(?:s|ed|ing)?\s+from)\b", re.I)
+_FOLLOWED_SUB_RE = re.compile(
+    r"(?:\bthe\s+(?:court|grand\s+chamber|chamber)\s+(?:has\s+(?:already\s+|consistently\s+)?)?follow(?:s|ed)\b"
+    r"|^\s*(?:but|and)\s+follow(?:s|ed)\b)",
+    re.I,
+)
+_ELLIPTICAL_COURT_VERB_RE = re.compile(r"^\s*(?:but|and)\s+(?:follow(?:s|ed)|appl(?:ies|ied))\b", re.I)
+_UNLIKE_CLOSE_RESUME_RE = re.compile(
+    r"^,\s+(?=(?:(?:and|but)\s+)?(?:follow(?:s|ed)|appl(?:ies|ied)|reiterat(?:es|ed)|recall(?:s|ed)|"
+    r"not(?:es|ed)|observ(?:es|ed)|find(?:s|found)|consider(?:s|ed)|hold(?:s|held)|conclud(?:es|ed)|"
+    r"the\s+(?:court|grand\s+chamber|chamber|government|applicant(?:s)?)|in\s+the\s+present\s+case)\b)",
+    re.I,
+)
+_TRAILING_TRANSITIVE_VERB_RE = re.compile(
+    r"\b(?:appl(?:ies|ied)|follow(?:s|ed)|reiterat(?:es|ed)|recall(?:s|ed)|cit(?:es|ed)|not(?:es|ed)|"
+    r"observ(?:es|ed)|find(?:s|found)|consider(?:s|ed)|hold(?:s|held)|conclud(?:es|ed)|invok(?:es|ed)|"
+    r"rel(?:ies|ied)\s+on|refer(?:s|red)\s+to|depart(?:s|ed)?\s+from)\s*$",
+    re.I,
+)
+_LOCATOR_AFTER_COMMA_RE = re.compile(
+    r"^,\s*(?:§§?|nos?\.|paras?\.|cited\s+above|above-mentioned|mentioned\s+above|\d)",
+    re.I,
+)
+_NOT_FOLLOWED_SUB_RE = re.compile(
+    r"\b(?:cannot\s+be\s+transposed|not\s+transposable|not\s+(?:directly\s+|strictly\s+|entirely\s+)?applicable\s+to|"
+    r"(?:do|does|did)\s+not\s+apply|reliance\s+on\s+[^;\n]{1,90}?\bis\s+(?:misplaced|unfounded|untenable)|"
+    r"not\s+persuaded\s+that\s+[^;\n]{0,90}?\bis\s+applicable)\b",
+    re.I,
+)
+_CONCRETE_APPLY_SUB_RE = re.compile(
+    r"\b(?:in\s+the\s+(?:present|instant)\s+case|(?<!not\s)similar\s+to|(?<!not\s)analogous\s+to|"
+    r"appl(?:ying|ied)\s+the\s+principles|the\s+court\s+(?:has\s+(?:already\s+)?)?(?:applies|applied|finds|found|concludes|concluded|holds|held)|"
+    r"in\s+accordance\s+with|in\s+line\s+with)\b",
+    re.I,
+)
+_ABSTRACT_PRINCIPLE_SUB_RE = re.compile(
+    r"\b(?:see,?\s+(?:in\s+addition,?\s+)?among\s+(?:many\s+)?other\s+authorities|"
+    r"the\s+court\s+(?:has\s+(?:repeatedly\s+|consistently\s+|previously\s+|already\s+)?)?(?:reiterates|reiterated|recalls|recalled)|"
+    r"principles\s+(?:set\s+out|laid\s+down|established|summarised)\s+in|"
+    r"as\s+(?:established|summarised|laid\s+down)\s+in)\b",
     re.I,
 )
 _APPLIED_RE = re.compile(
@@ -230,13 +289,14 @@ _CASE_INITIALS_RE = re.compile(
     r"\b((?:[A-Z]\.){1,4})(?=\s+(?:v\.|vs\.|and\b|or\b|[A-Z][a-z]+\s+v\.))",
 )
 _TOP_CONTRAST_RE = re.compile(
-    r"^(?:,\s*(?=(?:but|however|whereas|while|although|yet|contra|(?:and\s+)?contrast|compare,?\s+however|(?:and\s+)?compare\b(?!,?\s+mutatis\s+mutandis\b))\b)"
+    r"^(?:,\s*(?=(?:but|however|whereas|while|although|yet|contra|a\s+contrario|conversely|unlike|(?:and\s+)?contrast|compare\s+and\s+contrast|compare,?\s+however|(?:and\s+)?compare\b(?!,?\s+mutatis\s+mutandis\b))\b)"
     r"|,?\s+(?=(?:but|whereas|and)\s+the\s+(?:court|government|applicant(?:s)?)\b))",
     re.I,
 )
 _PAREN_OPEN_CONTRAST_RE = re.compile(
-    r"^\s*(?:and\s+)?(?:contrast\b|contra\b|but\s+see\b|unlike\b|(?:in|by)\s+contrast\b|"
-    r"compare,?\s+however\b|compare\b(?!,?\s+mutatis\s+mutandis\b))",
+    r"^\s*(?:and\s+)?(?:contrast\b|contra\b|a\s+contrario\b|conversely\b|but\s+see\b|unlike\b|(?:in|by)\s+contrast\b|"
+    r"see,?\s+(?:a\s+contrario|conversely|(?:in|by)\s+contrast)\b|"
+    r"compare\s+and\s+contrast\b|compare,?\s+however\b|compare\b(?!,?\s+mutatis\s+mutandis\b))",
     re.I,
 )
 _PAREN_OPEN_EXPLICIT_SEE_RE = re.compile(
@@ -244,12 +304,12 @@ _PAREN_OPEN_EXPLICIT_SEE_RE = re.compile(
     re.I,
 )
 _PAREN_SEMI_CUE_RE = re.compile(
-    r"^\s*(?:(?:and\s+)?(?:but\s+see|compare(?:\s+with|\s+also|,)?|(?:in\s+|by\s+)?contrast|contra|unlike|on\s+the\s+other\s+hand)|"
+    r"^\s*(?:(?:and\s+)?(?:but\s+see|see,?\s+(?:a\s+contrario|conversely|(?:in|by)\s+contrast)|compare(?:\s+with|\s+also|\s+and\s+contrast|,)?|(?:in\s+|by\s+)?contrast|contra|a\s+contrario|conversely|unlike|on\s+the\s+other\s+hand)|"
     r"see,?\s+(?:in\s+addition,?\s+)?(?:among\s+(?:many\s+)?other\s+authorities|for\s+example|in\s+particular|inter\s+alia|also|mutatis\s+mutandis))\b",
     re.I,
 )
 _PAREN_CONTRAST_RE = re.compile(
-    r"^,\s+(?=(?:and\s+)?(?:(?:in\s+|by\s+)?contrast\b|but\s+see\b|contra\b|compare,?\s+however\b|compare\b(?!,?\s+mutatis\s+mutandis\b)|unlike\b))",
+    r"^,\s+(?=(?:and\s+)?(?:(?:in\s+|by\s+)?contrast\b|but\s+see\b|see,?\s+(?:a\s+contrario|conversely|(?:in|by)\s+contrast)\b|contra\b|a\s+contrario\b|conversely\b|compare\s+and\s+contrast\b|compare,?\s+however\b|compare\b(?!,?\s+mutatis\s+mutandis\b)|unlike\b))",
     re.I,
 )
 
@@ -282,7 +342,10 @@ _STANDALONE_PROSE_BLOCK_RE = re.compile(
     r"where\s+the|which\s+(?:held|found|reached|rejected|distinguished))\b",
     re.I,
 )
-_BARE_COMPARE_RE = re.compile(r"\bcompare\b(?!,?\s+(?:however|mutatis\s+mutandis)\b)", re.I)
+_BARE_COMPARE_RE = re.compile(
+    r"\bcompare\b(?!,?\s+(?:however|mutatis\s+mutandis)\b|\s+and\s+contrast\b)",
+    re.I,
+)
 _CONCESSIVE_SETUP_RE = re.compile(
     r"^\s*(?:it\s+is\s+true\s+that\s+in\b|admittedly,?\s+in\b)",
     re.I,
@@ -383,6 +446,19 @@ def detect_clause_speaker(clause: str, *, section_hint: str | None = None) -> st
     return "unknown"
 
 
+def _has_unlike_case_cue(norm: str) -> bool:
+    """Match `Unlike <Case>` while rejecting bare country-only prose (`Unlike France, ...`)
+    unless followed by `v.` (e.g. `Unlike Cyprus v. Turkey, ...`)."""
+    folded = _fold_for_case_match(norm)
+    for m in _UNLIKE_CAPITALIZED_CASE_RE.finditer(folded):
+        first_word = m.group(1).lower().rstrip(".")
+        rest = folded[m.end() :]
+        if first_word in _NON_DISTINCTIVE_STEM_WORDS and not re.match(r"^\s+v\.?\s+", rest, re.I):
+            continue
+        return True
+    return False
+
+
 def _classify_clause_with_reason(clause: str) -> tuple[str, str]:
     """Classify a single clause and return `(function, reason_code)`."""
     norm = _normalize_legal_text(clause)
@@ -390,13 +466,51 @@ def _classify_clause_with_reason(clause: str) -> tuple[str, str]:
         return "party_submission", "party_submission_cue"
     if _NO_DEPARTURE_RE.search(norm):
         return "applied", "negated_departure_cue"
-    if _DISTINGUISHED_RE.search(norm):
+    if _DISTINGUISHED_RE.search(norm) or _has_unlike_case_cue(norm):
         return "distinguished", "distinguished_cue"
     if _APPLIED_RE.search(norm):
         return "applied", "applied_cue"
     if _BARE_COMPARE_RE.search(norm):
         return "undetermined", "ambiguous_bare_compare"
     return "undetermined", "no_surface_cue"
+
+
+def classify_citation_subfunction(
+    clause: str,
+    function: str,
+    *,
+    section: str | None = None,
+    reason_code: str | None = None,
+) -> str:
+    """Refine coarse citation `function` (`applied`, `distinguished`, `party_submission`,
+    `undetermined`) into fine-grained legal citation roles:
+      - `applied` -> `followed` | `applied_to_facts` | `general_principle`
+      - `distinguished` -> `overruled` | `not_followed` | `distinguished`
+      - `party_submission` -> `party_submission`
+      - `undetermined` -> `undetermined`
+    """
+    norm = _normalize_legal_text(clause)
+    if function == "party_submission":
+        return "party_submission"
+    if function == "distinguished":
+        if _OVERRULED_SUB_RE.search(norm):
+            return "overruled"
+        if _NOT_FOLLOWED_SUB_RE.search(norm):
+            return "not_followed"
+        return "distinguished"
+    if function == "applied":
+        if reason_code == "negated_departure_cue" or _NO_DEPARTURE_RE.search(norm) or _FOLLOWED_SUB_RE.search(norm):
+            return "followed"
+        has_concrete = bool(_CONCRETE_APPLY_SUB_RE.search(norm))
+        has_abstract = bool(_ABSTRACT_PRINCIPLE_SUB_RE.search(norm))
+        if section == "application_to_case":
+            return "applied_to_facts"
+        if section == "general_principles" and not has_concrete:
+            return "general_principle"
+        if has_abstract and not has_concrete:
+            return "general_principle"
+        return "applied_to_facts"
+    return "undetermined"
 
 
 def _is_standalone_citation_clause(clause: str) -> bool:
@@ -414,10 +528,11 @@ def _is_standalone_citation_clause(clause: str) -> bool:
     return fn == "undetermined" and detect_clause_speaker(norm) == "unknown"
 
 
-def _select_main_prev_clause(prev_clauses: list[tuple[str, str | None, int, int]]) -> str | None:
+def _select_main_prev_clause(prev_clauses: Sequence[tuple[Any, ...]]) -> str | None:
     """Walk backward across split clauses skipping parenthetical contrast asides and pure
     closing-punctuation fragments (`).`) to find the immediately preceding main sentence clause."""
-    for cand_txt, _, _, _ in reversed(prev_clauses):
+    for item in reversed(prev_clauses):
+        cand_txt = item[0]
         if not re.search(r"[A-Za-z]", cand_txt):
             continue
         if cand_txt.startswith("(") or _PAREN_OPEN_CONTRAST_RE.match(cand_txt):
@@ -427,23 +542,36 @@ def _select_main_prev_clause(prev_clauses: list[tuple[str, str | None, int, int]
 
 
 def _evaluate_clause_with_discourse(
-    clauses: list[tuple[str, str | None, int, int]],
+    clauses: list[tuple[str, str | None, str | None, int, int]],
     clause_idx: int,
     *,
     section_hint: str | None = None,
     prev_sentence: str | None = None,
     next_sentence: str | None = None,
 ) -> dict[str, Any]:
-    """Evaluate a target clause with speaker attribution, normalized section metadata, controlled
-    standalone-citation prev-sentence inheritance, and concessive next-sentence contrast guard."""
-    clause_text, inh, _, _ = clauses[clause_idx]
+    """Evaluate a target clause with speaker attribution, normalized section metadata, preserved
+    inherited sub-function source, elliptical Court-verb resolution, controlled standalone-citation
+    prev-sentence inheritance, and concessive next-sentence contrast guard."""
+    clause_text, inh, inh_src, _, _ = clauses[clause_idx]
     norm_section = classify_judgment_section_header(section_hint) if section_hint else None
     speaker = detect_clause_speaker(clause_text, section_hint=norm_section)
     fn, reason = _classify_clause_with_reason(clause_text)
     context_source = "clause"
+    inherited_src_clause: str | None = None
+
+    # Elliptical Court predicate after contrastive/aside split (`The Court reiterates X, but follows Y.`,
+    # `The Court applied X, unlike Y, and followed Z.`) takes precedence over generic inherited source
+    if fn == "undetermined" and _ELLIPTICAL_COURT_VERB_RE.match(clause_text) and clause_idx > 0:
+        prev_main = _select_main_prev_clause(clauses[:clause_idx])
+        if prev_main and detect_clause_speaker(prev_main, section_hint=norm_section) == "court":
+            fn = "applied"
+            speaker = "court"
+            context_source = "prev_clause_elliptical_subject"
+            reason = "elliptical_court_verb"
 
     if fn == "undetermined" and inh and reason != "ambiguous_bare_compare":
         fn = inh
+        inherited_src_clause = inh_src
         context_source = "outer_clause_inherited"
         reason = f"inherited_{inh}"
 
@@ -454,12 +582,13 @@ def _evaluate_clause_with_discourse(
             prev_src = _select_main_prev_clause(clauses[:clause_idx])
         elif prev_sentence:
             prev_src = _select_main_prev_clause(
-                _split_legal_clauses_with_spans(_normalize_legal_text(prev_sentence))
+                _split_legal_clauses_detailed(_normalize_legal_text(prev_sentence))
             )
         if prev_src:
             prev_fn, _ = _classify_clause_with_reason(prev_src)
             if prev_fn != "undetermined":
                 fn = prev_fn
+                inherited_src_clause = prev_src
                 context_source = "prev_sentence_standalone_cite"
                 reason = f"standalone_cite_from_prev_{prev_fn}"
                 if speaker == "unknown":
@@ -481,12 +610,20 @@ def _evaluate_clause_with_discourse(
             discourse_contrast_next = True
             if _CONCESSIVE_SETUP_RE.match(_normalize_legal_text(clause_text)) and fn != "party_submission":
                 fn = "distinguished"
+                inherited_src_clause = None
                 context_source = "next_sentence_contrast"
                 reason = "concessive_next_sentence_contrast"
 
+    sub_fn = classify_citation_subfunction(
+        inherited_src_clause if inherited_src_clause else clause_text,
+        fn,
+        section=norm_section,
+        reason_code=reason,
+    )
     return {
         "clause": clause_text,
         "function": fn,
+        "subFunction": sub_fn,
         "inheritedContext": inh,
         "speaker": speaker,
         "section": norm_section,
@@ -511,21 +648,23 @@ def _matched_paren_indices(text: str) -> set[int]:
     return matched
 
 
-def _split_legal_clauses_with_spans(norm_para: str) -> list[tuple[str, str | None, int, int]]:
+def _split_legal_clauses_detailed(norm_para: str) -> list[tuple[str, str | None, str | None, int, int]]:
     """Split an already-normalized paragraph into `(clause_text, inherited_outer_context,
-    norm_start, norm_end)` tuples preserving exact character offsets into `norm_para`."""
+    inherited_outer_source_text, norm_start, norm_end)` tuples preserving exact character offsets."""
     prot = _CASE_INITIALS_RE.sub(lambda m: m.group(1).replace(".", "\u0000"), norm_para)
     prot = _ABBREV_RE.sub(lambda m: m.group(1) + "\u0000", prot)
     matched_parens = _matched_paren_indices(prot)
-    out: list[tuple[str, str | None, int, int]] = []
+    out: list[tuple[str, str | None, str | None, int, int]] = []
     depth = 0
     start = 0
     active_inherited: str | None = None
-    paren_stack: list[tuple[bool, str | None]] = []
+    active_inherited_src: str | None = None
+    unlike_aside_outer: tuple[str | None, str | None] | None = None
+    paren_stack: list[tuple[bool, str | None, str | None]] = []
     n = len(prot)
     i = 0
 
-    def _emit(raw_start: int, raw_end: int, inherited: str | None) -> None:
+    def _emit(raw_start: int, raw_end: int, inherited: str | None, inherited_src: str | None) -> None:
         a = raw_start
         b = raw_end
         while a < b and prot[a] == " ":
@@ -533,73 +672,77 @@ def _split_legal_clauses_with_spans(norm_para: str) -> list[tuple[str, str | Non
         while b > a and prot[b - 1] == " ":
             b -= 1
         if a < b:
-            out.append((prot[a:b].replace("\u0000", "."), inherited, a, b))
+            out.append((prot[a:b].replace("\u0000", "."), inherited, inherited_src, a, b))
 
-    def _effective_ctx(raw_seg: str, inherited: str | None) -> str | None:
+    def _effective_ctx(raw_seg: str, inherited: str | None, inherited_src: str | None) -> tuple[str | None, str | None]:
         clean = raw_seg.replace("\u0000", ".").strip()
         if clean:
             fn = _classify_sentence_function(clean)
             if fn != "undetermined":
-                return fn
-        return inherited
+                return fn, clean
+        return inherited, inherited_src
 
     while i < n:
         ch = prot[i]
         if ch == "(" and i in matched_parens:
             prefix_raw = prot[start:i]
-            outer_ctx = _effective_ctx(prefix_raw, active_inherited)
-            # Split open-contrast parentheticals at any depth, AND split nested `(see, for example, ...)`
-            # when inside an ambiguous/contrastive `compare` parenthetical so applied cues cannot bleed onto `compare Y`
+            outer_ctx, outer_src = _effective_ctx(prefix_raw, active_inherited, active_inherited_src)
             is_nested_see_inside_compare = (
                 depth > 0
                 and _PAREN_OPEN_EXPLICIT_SEE_RE.match(prot[i + 1 :]) is not None
                 and _BARE_COMPARE_RE.search(prefix_raw.replace("\u0000", ".")) is not None
             )
             if _PAREN_OPEN_CONTRAST_RE.match(prot[i + 1 :]) or is_nested_see_inside_compare:
-                _emit(start, i, active_inherited)
+                _emit(start, i, active_inherited, active_inherited_src)
                 start = i
                 active_inherited = None
-                paren_stack.append((True, outer_ctx))
+                active_inherited_src = None
+                paren_stack.append((True, outer_ctx, outer_src))
             else:
-                paren_stack.append((False, outer_ctx))
+                paren_stack.append((False, outer_ctx, outer_src))
             depth += 1
             i += 1
             continue
         if ch == ")" and i in matched_parens:
             if depth > 0 and paren_stack:
                 depth -= 1
-                frame_split, frame_outer_ctx = paren_stack.pop()
+                frame_split, frame_outer_ctx, frame_outer_src = paren_stack.pop()
                 if frame_split:
                     end_idx = i + 1
                     sent_ended = False
                     if depth == 0 and end_idx < n and prot[end_idx] in ".!?" and (end_idx + 1 == n or prot[end_idx + 1] == " "):
                         end_idx += 1
                         sent_ended = True
-                    _emit(start, end_idx, active_inherited)
+                    _emit(start, end_idx, active_inherited, active_inherited_src)
                     start = end_idx
                     while start < n and prot[start] == " ":
                         start += 1
                     active_inherited = None if sent_ended else frame_outer_ctx
+                    active_inherited_src = None if sent_ended else frame_outer_src
                     i = start
                     continue
             i += 1
             continue
         if ch == ";" and i + 1 < n and prot[i + 1] == " ":
             if depth == 0 or _PAREN_SEMI_CUE_RE.match(prot[i + 2 :]):
-                _emit(start, i + 1, active_inherited)
+                _emit(start, i + 1, active_inherited, active_inherited_src)
                 if depth > 0 and paren_stack:
-                    paren_stack[-1] = (True, paren_stack[-1][1])
+                    paren_stack[-1] = (True, paren_stack[-1][1], paren_stack[-1][2])
+                else:
+                    unlike_aside_outer = None
                 active_inherited = None
+                active_inherited_src = None
                 start = i + 2
                 i = start
                 continue
         if depth > 0 and ch == ",":
             m = _PAREN_CONTRAST_RE.match(prot[i:])
             if m:
-                _emit(start, i, active_inherited)
+                _emit(start, i, active_inherited, active_inherited_src)
                 if paren_stack:
-                    paren_stack[-1] = (True, paren_stack[-1][1])
+                    paren_stack[-1] = (True, paren_stack[-1][1], paren_stack[-1][2])
                 active_inherited = None
+                active_inherited_src = None
                 start = i + m.end()
                 i = start
                 continue
@@ -608,29 +751,72 @@ def _split_legal_clauses_with_spans(norm_para: str) -> list[tuple[str, str | Non
                 next_ch = prot[i + 2] if i + 2 < n else ""
                 is_non_sentence_dot = ch == "." and bool(next_ch) and (next_ch.islower() or next_ch.isdigit() or next_ch == "§")
                 if not is_non_sentence_dot:
-                    _emit(start, i + 1, active_inherited)
+                    _emit(start, i + 1, active_inherited, active_inherited_src)
                     active_inherited = None
+                    active_inherited_src = None
+                    unlike_aside_outer = None
                     start = i + 2
                     i = start
                     continue
+            if ch == "," and re.match(r"^\s*unlike\b", prot[start:i], re.I):
+                if unlike_aside_outer is not None:
+                    outer_src_txt = unlike_aside_outer[1] or ""
+                    can_close_for_dangling_verb = (
+                        _TRAILING_TRANSITIVE_VERB_RE.search(outer_src_txt) is not None
+                        and _LOCATOR_AFTER_COMMA_RE.match(prot[i:]) is None
+                    )
+                    if _UNLIKE_CLOSE_RESUME_RE.match(prot[i:]) is not None or can_close_for_dangling_verb:
+                        _emit(start, i, active_inherited, active_inherited_src)
+                        active_inherited, active_inherited_src = unlike_aside_outer
+                        unlike_aside_outer = None
+                        start = i + 1
+                        while start < n and prot[start] == " ":
+                            start += 1
+                        i = start
+                        continue
+                else:
+                    m_unlike_after = re.match(
+                        r"^,\s+(?=(?:the\s+(?:court|grand\s+chamber|chamber|government|applicant(?:s)?)|in\s+the\s+present\s+case)\b)",
+                        prot[i:],
+                        re.I,
+                    )
+                    if m_unlike_after:
+                        _emit(start, i, active_inherited, active_inherited_src)
+                        active_inherited = None
+                        active_inherited_src = None
+                        start = i + m_unlike_after.end()
+                        i = start
+                        continue
             if ch in ", ":
                 m = _TOP_CONTRAST_RE.match(prot[i:])
                 if m:
-                    # Do not tear apart top-level `compare, however,` between `compare` and `however`
                     is_compare_however = (
                         ch == ","
                         and re.match(r"^,\s*however\b", prot[i:], re.I) is not None
                         and re.search(r"\bcompare\s*$", prot[start:i], re.I) is not None
                     )
                     if not is_compare_however:
-                        _emit(start, i, active_inherited)
+                        if ch == "," and re.match(r"^,\s*unlike\b", prot[i:], re.I):
+                            unlike_aside_outer = _effective_ctx(
+                                prot[start:i], active_inherited, active_inherited_src
+                            )
+                        else:
+                            unlike_aside_outer = None
+                        _emit(start, i, active_inherited, active_inherited_src)
                         active_inherited = None
+                        active_inherited_src = None
                         start = i + m.end()
                         i = start
                         continue
         i += 1
-    _emit(start, n, active_inherited)
+    _emit(start, n, active_inherited, active_inherited_src)
     return out
+
+
+def _split_legal_clauses_with_spans(norm_para: str) -> list[tuple[str, str | None, int, int]]:
+    """Split an already-normalized paragraph into `(clause_text, inherited_outer_context,
+    norm_start, norm_end)` tuples preserving exact character offsets into `norm_para`."""
+    return [(seg, inh, a, b) for seg, inh, _src, a, b in _split_legal_clauses_detailed(norm_para)]
 
 
 def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, str | None]]:
@@ -951,14 +1137,14 @@ def _find_best_clause_for_norm_span(
 
 
 def _find_best_clause_index_for_norm_span(
-    clauses_with_spans: list[tuple[str, str | None, int, int]],
+    clauses_with_spans: Sequence[tuple[Any, ...]],
     norm_start: int,
     norm_end: int,
 ) -> int | None:
     best_idx: int | None = None
     best_overlap = 0
     for idx, item in enumerate(clauses_with_spans):
-        _, _, cs, ce = item
+        cs, ce = item[-2], item[-1]
         ov = min(ce, norm_end) - max(cs, norm_start)
         if ov > best_overlap:
             best_overlap = ov
@@ -987,6 +1173,7 @@ def classify_citation_span_at(
         "matchedText": paragraph_text[span_start:span_end],
         "clause": "",
         "function": "undetermined",
+        "subFunction": "undetermined",
         "inheritedContext": None,
         "speaker": detect_clause_speaker("", section_hint=norm_section),
         "section": norm_section,
@@ -1007,7 +1194,7 @@ def classify_citation_span_at(
             n_end = idx + 1
     if n_start is None or n_end is None:
         return empty_res
-    clauses = _split_legal_clauses_with_spans(norm_para)
+    clauses = _split_legal_clauses_detailed(norm_para)
     best_idx = _find_best_clause_index_for_norm_span(clauses, n_start, n_end)
     if best_idx is None:
         return empty_res
@@ -1056,7 +1243,7 @@ def classify_citation_spans(
     if not norm_para or not norm_ref:
         return []
     folded_para, fold_to_norm = _fold_for_case_match_with_offsets(norm_para)
-    clauses = _split_legal_clauses_with_spans(norm_para)
+    clauses = _split_legal_clauses_detailed(norm_para)
     comp = _extract_case_components(norm_ref)
 
     # Collect candidate `(norm_start, norm_end, priority, match_kind)` spans
@@ -1272,6 +1459,7 @@ def classify_citation_spans(
             ev = {
                 "clause": "",
                 "function": "undetermined",
+                "subFunction": "undetermined",
                 "inheritedContext": None,
                 "speaker": detect_clause_speaker("", section_hint=norm_sec),
                 "section": norm_sec,
@@ -1288,6 +1476,7 @@ def classify_citation_spans(
             "ambiguous": False,
             "clause": ev["clause"],
             "function": ev["function"],
+            "subFunction": ev["subFunction"],
             "speaker": ev["speaker"],
             "section": ev["section"],
             "contextSource": ev["contextSource"],
@@ -1597,7 +1786,106 @@ def verify_citation_context_classifier() -> list[str]:
 
     errs.extend(_self_test_alias_and_span_resolver())
     errs.extend(_self_test_discourse_layer())
+    errs.extend(_self_test_refined_cues())
     errs.extend(_self_test_version_and_topic_ranking())
+    return errs
+
+
+def _self_test_refined_cues() -> list[str]:
+    """Deterministic self-tests for v0.5.9 high-precision Negative cues (`contrast,`, `a contrario`,
+    `conversely`, `unlike <Case>`, `compare and contrast`, `cannot be transposed`, `do not apply`,
+    `no parallel can be drawn`, `reliance ... is misplaced`) and fine-grained `subFunction` separation."""
+    errs: list[str] = []
+    X, Y = "Cyprus v. Turkey", "Delfi AS v. Estonia"
+
+    neg_cases = [
+        (f"The Court applied {X} (contrast, for example, {Y}, § 81).", X, "applied", "applied_to_facts"),
+        (f"The Court applied {X} (contrast, for example, {Y}, § 81).", Y, "distinguished", "distinguished"),
+        (f"The Court applied {X} (see, a contrario, {Y}, § 40).", X, "applied", "applied_to_facts"),
+        (f"The Court applied {X} (see, a contrario, {Y}, § 40).", Y, "distinguished", "distinguished"),
+        (f"The Court applied {X} (see, conversely, {Y}, § 40).", Y, "distinguished", "distinguished"),
+        (f"The Court applied {X} (compare and contrast {Y}, § 40).", Y, "distinguished", "distinguished"),
+        (f"Unlike {Y}, the applicant here was not a commercial portal.", Y, "distinguished", "distinguished"),
+        ("Unlike Şahin v. Turkey, no university ban was imposed.", "Şahin v. Turkey", "distinguished", "distinguished"),
+        (f"Unlike the case of {Y}, no prior restraint occurred.", Y, "distinguished", "distinguished"),
+        (f"The reasoning in {Y} cannot be transposed to the present case.", Y, "distinguished", "not_followed"),
+        (f"No parallel can be drawn with {Y}.", Y, "distinguished", "distinguished"),
+        (f"The principles established in {Y} do not apply here.", Y, "distinguished", "not_followed"),
+        (f"The applicant's reliance on {Y} is misplaced.", Y, "distinguished", "not_followed"),
+        (f"The Grand Chamber decided to depart from {Y}.", Y, "distinguished", "overruled"),
+    ]
+    for txt, ref, exp_fn, exp_sub in neg_cases:
+        spans = classify_citation_spans(txt, ref)
+        if len(spans) != 1 or spans[0]["function"] != exp_fn or spans[0]["subFunction"] != exp_sub:
+            errs.append(f"Refined cue check failed for {ref!r} in {txt!r}: expected ({exp_fn}, {exp_sub}), got {spans!r}")
+
+    # Negated transposition / difference stays `applied` / `followed`
+    s_can_tr = classify_citation_spans(f"The reasoning in {X} can be transposed to the present case.", X)
+    if len(s_can_tr) != 1 or s_can_tr[0]["function"] != "applied" or s_can_tr[0]["subFunction"] != "followed":
+        errs.append(f"Affirmative 'can be transposed' must classify as (applied, followed): {s_can_tr!r}")
+    s_not_diff = classify_citation_spans(f"The circumstances are not materially different from {X}.", X)
+    if len(s_not_diff) != 1 or s_not_diff[0]["function"] != "applied" or s_not_diff[0]["subFunction"] != "followed":
+        errs.append(f"Negated 'not materially different from' must classify as (applied, followed): {s_not_diff!r}")
+
+    # Fine-grained `general_principle` vs `applied_to_facts` vs `followed` separation
+    s_gp = classify_citation_spans(
+        f"The Court reiterates the principles set out in {X} (see, among other authorities, {X}, § 125).",
+        X,
+        section_hint="General principles",
+    )
+    if not s_gp or any(s["function"] != "applied" or s["subFunction"] != "general_principle" for s in s_gp):
+        errs.append(f"General principles reiteration must yield subFunction='general_principle': {s_gp!r}")
+    s_app = classify_citation_spans(
+        f"In the present case, the situation is similar to {X}.",
+        X,
+        section_hint="Application of the general principles to the present case",
+    )
+    if len(s_app) != 1 or s_app[0]["function"] != "applied" or s_app[0]["subFunction"] != "applied_to_facts":
+        errs.append(f"Concrete present-case application must yield subFunction='applied_to_facts': {s_app!r}")
+    s_fol = classify_citation_spans(f"The Court sees no reason to depart from {X}.", X)
+    if len(s_fol) != 1 or s_fol[0]["function"] != "applied" or s_fol[0]["subFunction"] != "followed":
+        errs.append(f"Negated departure must yield subFunction='followed': {s_fol!r}")
+
+    # R1 regressions: `Unlike` comma-clause isolation, rejected-argument/overrule negation guards,
+    # preserved `outer_clause_inherited` subFunction, and explicit `follows` / `, but follows`
+    for txt, ref, exp_fn, exp_sub in (
+        (f"Unlike {Y}, the Court applied {X}.", X, "applied", "applied_to_facts"),
+        (f"Unlike {Y}, the Court applied {X}.", Y, "distinguished", "distinguished"),
+        (f"The Court applied {X}, unlike {Y}.", X, "applied", "applied_to_facts"),
+        (f"The Court applied {X}, unlike {Y}.", Y, "distinguished", "distinguished"),
+        (f"Unlike France, the Court applied {X}.", X, "applied", "applied_to_facts"),
+        (f"The Court rejects the Government's argument that no parallel can be drawn with {X}.", X, "applied", "followed"),
+        (f"The Court rejects the Government's argument that the reasoning in {X} is not transposable.", X, "applied", "followed"),
+        (f"The Court rejected the Government\u2019s argument that the reasoning in {X} cannot be transposed.", X, "applied", "followed"),
+        (f"The Court did not overrule {X}.", X, "applied", "followed"),
+        (f"The Court follows {X}.", X, "applied", "followed"),
+        (f"The Court reiterates the principles set out in {X}, but follows {Y}.", X, "applied", "general_principle"),
+        (f"The Court reiterates the principles set out in {X}, but follows {Y}.", Y, "applied", "followed"),
+        # Interjected `, unlike ..., ` comma asides restore outer context
+        (f"The Court applied, unlike France, {X}.", X, "applied", "applied_to_facts"),
+        (f"The Court applied {X}, unlike {Y}, and followed Handyside v. the United Kingdom.", X, "applied", "applied_to_facts"),
+        (f"The Court applied {X}, unlike {Y}, and followed Handyside v. the United Kingdom.", Y, "distinguished", "distinguished"),
+        (f"The Court applied {X}, unlike {Y}, and followed Handyside v. the United Kingdom.", "Handyside v. the United Kingdom", "applied", "followed"),
+        # Multi-case `unlike in Y, Z and ...` lists & locators `, § 45,` must NOT prematurely close the aside
+        (f"The Court applied {X}, unlike in {Y}, Handyside v. the United Kingdom and Smith v. France.", "Handyside v. the United Kingdom", "distinguished", "distinguished"),
+        (f"The Court applied {X}, unlike in {Y}, Handyside v. the United Kingdom and Smith v. France.", "Smith v. France", "distinguished", "distinguished"),
+        (f"The Court applied {X}, unlike {Y}, § 45, and followed Handyside v. the United Kingdom.", Y, "distinguished", "distinguished"),
+        (f"The Court applied {X}, unlike {Y}, § 45, and followed Handyside v. the United Kingdom.", "Handyside v. the United Kingdom", "applied", "followed"),
+    ):
+        sp = classify_citation_spans(txt, ref)
+        if len(sp) != 1 or sp[0]["function"] != exp_fn or sp[0]["subFunction"] != exp_sub:
+            errs.append(f"v0.5.9 R1 regression failed for {ref!r} in {txt!r}: expected ({exp_fn}, {exp_sub}), got {sp!r}")
+
+    # Preserved `outer_clause_inherited` subFunction across `(contrast Y) and X.`
+    for txt, exp_fn, exp_sub in (
+        (f"The Court sees no reason to depart from {X} (contrast {Y}) and {X}.", "applied", "followed"),
+        (f"The Court reiterates the principles set out in {X} (contrast {Y}) and {X}.", "applied", "general_principle"),
+        (f"The Grand Chamber decided to depart from {X} (see also {Y}) and {X}.", "distinguished", "overruled"),
+    ):
+        sp = classify_citation_spans(txt, X)
+        if len(sp) != 2 or any(s["function"] != exp_fn or s["subFunction"] != exp_sub for s in sp):
+            errs.append(f"outer_clause_inherited subFunction lost in {txt!r}: got {sp!r}")
+
     return errs
 
 
