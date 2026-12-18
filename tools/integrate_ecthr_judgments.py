@@ -31,9 +31,10 @@ import hashlib
 import json
 import re
 import sys
+import unicodedata
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PRECEDENT_LEAN = REPO_ROOT / "lean" / "Echr" / "Core" / "Precedent.lean"
@@ -67,11 +68,112 @@ CITATION_FUNCTION_CAVEAT = (
     "distinguished precedents, or party submissions without paragraph-context classification."
 )
 
+_EXTRA_UNICODE_SPACES = frozenset("\u00a0\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u202f\u205f\u3000")
+_DASH_CHARS = frozenset("-\u2010\u2011\u2012\u2013\u2014")
+_SPECIAL_FOLD_MAP = {
+    "İ": "I",
+    "ı": "i",
+    "Đ": "D",
+    "đ": "d",
+    "Ł": "L",
+    "ł": "l",
+    "Ø": "O",
+    "ø": "o",
+    "Ð": "D",
+    "ð": "d",
+    "Þ": "Th",
+    "þ": "th",
+    "ß": "ss",
+}
+
+
+def _is_legal_space(ch: str) -> bool:
+    return ch.isspace() or ch in _EXTRA_UNICODE_SPACES
+
+
+def _normalize_legal_text_with_offsets(s: str) -> tuple[str, list[tuple[int, int]]]:
+    """Normalize curly apostrophes and Unicode spaces (superset of Python `\\s`) while preserving
+    exact `(orig_start, orig_end)` character spans into `s` for every emitted character."""
+    chars: list[str] = []
+    spans: list[tuple[int, int]] = []
+    n = len(s)
+    i = 0
+    while i < n and _is_legal_space(s[i]):
+        i += 1
+    end_limit = n
+    while end_limit > i and _is_legal_space(s[end_limit - 1]):
+        end_limit -= 1
+    while i < end_limit:
+        ch = s[i]
+        if _is_legal_space(ch):
+            run_start = i
+            while i < end_limit and _is_legal_space(s[i]):
+                i += 1
+            chars.append(" ")
+            spans.append((run_start, i))
+            continue
+        if ch in ("\u2019", "\u2018"):
+            chars.append("'")
+            spans.append((i, i + 1))
+        else:
+            chars.append(ch)
+            spans.append((i, i + 1))
+        i += 1
+    return "".join(chars), spans
+
+
 def _normalize_legal_text(s: str) -> str:
     """Normalize curly apostrophes and Unicode spaces (including NBSP U+00A0, narrow NBSP,
     and line wraps) so case-name and cue matching work reliably on real HUDOC/XMI text."""
-    s = s.replace("\u2019", "'").replace("\u2018", "'")
-    return re.sub(r"[\s\u00a0\u2000-\u200a\u202f\u205f\u3000]+", " ", s).strip()
+    norm, _ = _normalize_legal_text_with_offsets(s)
+    return norm
+
+
+def _fold_for_case_match_with_offsets(norm_s: str) -> tuple[str, list[tuple[int, int]]]:
+    """Produce a diacritic- and hyphen-folded string for secondary case-name candidate matching
+    while preserving exact `(norm_start, norm_end)` spans (including trailing combining marks)
+    back into `norm_s`."""
+    chars: list[str] = []
+    spans: list[tuple[int, int]] = []
+    n = len(norm_s)
+    i = 0
+    while i < n:
+        ch = norm_s[i]
+        if ch in _DASH_CHARS or _is_legal_space(ch):
+            run_start = i
+            while i < n and (norm_s[i] in _DASH_CHARS or _is_legal_space(norm_s[i])):
+                i += 1
+            if chars and chars[-1] != " ":
+                chars.append(" ")
+                spans.append((run_start, i))
+            continue
+        if ch in _SPECIAL_FOLD_MAP:
+            rep = _SPECIAL_FOLD_MAP[ch]
+            for rc in rep:
+                chars.append(rc)
+                spans.append((i, i + 1))
+            i += 1
+            continue
+        if unicodedata.combining(ch):
+            if spans:
+                spans[-1] = (spans[-1][0], i + 1)
+            i += 1
+            continue
+        decomposed = unicodedata.normalize("NFKD", ch)
+        emitted = [c for c in decomposed if not unicodedata.combining(c)]
+        for ec in emitted:
+            chars.append(ec)
+            spans.append((i, i + 1))
+        i += 1
+    if chars and chars[-1] == " ":
+        chars.pop()
+        spans.pop()
+    return "".join(chars), spans
+
+
+def _fold_for_case_match(s: str) -> str:
+    folded, _ = _fold_for_case_match_with_offsets(_normalize_legal_text(s))
+    return folded
 
 
 _PARTY_SUBMISSION_RE = re.compile(
@@ -162,30 +264,29 @@ def _matched_paren_indices(text: str) -> set[int]:
     return matched
 
 
-def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, str | None]]:
-    """Split a paragraph into `(clause_text, inherited_outer_context)` pairs without splitting on
-    legal abbreviations (`v.`, `no.`, `para.`, `Art.`, `dec.`, etc.) or anonymized case initials
-    (`A. v.`, `M.S.S. v.`).
-
-    - Balanced parentheticals that start with a contrast cue (`(contrast Y)`) or split internally
-      (`(see Y; contrast Z)`) are isolated so parenthetical contrasts neither bleed backward onto
-      preceding outer citations nor bleed forward onto the rest of the outer sentence; the outer
-      continuation inherits the outer prefix's context when it carries no explicit cue of its own.
-    - Bare semicolon-separated citation continuations inside parentheses stay attached to their
-      leading cue (e.g., `(see, among other authorities, A; and B)`).
-    - Unmatched parentheses do not suppress top-level sentence splitting.
-    """
-    norm = _normalize_legal_text(paragraph_text)
-    prot = _CASE_INITIALS_RE.sub(lambda m: m.group(1).replace(".", "\u0000"), norm)
+def _split_legal_clauses_with_spans(norm_para: str) -> list[tuple[str, str | None, int, int]]:
+    """Split an already-normalized paragraph into `(clause_text, inherited_outer_context,
+    norm_start, norm_end)` tuples preserving exact character offsets into `norm_para`."""
+    prot = _CASE_INITIALS_RE.sub(lambda m: m.group(1).replace(".", "\u0000"), norm_para)
     prot = _ABBREV_RE.sub(lambda m: m.group(1) + "\u0000", prot)
     matched_parens = _matched_paren_indices(prot)
-    out: list[tuple[str, str | None]] = []
+    out: list[tuple[str, str | None, int, int]] = []
     depth = 0
     start = 0
     active_inherited: str | None = None
     paren_stack: list[tuple[bool, str | None]] = []
     n = len(prot)
     i = 0
+
+    def _emit(raw_start: int, raw_end: int, inherited: str | None) -> None:
+        a = raw_start
+        b = raw_end
+        while a < b and prot[a] == " ":
+            a += 1
+        while b > a and prot[b - 1] == " ":
+            b -= 1
+        if a < b:
+            out.append((prot[a:b].replace("\u0000", "."), inherited, a, b))
 
     def _effective_ctx(raw_seg: str, inherited: str | None) -> str | None:
         clean = raw_seg.replace("\u0000", ".").strip()
@@ -201,9 +302,7 @@ def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, st
             prefix_raw = prot[start:i]
             outer_ctx = _effective_ctx(prefix_raw, active_inherited)
             if _PAREN_OPEN_CONTRAST_RE.match(prot[i + 1 :]):
-                seg = prefix_raw.replace("\u0000", ".").strip()
-                if seg:
-                    out.append((seg, active_inherited))
+                _emit(start, i, active_inherited)
                 start = i
                 active_inherited = None
                 paren_stack.append((True, outer_ctx))
@@ -222,9 +321,7 @@ def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, st
                     if depth == 0 and end_idx < n and prot[end_idx] in ".!?" and (end_idx + 1 == n or prot[end_idx + 1] == " "):
                         end_idx += 1
                         sent_ended = True
-                    seg = prot[start:end_idx].replace("\u0000", ".").strip()
-                    if seg:
-                        out.append((seg, active_inherited))
+                    _emit(start, end_idx, active_inherited)
                     start = end_idx
                     while start < n and prot[start] == " ":
                         start += 1
@@ -235,9 +332,7 @@ def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, st
             continue
         if ch == ";" and i + 1 < n and prot[i + 1] == " ":
             if depth == 0 or _PAREN_SEMI_CUE_RE.match(prot[i + 2 :]):
-                seg = prot[start : i + 1].replace("\u0000", ".").strip()
-                if seg:
-                    out.append((seg, active_inherited))
+                _emit(start, i + 1, active_inherited)
                 if depth > 0 and paren_stack:
                     paren_stack[-1] = (True, paren_stack[-1][1])
                 active_inherited = None
@@ -247,9 +342,7 @@ def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, st
         if depth > 0 and ch == ",":
             m = _PAREN_CONTRAST_RE.match(prot[i:])
             if m:
-                seg = prot[start:i].replace("\u0000", ".").strip()
-                if seg:
-                    out.append((seg, active_inherited))
+                _emit(start, i, active_inherited)
                 if paren_stack:
                     paren_stack[-1] = (True, paren_stack[-1][1])
                 active_inherited = None
@@ -261,9 +354,7 @@ def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, st
                 next_ch = prot[i + 2] if i + 2 < n else ""
                 is_non_sentence_dot = ch == "." and bool(next_ch) and (next_ch.islower() or next_ch.isdigit() or next_ch == "§")
                 if not is_non_sentence_dot:
-                    seg = prot[start : i + 1].replace("\u0000", ".").strip()
-                    if seg:
-                        out.append((seg, active_inherited))
+                    _emit(start, i + 1, active_inherited)
                     active_inherited = None
                     start = i + 2
                     i = start
@@ -278,18 +369,22 @@ def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, st
                         and re.search(r"\bcompare\s*$", prot[start:i], re.I) is not None
                     )
                     if not is_compare_however:
-                        seg = prot[start:i].replace("\u0000", ".").strip()
-                        if seg:
-                            out.append((seg, active_inherited))
+                        _emit(start, i, active_inherited)
                         active_inherited = None
                         start = i + m.end()
                         i = start
                         continue
         i += 1
-    tail = prot[start:].replace("\u0000", ".").strip()
-    if tail:
-        out.append((tail, active_inherited))
+    _emit(start, n, active_inherited)
     return out
+
+
+def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, str | None]]:
+    """Split a paragraph into `(clause_text, inherited_outer_context)` pairs without splitting on
+    legal abbreviations (`v.`, `no.`, `para.`, `Art.`, `dec.`, etc.) or anonymized case initials
+    (`A. v.`, `M.S.S. v.`)."""
+    norm = _normalize_legal_text(paragraph_text)
+    return [(seg, inh) for seg, inh, _, _ in _split_legal_clauses_with_spans(norm)]
 
 
 def _split_legal_clauses(paragraph_text: str) -> list[str]:
@@ -306,6 +401,612 @@ def _compile_case_ref_pattern(case_ref: str) -> re.Pattern[str]:
     return re.compile(rf"{prefix}{re.escape(norm_ref)}{suffix}", re.I)
 
 
+_NON_DISTINCTIVE_STEM_WORDS = frozenset({
+    "albania", "andorra", "armenia", "austria", "azerbaijan", "belgium", "bosnia", "bulgaria",
+    "croatia", "cyprus", "czech", "denmark", "estonia", "finland", "former", "france", "georgia",
+    "germany", "greece", "herzegovina", "hungary", "iceland", "ireland", "italy", "kingdom",
+    "latvia", "liechtenstein", "lithuania", "luxembourg", "macedonia", "malta", "moldova",
+    "monaco", "montenegro", "netherlands", "north", "norway", "poland", "portugal", "republic",
+    "romania", "russia", "russian", "federation", "marino", "serbia", "slovakia", "slovenia",
+    "spain", "sweden", "switzerland", "turkey", "turkiye", "ukraine", "united", "yugoslav",
+    "others", "other", "state", "states", "case", "cases", "judgment", "decision", "court",
+    "commission", "government", "applicant", "applicants", "company", "limited", "association",
+    "cited", "above", "preliminary", "objections", "merits", "just", "satisfaction",
+})
+
+_IDENTITY_QUALIFIER_RE = re.compile(
+    r"\((?:no\.?\s*\d+|I{2,3}|IV|V|VI{1,3}|IX|X|re\s+[^)]{1,35}|preliminary\s+objections|merits|just\s+satisfaction|striking\s+out|revision)\)",
+    re.I,
+)
+_POST_IDENTITY_QUALIFIER_RE = re.compile(
+    r"^\s*\((?:no\.?\s*\d+|I{2,3}|IV|V|VI{1,3}|IX|X|re\s+[^)]{1,35}|preliminary\s+objections|merits|just\s+satisfaction|striking\s+out|revision)\)",
+    re.I,
+)
+_STAGE_QUALIFIER_RE = re.compile(r"(?:\[GC\]|\(dec\.?\)|\[Committee\])", re.I)
+_CASE_CONNECTOR = r"(?:and|of|de|da|di|du|la|le|van|von|der|den|del|della|dos|das|e|et|re|the|former|a\.s\.|s\.r\.o\.|s\.a\.)"
+# Matched against folded ASCII-cased text so all European diacritics and Unicode hyphens resolve uniformly
+_APPLICANT_FIRST = r"(?:[A-Z][A-Za-z0-9'.]*)"
+_APPLICANT_TOKEN = r"(?:[A-Z0-9][A-Za-z0-9'.]*)"
+_LEADING_PROSE_STOP_RE = re.compile(
+    r"^(?:(?:In|See|Unlike|Compare|Contrast|Contra|As|Under|Following|Whereas|However|Moreover|Furthermore|Accordingly|Consequently|The\s+Court|The\s+Grand\s+Chamber|The\s+Chamber|The\s+Government|The\s+Applicant(?:s)?)\s+)+",
+)
+_EXPLICIT_CASE_IN_TEXT_RE = re.compile(
+    rf"(?<![\w.])({_APPLICANT_FIRST}(?:(?:,\s+|\s+(?:{_CASE_CONNECTOR}\s+)*){_APPLICANT_TOKEN}){{0,8}})"
+    rf"\s+(?:v\.?|vs\.?|c\.)\s+"
+    rf"((?:the\s+)?(?:former\s+Yugoslav\s+Republic\s+of\s+)?[A-Z][A-Za-z']*(?:\s+(?:and|of|the|Republic|Kingdom|Federation|States|Herzegovina|Marino|Macedonia|Bosnia|Czech|North|United|Russia|Moldova|Greece|Turkey|Turkiye|Cyprus|Poland|France|Italy|Germany|Ukraine|Ireland|Sweden|Norway|Denmark|Belgium|Spain|Austria|Switzerland|Netherlands|Hungary|Croatia|Slovenia|Lithuania|Latvia|Estonia|Slovakia|Finland|Portugal|Armenia|Azerbaijan|Albania|Malta|Iceland|Luxembourg|Montenegro|Serbia|Romania|Bulgaria|Georgia|Andorra|Liechtenstein|Monaco)){{0,7}})"
+    r"((?:\s*(?:\[GC\]|\(dec\.?\)|\((?:no\.?\s*\d+|I{2,3}|IV|V|VI{1,3}|IX|X|re\s+[^)]{1,35}|preliminary\s+objections|merits|just\s+satisfaction|striking\s+out|revision)\)))*)"
+    r"(?=\s*(?:[,;.)\]]|§|nos?\.|$))",
+)
+_SHORT_PRE_CTX_RE = re.compile(
+    r"(?:\b(?:see|see\s+also|compare|contrast|contra|unlike|following|citing|case\s+of|held\s+in|established\s+in|stated\s+in|confirmed\s+in|summarised\s+in|set\s+out\s+in|laid\s+down\s+in|depart\s+from|distinguished?\s+from|in\s+line\s+with|in\s+accordance\s+with)\s*,?\s*$"
+    r"|[(\[;]\s*(?:and\s+)?$)",
+    re.I,
+)
+_SHORT_POST_CTX_RE = re.compile(
+    r"^(?:\s*(?:\[GC\]|\(dec\.?\)|\([^)]{1,40}\)))?"
+    r"(?:\s*,?\s*(?:cited\s+above|above-mentioned|mentioned\s+above|no\.\s*\d+/\d+|nos\.\s*\d+/\d+|§§?\s*\d+|paras?\.?\s*\d+|judgment|decision|pilot\s+judgment)"
+    r"|\s*[;)\]]"
+    r"|\s*,\s*(?:§§?|no\.|nos\.|cited|judgment|decision|p\.|pp\.))",
+    re.I,
+)
+_IBID_RE = re.compile(r"(?<!\w)ibid\.?(?!\w)", re.I)
+_BENIGN_IBID_CAPS = frozenset({
+    "GC", "ECHR", "DR", "Series", "Committee", "Chamber", "Grand", "Court", "Commission",
+    "January", "February", "March", "April", "May", "June", "July", "August", "September",
+    "October", "November", "December", "See", "Compare", "Contrast", "Contra", "Ibid",
+    "Article", "Articles", "Art", "Arts", "Convention", "Protocol", "No", "Nos", "Para",
+    "Paras", "Part", "Section", "Judgment", "Decision", "Merits", "Preliminary", "Objections",
+    "Just", "Satisfaction",
+})
+
+
+def _extract_case_components(case_ref: str) -> dict[str, Any]:
+    """Parse an ECtHR case reference into applicant stem, respondent, identity qualifiers
+    (`(no. 2)`, `(II)`, `(re Crimea)`, etc.), stage qualifiers (`[GC]`, `(dec.)`), and folded forms."""
+    norm = _normalize_legal_text(case_ref)
+    id_quals = tuple(
+        _fold_for_case_match(q).lower()
+        for q in _IDENTITY_QUALIFIER_RE.findall(norm)
+    )
+    stage_quals = tuple(
+        _normalize_legal_text(q).lower()
+        for q in _STAGE_QUALIFIER_RE.findall(norm)
+    )
+    stripped = _STAGE_QUALIFIER_RE.sub("", _IDENTITY_QUALIFIER_RE.sub("", norm))
+    stripped = re.sub(r"\s+", " ", stripped).strip(" ,.;")
+    parts = re.split(r"\s+(?:v\.?|vs\.?|c\.)\s+", stripped, maxsplit=1, flags=re.I)
+    applicant = parts[0].strip(" ,.;()") if len(parts) == 2 else ""
+    respondent = parts[1].strip(" ,.;()") if len(parts) == 2 else ""
+    return {
+        "canonical": norm,
+        "foldedCanonical": _fold_for_case_match(norm).lower(),
+        "applicant": applicant,
+        "foldedApplicant": _fold_for_case_match(applicant).lower() if applicant else "",
+        "respondent": respondent,
+        "foldedRespondent": _fold_for_case_match(respondent).lower() if respondent else "",
+        "identityQualifiers": id_quals,
+        "stageQualifiers": stage_quals,
+    }
+
+
+def _is_safe_short_stem(folded_stem: str) -> bool:
+    """Return True iff `folded_stem` contains at least one distinctive alphabetic token (>= 4 chars)
+    outside country/generic legal stopwords, blocking anonymized single-letter and inter-State stems."""
+    tokens = re.findall(r"[a-z]+", folded_stem.lower())
+    distinctive = [t for t in tokens if len(t) >= 4 and t not in _NON_DISTINCTIVE_STEM_WORDS]
+    return bool(distinctive)
+
+
+def _candidate_short_stems(comp: dict[str, Any]) -> list[tuple[str, bool]]:
+    """Return `(folded_stem, is_primary)` candidates for safe short-name matching."""
+    stem = comp["foldedApplicant"]
+    if not stem or not _is_safe_short_stem(stem):
+        return []
+    out: list[tuple[str, bool]] = [(stem, True)]
+    no_others = re.sub(r"\s+and\s+others$", "", stem).strip()
+    if no_others and no_others != stem and _is_safe_short_stem(no_others):
+        out.append((no_others, False))
+    return out
+
+
+def _surname_collision_keys(comp: dict[str, Any]) -> list[str]:
+    """Return distinctive surname/final-token collision keys so e.g. `Yuriy Nikolayevich Ivanov v. Ukraine`
+    and `Ivanov v. Bulgaria` collide on bare `ivanov` without marking the full 3-word stem ambiguous."""
+    stem = comp["foldedApplicant"]
+    if not stem:
+        return []
+    no_others = re.sub(r"\s+and\s+others$", "", stem).strip()
+    words = [w for w in re.findall(r"[a-z]+", no_others) if len(w) >= 4 and w not in _NON_DISTINCTIVE_STEM_WORDS]
+    if len(words) >= 2:
+        return [words[-1]]
+    return []
+
+
+def _normalized_stage_sig(stage_quals: tuple[str, ...]) -> tuple[str, ...]:
+    """Canonicalize stage qualifiers (`[GC]`, `(dec.)`) in deterministic order."""
+    out: list[str] = []
+    for q in stage_quals:
+        ql = q.lower().strip()
+        if "gc" in ql and "[gc]" not in out:
+            out.append("[gc]")
+        elif "dec" in ql and "(dec.)" not in out:
+            out.append("(dec.)")
+    return tuple(sorted(out))
+
+
+def _canonical_case_key(comp: dict[str, Any]) -> str:
+    base_resp = re.sub(r"^the\s+", "", comp["foldedRespondent"]).strip()
+    base_resp = "turkey" if base_resp == "turkiye" else base_resp
+    stage_sig = _normalized_stage_sig(comp["stageQualifiers"])
+    return "|".join([comp["foldedApplicant"], base_resp, ",".join(comp["identityQualifiers"]), ",".join(stage_sig)])
+
+
+def build_judgment_case_aliases(
+    paragraphs: Sequence[str],
+    known_cases: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Build a judgment-scoped case-alias registry from ordered judgment paragraphs and optional
+    canonical `known_cases`.
+
+    Scans diacritic/hyphen-folded paragraph text so all European Unicode names and Unicode hyphens
+    register uniformly. Preserves identity qualifiers (`(no. 2)`, `(II)`, `(preliminary objections)`,
+    `(merits)`, `(VI)`) and stage/formation distinctions (`[GC]`, `(dec.)`). Tracks bare-stem
+    collisions (including distinctive surname collisions like `Yuriy Nikolayevich Ivanov` vs `Ivanov`)
+    and qualified/staged-stem collisions so short-name resolution fails closed whenever ambiguity
+    remains or when the registered stem belongs to a different case.
+    """
+    entries_by_key: dict[str, dict[str, Any]] = {}
+
+    def _register(raw_name: str, para_idx: int | None) -> None:
+        comp = _extract_case_components(raw_name)
+        if not comp["applicant"] or not comp["respondent"]:
+            return
+        stage_sig = _normalized_stage_sig(comp["stageQualifiers"])
+        key_str = _canonical_case_key(comp)
+        existing = entries_by_key.get(key_str)
+        if existing is None:
+            entries_by_key[key_str] = {
+                "key": key_str,
+                "canonical": comp["canonical"],
+                "components": comp,
+                "stageSig": stage_sig,
+                "firstParagraphIndex": para_idx,
+            }
+        elif para_idx is not None and (
+            existing["firstParagraphIndex"] is None or para_idx < existing["firstParagraphIndex"]
+        ):
+            existing["firstParagraphIndex"] = para_idx
+
+    if known_cases:
+        for kc in known_cases:
+            _register(kc, None)
+
+    for idx, p in enumerate(paragraphs):
+        folded_p = _fold_for_case_match(p)
+        for m in _EXPLICIT_CASE_IN_TEXT_RE.finditer(folded_p):
+            app_clean = _LEADING_PROSE_STOP_RE.sub("", m.group(1)).strip(" ,.;")
+            resp_clean = m.group(2).strip(" ,.;")
+            quals_clean = m.group(3).strip()
+            if app_clean and resp_clean:
+                full_match = f"{app_clean} v. {resp_clean}" + (f" {quals_clean}" if quals_clean else "")
+                _register(full_match, idx)
+
+    stem_map: dict[str, list[str]] = {}
+    stem_qual_map: dict[tuple[str, tuple[str, ...]], list[str]] = {}
+    stem_qual_stage_map: dict[tuple[str, tuple[str, ...], tuple[str, ...]], list[str]] = {}
+    for key_str, entry in entries_by_key.items():
+        comp = entry["components"]
+        id_quals = comp["identityQualifiers"]
+        stage_sig = entry["stageSig"]
+        all_stems = [s for s, _ in _candidate_short_stems(comp)] + _surname_collision_keys(comp)
+        for stem in dict.fromkeys(all_stems):
+            lst = stem_map.setdefault(stem, [])
+            if key_str not in lst:
+                lst.append(key_str)
+            qlst = stem_qual_map.setdefault((stem, id_quals), [])
+            if key_str not in qlst:
+                qlst.append(key_str)
+            slst = stem_qual_stage_map.setdefault((stem, id_quals, stage_sig), [])
+            if key_str not in slst:
+                slst.append(key_str)
+
+    ambiguous_stems = {stem for stem, keys in stem_map.items() if len(keys) > 1}
+    ambiguous_qualified_stems = {k for k, keys in stem_qual_map.items() if len(keys) > 1}
+    ambiguous_qualified_stage_stems = {k for k, keys in stem_qual_stage_map.items() if len(keys) > 1}
+    return {
+        "entries": entries_by_key,
+        "stemMap": stem_map,
+        "stemQualMap": stem_qual_map,
+        "stemQualStageMap": stem_qual_stage_map,
+        "ambiguousStems": ambiguous_stems,
+        "ambiguousQualifiedStems": ambiguous_qualified_stems,
+        "ambiguousQualifiedStageStems": ambiguous_qualified_stage_stems,
+    }
+
+
+def _compile_folded_full_pattern(case_ref: str) -> re.Pattern[str] | None:
+    """Compile a diacritic/hyphen-folded full `Applicant v. Respondent` pattern allowing optional
+    `.` after `v`, optional `the ` before the State, and controlled `Türkiye`/`Turkey` equivalence."""
+    comp = _extract_case_components(case_ref)
+    if not comp["foldedApplicant"] or not comp["foldedRespondent"]:
+        return None
+    app_pat = re.escape(comp["foldedApplicant"])
+    resp_clean = re.sub(r"^the\s+", "", comp["foldedRespondent"]).strip()
+    if resp_clean in ("turkey", "turkiye"):
+        resp_pat = r"(?:the\s+)?(?:turkiye|turkey)"
+    else:
+        resp_pat = rf"(?:the\s+)?{re.escape(resp_clean)}"
+    qual_pat = ""
+    for iq in comp["identityQualifiers"]:
+        qual_pat += rf"\s*{re.escape(iq)}"
+    pref = r"(?<!\w)" if comp["foldedApplicant"][0].isalnum() else ""
+    suff = r"(?!\w)" if (not qual_pat and resp_clean and resp_clean[-1].isalnum()) else ""
+    return re.compile(rf"{pref}{app_pat}\s+(?:v\.?|vs\.?|c\.)\s+{resp_pat}{qual_pat}{suff}", re.I)
+
+
+def _compile_short_stem_pattern(folded_stem: str, identity_qualifiers: tuple[str, ...]) -> re.Pattern[str]:
+    """Compile a token-bounded case-sensitive-initial pattern for a safe short applicant stem."""
+    words = folded_stem.split()
+    if not words:
+        return re.compile(r"(?!x)x")
+    # Require uppercase initial letter on the first token to prevent lowercase common-word hits
+    first = words[0]
+    first_pat = (
+        rf"[{re.escape(first[0].upper())}](?i:{re.escape(first[1:])})"
+        if first[0].isalpha()
+        else re.escape(first)
+    )
+    rest_pats = [re.escape(w) for w in words[1:]]
+    if rest_pats:
+        joiner = r"\s+"
+        stem_pat = rf"{first_pat}(?i:\s+{joiner.join(rest_pats)})"
+    else:
+        stem_pat = first_pat
+    qual_pat = ""
+    for iq in identity_qualifiers:
+        qual_pat += rf"(?i:\s*{re.escape(iq)})"
+    pref = r"(?<!\w)" if first[0].isalnum() else ""
+    suff = r"(?!\w)" if (not qual_pat and folded_stem[-1].isalnum()) else ""
+    return re.compile(rf"{pref}{stem_pat}{qual_pat}{suff}")
+
+
+def _map_norm_span_to_orig(
+    norm_start: int,
+    norm_end: int,
+    norm_spans: list[tuple[int, int]],
+) -> tuple[int, int]:
+    if not norm_spans or norm_start >= norm_end or norm_start < 0 or norm_end > len(norm_spans):
+        return (0, 0)
+    return (norm_spans[norm_start][0], norm_spans[norm_end - 1][1])
+
+
+def _find_best_clause_for_norm_span(
+    clauses_with_spans: list[tuple[str, str | None, int, int]],
+    norm_start: int,
+    norm_end: int,
+) -> tuple[str, str | None, int, int] | None:
+    best: tuple[str, str | None, int, int] | None = None
+    best_overlap = 0
+    for item in clauses_with_spans:
+        _, _, cs, ce = item
+        ov = min(ce, norm_end) - max(cs, norm_start)
+        if ov > best_overlap:
+            best_overlap = ov
+            best = item
+    return best
+
+
+def classify_citation_span_at(
+    paragraph_text: str,
+    span_start: int,
+    span_end: int,
+) -> dict[str, Any]:
+    """Deterministically classify a known citation span `(span_start, span_end)` in raw
+    `paragraph_text` coordinates by selecting the clause with maximum character overlap."""
+    if span_start < 0 or span_end <= span_start or span_end > len(paragraph_text):
+        raise ValueError(f"Invalid span ({span_start}, {span_end}) for text length {len(paragraph_text)}")
+    norm_para, norm_spans = _normalize_legal_text_with_offsets(paragraph_text)
+    if not norm_para:
+        return {
+            "start": span_start,
+            "end": span_end,
+            "matchedText": paragraph_text[span_start:span_end],
+            "clause": "",
+            "function": "undetermined",
+            "inheritedContext": None,
+        }
+    # Map raw `(span_start, span_end)` onto `norm_para` indices
+    n_start = None
+    n_end = None
+    for idx, (os_, oe_) in enumerate(norm_spans):
+        if oe_ > span_start and os_ < span_end:
+            if n_start is None:
+                n_start = idx
+            n_end = idx + 1
+    if n_start is None or n_end is None:
+        return {
+            "start": span_start,
+            "end": span_end,
+            "matchedText": paragraph_text[span_start:span_end],
+            "clause": "",
+            "function": "undetermined",
+            "inheritedContext": None,
+        }
+    clauses = _split_legal_clauses_with_spans(norm_para)
+    best = _find_best_clause_for_norm_span(clauses, n_start, n_end)
+    if best is None:
+        return {
+            "start": span_start,
+            "end": span_end,
+            "matchedText": paragraph_text[span_start:span_end],
+            "clause": "",
+            "function": "undetermined",
+            "inheritedContext": None,
+        }
+    clause_text, inh, _, _ = best
+    fn = _classify_sentence_function(clause_text)
+    if fn == "undetermined" and inh:
+        fn = inh
+    return {
+        "start": span_start,
+        "end": span_end,
+        "matchedText": paragraph_text[span_start:span_end],
+        "clause": clause_text,
+        "function": fn,
+        "inheritedContext": inh,
+    }
+
+
+def classify_citation_spans(
+    paragraph_text: str,
+    case_ref: str,
+    *,
+    judgment_aliases: dict[str, Any] | None = None,
+    allow_short_alias: bool = True,
+    prev_citation_cases: Sequence[str] | None = None,
+) -> list[dict[str, Any]]:
+    """Find and classify EVERY mention of `case_ref` in `paragraph_text` while preserving exact
+    character offsets `(start, end)` into raw `paragraph_text`.
+
+    Resolution precedence (longest non-overlapping match wins):
+      1. `exact_full`: exact normalized token-bounded `case_ref`.
+      2. `normalized_full`: diacritic/hyphen-folded full `Applicant v. Respondent` (optional `.`
+         after `v`, optional `the `, controlled `Türkiye`/`Turkey` equivalence).
+      3. `short_cited_above` / `short_stem` (when `allow_short_alias=True`): safe applicant-side
+         short stem with uppercase initial, citation-context anchor, qualifier preservation, and
+         fail-closed collision rejection via `judgment_aliases` (anonymous single-letter and
+         country-only stems are never matched).
+      4. `ibid`: resolved ONLY when `prev_citation_cases` names a single unambiguous case matching
+         `case_ref`.
+    """
+    norm_para, norm_spans = _normalize_legal_text_with_offsets(paragraph_text)
+    norm_ref = _normalize_legal_text(case_ref)
+    if not norm_para or not norm_ref:
+        return []
+    folded_para, fold_to_norm = _fold_for_case_match_with_offsets(norm_para)
+    clauses = _split_legal_clauses_with_spans(norm_para)
+    comp = _extract_case_components(norm_ref)
+
+    # Collect candidate `(norm_start, norm_end, priority, match_kind)` spans
+    raw_cands: list[tuple[int, int, int, str]] = []
+
+    ambiguous_stems: set[str] = (
+        judgment_aliases.get("ambiguousStems", set()) if judgment_aliases else set()
+    )
+    ambiguous_qual_stems: set[tuple[str, tuple[str, ...]]] = (
+        judgment_aliases.get("ambiguousQualifiedStems", set()) if judgment_aliases else set()
+    )
+    ambiguous_qual_stage_stems: set[tuple[str, tuple[str, ...], tuple[str, ...]]] = (
+        judgment_aliases.get("ambiguousQualifiedStageStems", set()) if judgment_aliases else set()
+    )
+    stem_map: dict[str, list[str]] = (
+        judgment_aliases.get("stemMap", {}) if judgment_aliases else {}
+    )
+    stem_qual_stage_map: dict[tuple[str, tuple[str, ...], tuple[str, ...]], list[str]] = (
+        judgment_aliases.get("stemQualStageMap", {}) if judgment_aliases else {}
+    )
+    stage_sig = _normalized_stage_sig(comp["stageQualifiers"])
+    has_gc_stage = "[gc]" in stage_sig
+    has_dec_stage = "(dec.)" in stage_sig
+    target_key_str = _canonical_case_key(comp)
+
+    def _consume_post_stages(end_pos: int) -> tuple[int, tuple[str, ...]]:
+        """Consume adjacent `[GC]` / `(dec.)` stage markers immediately following `end_pos`."""
+        cur = end_pos
+        found: list[str] = []
+        while True:
+            rem = norm_para[cur : min(len(norm_para), cur + 20)]
+            sm = re.match(r"^\s*(\[GC\]|\(dec\.?\))", rem, re.I)
+            if not sm:
+                break
+            tok = "[gc]" if "gc" in sm.group(1).lower() else "(dec.)"
+            if tok not in found:
+                found.append(tok)
+            cur += sm.end()
+        return cur, tuple(sorted(found))
+
+    # 1. Exact full match
+    exact_re = _compile_case_ref_pattern(norm_ref)
+    for m in exact_re.finditer(norm_para):
+        extra_end, post_stages = _consume_post_stages(m.end())
+        # Reject if an extra `[GC]` or `(dec.)` stage immediately follows that was not in `case_ref`
+        if any(st not in stage_sig for st in post_stages):
+            continue
+        post_txt = norm_para[extra_end : min(len(norm_para), extra_end + 45)]
+        if not comp["identityQualifiers"] and _POST_IDENTITY_QUALIFIER_RE.match(post_txt):
+            continue
+        raw_cands.append((m.start(), m.end(), 4, "exact_full"))
+
+    # 2. Normalized/folded full match
+    folded_full_re = _compile_folded_full_pattern(norm_ref)
+    if folded_full_re is not None and folded_para:
+        for m in folded_full_re.finditer(folded_para):
+            ns = fold_to_norm[m.start()][0]
+            ne = fold_to_norm[m.end() - 1][1]
+            ne_staged, post_stages = _consume_post_stages(ne)
+            if post_stages != stage_sig:
+                continue
+            ne = ne_staged
+            post_txt = norm_para[ne : min(len(norm_para), ne + 45)]
+            if not comp["identityQualifiers"] and _POST_IDENTITY_QUALIFIER_RE.match(post_txt):
+                continue
+            raw_cands.append((ns, ne, 3, "normalized_full"))
+
+    # 3. Safe short applicant stem (fail-closed on collisions, mismatched registry owner, or stage/qualifier mismatches)
+    if allow_short_alias and folded_para:
+        id_quals = comp["identityQualifiers"]
+        for stem, _is_primary in _candidate_short_stems(comp):
+            # When a judgment registry is supplied and already maps this stem, the queried `case_ref`
+            # MUST match that registered owner (never bind another State's case to a registered stem!)
+            if judgment_aliases is not None:
+                reg_keys = stem_map.get(stem, [])
+                if reg_keys and target_key_str not in reg_keys:
+                    continue
+                q_keys = stem_qual_stage_map.get((stem, id_quals, stage_sig), [])
+                if q_keys and target_key_str not in q_keys:
+                    continue
+            # Fail closed unless (stem, id_quals, stage_sig) uniquely identifies this case in the judgment
+            if (stem, id_quals, stage_sig) in ambiguous_qual_stage_stems:
+                continue
+            if not stage_sig and (stem, id_quals) in ambiguous_qual_stems:
+                continue
+            if not id_quals and not stage_sig and stem in ambiguous_stems:
+                continue
+            stem_re = _compile_short_stem_pattern(stem, id_quals)
+            for m in stem_re.finditer(folded_para):
+                ns = fold_to_norm[m.start()][0]
+                ne = fold_to_norm[m.end() - 1][1]
+                pre_txt = norm_para[max(0, ns - 45) : ns]
+                post_txt = norm_para[ne : min(len(norm_para), ne + 60)]
+                # Do not match short stem when directly (or via `and Others` / `et al.`) followed by `v. <OtherState>`
+                if re.match(r"^(?:\s+(?:and\s+others|et\s+al\.?))?\s+(?:v\.?|vs\.?|c\.)\s+", post_txt, re.I):
+                    continue
+                ne_staged, post_stages = _consume_post_stages(ne)
+                # Allow bare short mention (`El Masri, cited above`) to resolve to a unique staged owner
+                # (e.g. `[GC]`) ONLY when `judgment_aliases` uniquely registers that exact staged case for `stem`
+                # with zero ambiguity and the short mention carries no conflicting stage marker.
+                unique_registered_owner = (
+                    judgment_aliases is not None
+                    and stem not in ambiguous_stems
+                    and stem_map.get(stem) == [target_key_str]
+                )
+                if post_stages != stage_sig:
+                    if not (unique_registered_owner and not post_stages and stage_sig):
+                        continue
+                else:
+                    ne = ne_staged
+                post_txt = norm_para[ne : min(len(norm_para), ne + 60)]
+                # If case_ref has no identity qualifier, never match a qualified sibling `(no. 2)`, `(merits)`, `(VI)`, etc.
+                if not id_quals and _POST_IDENTITY_QUALIFIER_RE.match(post_txt):
+                    continue
+                has_cited_above = bool(
+                    re.match(
+                        r"^(?:\s*\([^)]{1,40}\))?\s*,?\s*(?:cited\s+above|above-mentioned|mentioned\s+above)\b",
+                        post_txt,
+                        re.I,
+                    )
+                )
+                if has_cited_above:
+                    raw_cands.append((ns, ne, 2, "short_cited_above"))
+                elif _SHORT_POST_CTX_RE.match(post_txt) or _SHORT_PRE_CTX_RE.search(pre_txt):
+                    raw_cands.append((ns, ne, 1, "short_stem"))
+
+    # 4. Safe `ibid.` resolution:
+    #    - Never bind `ibid.` if ANY intervening explicit or short citation appears between the
+    #      target citation (or paragraph start) and `ibid.`.
+    #    - Resolve ONLY when the immediately preceding unambiguous case matches `case_ref`.
+    if _IBID_RE.search(norm_para):
+        def _sig_for_raw(raw_name: str) -> str:
+            return _canonical_case_key(_extract_case_components(raw_name))
+
+        prev_sigs = {_sig_for_raw(c) for c in (prev_citation_cases or ()) if c}
+        for m in _IBID_RE.finditer(norm_para):
+            before_norm = norm_para[: m.start()]
+            before_folded, bf_map = _fold_for_case_match_with_offsets(before_norm)
+            intra_explicit: list[tuple[str, int]] = []
+            for em in _EXPLICIT_CASE_IN_TEXT_RE.finditer(before_folded):
+                app_c = _LEADING_PROSE_STOP_RE.sub("", em.group(1)).strip(" ,.;")
+                resp_c = em.group(2).strip(" ,.;")
+                q_c = em.group(3).strip()
+                if app_c and resp_c:
+                    em_norm_end = bf_map[em.end() - 1][1] if bf_map else len(before_norm)
+                    intra_explicit.append((_sig_for_raw(f"{app_c} v. {resp_c}" + (f" {q_c}" if q_c else "")), em_norm_end))
+            if intra_explicit:
+                # Only resolve if all explicit citations so far match `case_ref` AND no intervening
+                # short citation (non-benign capitalized name, post-semicolon/conjunction `cited above`
+                # or new `no. X/Y`) sits between the last explicit citation and `ibid.`.
+                # Chained `ibid.` references to the same single case (`Morice v. France, § 1; ibid., § 2; ibid., § 3`)
+                # remain valid.
+                unique_intra = {sig for sig, _ in intra_explicit}
+                last_em_end = intra_explicit[-1][1]
+                between = before_norm[last_em_end:]
+                cap_tokens = [
+                    tok
+                    for tok in re.findall(r"\b\w[\w'’.\-]*\b", between)
+                    if tok[0].isupper()
+                ]
+                has_other_cap = any(
+                    _fold_for_case_match(tok.rstrip(".")) not in _BENIGN_IBID_CAPS
+                    for tok in cap_tokens
+                )
+                has_other_ref_after_sep = bool(
+                    re.search(
+                        r"(?:;|\band\b)[^;]*?(?:\b(?:cited\s+above|above-mentioned|mentioned\s+above)\b|\bnos?\.\s*\d+/\d+)",
+                        between,
+                        re.I,
+                    )
+                )
+                if (
+                    len(unique_intra) == 1
+                    and next(iter(unique_intra)) == target_key_str
+                    and not has_other_cap
+                    and not has_other_ref_after_sep
+                ):
+                    raw_cands.append((m.start(), m.end(), 0, "ibid"))
+            elif len(prev_sigs) == 1 and next(iter(prev_sigs)) == target_key_str:
+                # Fail closed if ANY citation marker appeared earlier in the same paragraph before `ibid.`
+                has_intervening_cite = bool(
+                    re.search(r"\b(?:cited\s+above|above-mentioned|mentioned\s+above)\b|§§?\s*\d+|\bnos?\.\s*\d+/\d+", before_norm, re.I)
+                )
+                if not has_intervening_cite:
+                    raw_cands.append((m.start(), m.end(), 0, "ibid"))
+
+    if not raw_cands:
+        return []
+
+    # Deduplicate overlapping candidates: highest priority first, then longest span, then earliest start
+    raw_cands.sort(key=lambda c: (-c[2], -(c[1] - c[0]), c[0]))
+    accepted: list[tuple[int, int, str]] = []
+    for ns, ne, _prio, kind in raw_cands:
+        if any(not (ne <= ans or ns >= ane) for ans, ane, _ in accepted):
+            continue
+        accepted.append((ns, ne, kind))
+    accepted.sort(key=lambda c: c[0])
+
+    results: list[dict[str, Any]] = []
+    for ns, ne, kind in accepted:
+        orig_s, orig_e = _map_norm_span_to_orig(ns, ne, norm_spans)
+        best = _find_best_clause_for_norm_span(clauses, ns, ne)
+        if best is not None:
+            clause_text, inh, _, _ = best
+            fn = _classify_sentence_function(clause_text)
+            if fn == "undetermined" and inh:
+                fn = inh
+        else:
+            clause_text, fn = "", "undetermined"
+        results.append({
+            "start": orig_s,
+            "end": orig_e,
+            "matchedText": paragraph_text[orig_s:orig_e],
+            "matchKind": kind,
+            "resolvedCase": norm_ref,
+            "ambiguous": False,
+            "clause": clause_text,
+            "function": fn,
+        })
+    return results
+
+
 def _classify_sentence_function(sentence: str) -> str:
     """Classify a single normalized clause span mentioning a precedent."""
     norm = _normalize_legal_text(sentence)
@@ -320,14 +1021,29 @@ def _classify_sentence_function(sentence: str) -> str:
     return "undetermined"
 
 
-def classify_citation_occurrences(paragraph_text: str, case_ref: str) -> list[str]:
+def classify_citation_occurrences(
+    paragraph_text: str,
+    case_ref: str,
+    *,
+    judgment_aliases: dict[str, Any] | None = None,
+    allow_short_alias: bool = False,
+    prev_citation_cases: Sequence[str] | None = None,
+) -> list[str]:
     """Classify EACH token-bounded occurrence of `case_ref` across clause spans in `paragraph_text`.
 
-    Normalizes Unicode whitespace (including NBSP U+00A0) and curly apostrophes, preserves
-    multi-function citations of the same precedent within one paragraph or contrastive sentence,
-    keeps parenthetical citation chains attached to their cue while splitting new parenthetical
-    contrastive cues, and emits one label per exact token-bounded occurrence. Returns `[]` if absent.
+    Defaults to exact normalized token-bounded matching (`allow_short_alias=False`) for full
+    backward compatibility. Pass `allow_short_alias=True` (and optional `judgment_aliases`) or
+    call `classify_citation_spans` directly for short-name / folded-name / span-offset resolution.
     """
+    if allow_short_alias or judgment_aliases is not None or prev_citation_cases is not None:
+        spans = classify_citation_spans(
+            paragraph_text,
+            case_ref,
+            judgment_aliases=judgment_aliases,
+            allow_short_alias=allow_short_alias,
+            prev_citation_cases=prev_citation_cases,
+        )
+        return [row["function"] for row in spans]
     norm_para = _normalize_legal_text(paragraph_text)
     norm_ref = _normalize_legal_text(case_ref)
     if not norm_para or not norm_ref:
@@ -336,7 +1052,7 @@ def classify_citation_occurrences(paragraph_text: str, case_ref: str) -> list[st
     if not ref_re.search(norm_para):
         return []
     out: list[str] = []
-    for clause, inherited in _split_legal_clauses_with_context(norm_para):
+    for clause, inherited, _, _ in _split_legal_clauses_with_spans(norm_para):
         matches = list(ref_re.finditer(clause))
         if matches:
             fn = _classify_sentence_function(clause)
@@ -597,7 +1313,217 @@ def verify_citation_context_classifier() -> list[str]:
         if got_occs != expected_occs:
             errs.append(f"Regression check failed for {ref!r} in {txt!r}: expected {expected_occs!r}, got {got_occs!r}")
 
+    errs.extend(_self_test_alias_and_span_resolver())
     errs.extend(_self_test_version_and_topic_ranking())
+    return errs
+
+
+def _self_test_alias_and_span_resolver() -> list[str]:
+    """Deterministic self-tests for v0.5.7 judgment-scoped alias registry, span-offset preservation,
+    and fail-closed ambiguity / inter-State / anonymized-initial / qualifier guards."""
+    errs: list[str] = []
+
+    # 1. Exact raw offset preservation across NBSP, newlines, and curly apostrophes
+    raw_para = "  The Court reiterates\n  the principle (see O\u2019Keeffe v.\u00a0Ireland, § 144)."
+    spans = classify_citation_spans(raw_para, "O'Keeffe v. Ireland")
+    if len(spans) != 1:
+        errs.append(f"Expected 1 span for O'Keeffe with NBSP/apostrophe, got {spans!r}")
+    else:
+        s0 = spans[0]
+        if raw_para[s0["start"] : s0["end"]] != "O\u2019Keeffe v.\u00a0Ireland":
+            errs.append(f"Raw offset slice mismatch: got {raw_para[s0['start']:s0['end']]!r}")
+        if s0["function"] != "applied":
+            errs.append(f"Expected 'applied' for O'Keeffe, got {s0['function']!r}")
+
+    # 2. Gold-span coordinate classification (`classify_citation_span_at`) picks exact clause even when
+    #    the same case appears twice with different functions
+    dual_para = "The applicant relied on Morice v. France [GC]. The Court applied Morice v. France [GC]."
+    idx1 = dual_para.index("Morice v. France")
+    idx2 = dual_para.rindex("Morice v. France")
+    r1 = classify_citation_span_at(dual_para, idx1, idx1 + len("Morice v. France"))
+    r2 = classify_citation_span_at(dual_para, idx2, idx2 + len("Morice v. France"))
+    if r1["function"] != "party_submission" or r2["function"] != "applied":
+        errs.append(f"classify_citation_span_at dual-occurrence mismatch: r1={r1}, r2={r2}")
+
+    # 3. Short-name + hyphen/diacritic folding + `cited above` + optional `v` dot / `the` / Türkiye-Turkey
+    j_paras = [
+        "The Court recalls Vučković and Others v. Serbia (preliminary objection) [GC], no. 17153/11, § 72.",
+        "The Court reiterates the principle (see El-Masri v. the former Yugoslav Republic of Macedonia [GC], § 151).",
+        "The Court also notes Hutten-Czapska v. Poland [GC], § 234, and Ireland v. the United Kingdom, § 161.",
+        "The Court reiterates (see, among other authorities, Vučković and Others, cited above, § 74; and El Masri, cited above, § 152).",
+        "The Court follows Hutten Czapska v. Poland, § 235, and Ireland v United Kingdom, § 162.",
+        "The Court reiterates Zihni v. Turkey, § 25.",
+    ]
+    aliases = build_judgment_case_aliases(j_paras)
+    s_vuc = classify_citation_spans(j_paras[3], "Vučković and Others v. Serbia", judgment_aliases=aliases)
+    if len(s_vuc) != 1 or s_vuc[0]["matchKind"] != "short_cited_above" or s_vuc[0]["function"] != "applied":
+        errs.append(f"Short cited-above resolution failed for Vučković: {s_vuc!r}")
+    s_masri = classify_citation_spans(j_paras[3], "El-Masri v. the former Yugoslav Republic of Macedonia [GC]", judgment_aliases=aliases)
+    if len(s_masri) != 1 or s_masri[0]["matchKind"] != "short_cited_above" or s_masri[0]["function"] != "applied":
+        errs.append(f"Hyphen-folded short resolution failed for El Masri [GC]: {s_masri!r}")
+    if classify_citation_spans(j_paras[3], "El-Masri v. the former Yugoslav Republic of Macedonia", judgment_aliases=aliases) != []:
+        errs.append("Non-GC query must not hijack short stem uniquely owned by [GC] in registry")
+    s_hut = classify_citation_spans(j_paras[4], "Hutten-Czapska v. Poland", judgment_aliases=aliases)
+    if len(s_hut) != 1 or s_hut[0]["matchKind"] != "normalized_full" or s_hut[0]["function"] != "applied":
+        errs.append(f"Hyphen-folded full resolution failed for Hutten-Czapska: {s_hut!r}")
+    s_ire = classify_citation_spans(j_paras[4], "Ireland v. the United Kingdom", judgment_aliases=aliases)
+    if len(s_ire) != 1 or s_ire[0]["matchKind"] != "normalized_full" or s_ire[0]["function"] != "applied":
+        errs.append(f"Optional v-dot / 'the' resolution failed for Ireland v United Kingdom: {s_ire!r}")
+    s_tr = classify_citation_spans(j_paras[5], "Zihni v. Türkiye", judgment_aliases=aliases)
+    if len(s_tr) != 1 or s_tr[0]["matchKind"] != "normalized_full" or s_tr[0]["function"] != "applied":
+        errs.append(f"Controlled Türkiye/Turkey alias failed for Zihni: {s_tr!r}")
+
+    # 4. Fail-closed guards:
+    #    (a) Colliding stems `(no. 1)` vs `(no. 2)` or Chamber vs `[GC]` must NOT resolve bare stem
+    collide_paras = [
+        "The Court recalls Ivanov v. Bulgaria (no. 1), § 10, and Ivanov v. Bulgaria (no. 2), § 20.",
+        "The Court reiterates Ivanov, cited above, § 15.",
+        "The Court recalls Morice v. France, 11 July 2013, and Morice v. France [GC], 23 April 2015.",
+        "The Court reiterates Morice, cited above, § 125.",
+    ]
+    c_aliases = build_judgment_case_aliases(collide_paras)
+    if "ivanov" not in c_aliases["ambiguousStems"]:
+        errs.append("Colliding (no. 1)/(no. 2) stem 'ivanov' must be flagged ambiguous")
+    if classify_citation_spans(collide_paras[1], "Ivanov v. Bulgaria", judgment_aliases=c_aliases) != []:
+        errs.append("Ambiguous bare stem 'Ivanov' must fail closed")
+    if classify_citation_spans(collide_paras[0], "Ivanov v. Bulgaria (no. 2)", judgment_aliases=c_aliases) == []:
+        errs.append("Explicitly qualified 'Ivanov v. Bulgaria (no. 2)' must still resolve")
+    if "morice" not in c_aliases["ambiguousStems"]:
+        errs.append("Colliding Chamber vs [GC] stem 'morice' must be flagged ambiguous")
+    if classify_citation_spans(collide_paras[3], "Morice v. France [GC]", judgment_aliases=c_aliases) != []:
+        errs.append("Ambiguous bare 'Morice' when both Chamber and [GC] exist must fail closed")
+
+    #    (b) Inter-State country-only stems and single-letter anonymous stems must NOT match as short stems
+    if classify_citation_spans("The Court notes that Cyprus has jurisdiction.", "Cyprus v. Turkey") != []:
+        errs.append("Country-only stem 'Cyprus' must never match as short citation")
+    if classify_citation_spans("The Court notes A., cited above, § 10.", "A. v. the United Kingdom") != []:
+        errs.append("Single-letter anonymous stem 'A.' must not match without full name")
+
+    #    (c) Common lowercase English words must NOT match capitalized surname stems
+    if classify_citation_spans("The Court notes that a young man was detained.", "Young v. the United Kingdom") != []:
+        errs.append("Lowercase common word 'young' falsely matched 'Young v. the United Kingdom'")
+
+    #    (d) Safe `ibid.` resolves ONLY for a single unambiguous preceding case, never a multi-case chain
+    #        and never when an intervening citation appears earlier in the same paragraph
+    ibid_para = "The Court reiterates this point (ibid., § 127)."
+    s_ibid_ok = classify_citation_spans(ibid_para, "Morice v. France", prev_citation_cases=["Morice v. France"])
+    if len(s_ibid_ok) != 1 or s_ibid_ok[0]["matchKind"] != "ibid" or s_ibid_ok[0]["function"] != "applied":
+        errs.append(f"Unambiguous single-case ibid. failed: {s_ibid_ok!r}")
+    s_ibid_multi = classify_citation_spans(ibid_para, "Morice v. France", prev_citation_cases=["Morice v. France", "Delfi AS v. Estonia"])
+    if s_ibid_multi != []:
+        errs.append(f"Multi-case ibid. must fail closed, got {s_ibid_multi!r}")
+    s_ibid_intervene = classify_citation_spans(
+        "See Other v. France, § 1; ibid., § 2.",
+        "Ivanov v. Bulgaria",
+        prev_citation_cases=["Ivanov v. Bulgaria"],
+    )
+    if s_ibid_intervene != []:
+        errs.append(f"Intra-paragraph intervening citation must block ibid. inheritance, got {s_ibid_intervene!r}")
+    s_ibid_short_intervene = classify_citation_spans(
+        "See Morice, cited above, § 1; ibid., § 2.",
+        "Ivanov v. Bulgaria",
+        prev_citation_cases=["Ivanov v. Bulgaria"],
+    )
+    if s_ibid_short_intervene != []:
+        errs.append(f"Intra-paragraph intervening short citation must block ibid. inheritance, got {s_ibid_short_intervene!r}")
+
+    # 5. Additional fail-closed regressions:
+    #    (a) Multi-word surname collision (`Yuriy Nikolayevich Ivanov v. Ukraine` vs `Ivanov v. Bulgaria`)
+    sur_aliases = build_judgment_case_aliases([
+        "The Court recalls Yuriy Nikolayevich Ivanov v. Ukraine, § 10, and Ivanov v. Bulgaria, § 20.",
+    ])
+    if "ivanov" not in sur_aliases["ambiguousStems"]:
+        errs.append("Surname collision 'ivanov' between Yuriy Nikolayevich Ivanov and Ivanov must be ambiguous")
+    if classify_citation_spans("The Court reiterates Ivanov, cited above, § 15.", "Ivanov v. Bulgaria", judgment_aliases=sur_aliases) != []:
+        errs.append("Ambiguous surname 'Ivanov' must fail closed")
+
+    #    (b) Unicode applicant names & non-breaking hyphen (`Vučković`, `Hutten\u2011Czapska`) register cleanly
+    uni_aliases = build_judgment_case_aliases([
+        "The Court notes Vučković v. France, § 10, and Vučković v. Italy, § 20, and Hutten\u2011Czapska v. Poland, § 30.",
+    ])
+    if "vuckovic" not in uni_aliases["ambiguousStems"]:
+        errs.append("Unicode colliding stem 'vuckovic' must be registered and flagged ambiguous")
+    if "hutten czapska" not in uni_aliases["stemMap"]:
+        errs.append("Non-breaking hyphenated 'Hutten\\u2011Czapska' must register full stem 'hutten czapska'")
+    if classify_citation_spans("The Court reiterates Vučković, cited above, § 12.", "Vučković v. France", judgment_aliases=uni_aliases) != []:
+        errs.append("Colliding Unicode stem 'Vučković' must fail closed")
+
+    #    (c) Qualifier does NOT clear ambiguity when two cases share the same qualifier `(no. 2)` or `[GC]`
+    q_aliases = build_judgment_case_aliases([
+        "The Court notes Ivanov v. Bulgaria (no. 2), § 10, and Ivanov v. Ukraine (no. 2), § 20.",
+        "The Court notes Alpha v. Bulgaria [GC], § 10, and Alpha v. Ukraine [GC], § 20.",
+    ])
+    if classify_citation_spans("The Court reiterates Ivanov (no. 2), cited above, § 12.", "Ivanov v. Bulgaria (no. 2)", judgment_aliases=q_aliases) != []:
+        errs.append("Colliding '(no. 2)' across two States must fail closed")
+    if classify_citation_spans("The Court reiterates Alpha [GC], cited above, § 12.", "Alpha v. Bulgaria [GC]", judgment_aliases=q_aliases) != []:
+        errs.append("Colliding '[GC]' across two States must fail closed")
+
+    #    (d) `and Others`-stripped stem must NOT match a different respondent State (`Ivanov and Others v. Ukraine`)
+    if classify_citation_spans("See Ivanov and Others v. Ukraine.", "Ivanov and Others v. Bulgaria") != []:
+        errs.append("Short stem must NOT match 'Ivanov and Others v. Ukraine' when searching Bulgaria")
+
+    #    (e) Symmetric Chamber vs [GC] & identity qualifier (`(merits)`, `(VI)`) isolation even without aliases
+    if classify_citation_spans("The Court reiterates Morice v. France [GC], § 125.", "Morice v. France") != []:
+        errs.append("Non-GC query must not match '[GC]' span in strict classify_citation_spans")
+    if classify_citation_spans("The Court reiterates Morice v. France, § 125.", "Morice v. France [GC]") != []:
+        errs.append("[GC] query must not match non-GC span in strict classify_citation_spans")
+    if classify_citation_spans("The Court reiterates Loizidou v. Turkey (merits), § 40.", "Loizidou v. Turkey") != []:
+        errs.append("Unqualified query must not match '(merits)' span")
+    if classify_citation_spans("The Court reiterates Georgia v. Russia (VI), § 40.", "Georgia v. Russia") != []:
+        errs.append("Unqualified query must not match '(VI)' span")
+
+    #    (f) Common prose false-positive guards (`The Young family`, `The Steel industry`, `On Sunday, and again`)
+    if classify_citation_spans("The Young family lived here.", "Young v. the United Kingdom") != []:
+        errs.append("Common prose 'The Young family' must not match")
+    if classify_citation_spans("The Steel industry declined.", "Steel v. the United Kingdom") != []:
+        errs.append("Common prose 'The Steel industry' must not match")
+    if classify_citation_spans("On Sunday, and again on Monday, they met.", "Sunday v. the United Kingdom") != []:
+        errs.append("Common prose 'On Sunday, and again' must not match")
+
+    #    (g) Unicode whitespace superset (`\x1c`–`\x1f`, `\x85`, `\u1680`, `\u2028`, `\u2029`) + NFD trailing accent + `[GC]` span end
+    for sp_ch in ("\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\u1680", "\u2028", "\u2029"):
+        if classify_citation_occurrences(f"The Court applied Morice{sp_ch}v. France.", "Morice v. France") != ["applied"]:
+            errs.append(f"Unicode whitespace {sp_ch!r} broke backward compatibility")
+    nfd_para = "The Court reiterates Vuc\u030ckovic\u0301 v. Serbia, § 72."
+    s_nfd = classify_citation_spans(nfd_para, "Vučković v. Serbia")
+    if len(s_nfd) != 1 or s_nfd[0]["matchedText"] != "Vuc\u030ckovic\u0301 v. Serbia":
+        errs.append(f"NFD trailing combining mark lost in matchedText: {s_nfd!r}")
+    gc_fold_para = "The Court reiterates Moriçe v. France [GC], § 125."
+    s_gc = classify_citation_spans(gc_fold_para, "Morice v. France [GC]")
+    if len(s_gc) != 1 or s_gc[0]["matchedText"] != "Moriçe v. France [GC]":
+        errs.append(f"Folded [GC] match must include '[GC]' in span: {s_gc!r}")
+
+    #    (h) R2 regressions: intervening short citation after full citation blocks `ibid.`,
+    #        short stem verifies registry owner State, and symmetric `(dec.)` stage isolation
+    intervene_after_full = "See Morice v. France, § 1; see also Ivanov, cited above, § 2; ibid., § 3."
+    s_morice_ibid = classify_citation_spans(intervene_after_full, "Morice v. France")
+    if len(s_morice_ibid) != 1 or s_morice_ibid[0]["matchKind"] != "exact_full":
+        errs.append(f"Intervening short citation after full citation must block ibid.: {s_morice_ibid!r}")
+    intervene_and_short = "See Morice v. France, § 1 and Ivanov, § 2; ibid., § 3."
+    s_morice_and = classify_citation_spans(intervene_and_short, "Morice v. France")
+    if len(s_morice_and) != 1 or s_morice_and[0]["matchKind"] != "exact_full":
+        errs.append(f"Intervening 'and Ivanov, § 2' must block ibid. for Morice: {s_morice_and!r}")
+    for uni_name in ("Şahin", "İnan", "Čović"):
+        s_uni = classify_citation_spans(
+            f"See Morice v. France, § 1 and {uni_name}, § 2; ibid., § 3.",
+            "Morice v. France",
+        )
+        if len(s_uni) != 1 or s_uni[0]["matchKind"] != "exact_full":
+            errs.append(f"Intervening Unicode short name {uni_name!r} must block ibid.: {s_uni!r}")
+    chained_ibid = "See Morice v. France, § 1; ibid., § 2; ibid., § 3."
+    s_chained = classify_citation_spans(chained_ibid, "Morice v. France")
+    if [s["matchKind"] for s in s_chained] != ["exact_full", "ibid", "ibid"]:
+        errs.append(f"Chained ibid. for single case must preserve both ibid. spans: {s_chained!r}")
+    owner_aliases = build_judgment_case_aliases([
+        "The Court recalls Morice v. France, § 1, and Ivanov v. Bulgaria, § 2.",
+    ])
+    if classify_citation_spans(intervene_after_full, "Ivanov v. Ukraine", judgment_aliases=owner_aliases) != []:
+        errs.append("Short stem owned by Ivanov v. Bulgaria in registry must NOT match Ivanov v. Ukraine")
+    if classify_citation_spans("The Court reiterates Morice v. France, § 125.", "Morice v. France (dec.)") != []:
+        errs.append("(dec.) query must not match non-(dec.) full citation")
+    if classify_citation_spans("The Court reiterates Morice v. France (dec.), § 125.", "Morice v. France") != []:
+        errs.append("Non-(dec.) query must not match (dec.) full citation")
+
     return errs
 
 
