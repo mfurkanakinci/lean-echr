@@ -67,66 +67,255 @@ CITATION_FUNCTION_CAVEAT = (
     "distinguished precedents, or party submissions without paragraph-context classification."
 )
 
+def _normalize_legal_text(s: str) -> str:
+    """Normalize curly apostrophes and Unicode spaces (including NBSP U+00A0, narrow NBSP,
+    and line wraps) so case-name and cue matching work reliably on real HUDOC/XMI text."""
+    s = s.replace("\u2019", "'").replace("\u2018", "'")
+    return re.sub(r"[\s\u00a0\u2000-\u200a\u202f\u205f\u3000]+", " ", s).strip()
+
+
 _PARTY_SUBMISSION_RE = re.compile(
-    r"\b(?:the\s+government\s+(?:submitted|argued|relied\s+on|referred\s+to|contended|invoked)|"
+    r"\b(?:the\s+(?:respondent\s+)?government\s+(?:submitted|argued|relied\s+on|referred\s+to|contended|invoked)|"
     r"the\s+applicant(?:s)?\s+(?:submitted|argued|relied\s+on|referred\s+to|contended|invoked)|"
-    r"in\s+the\s+government['’]s\s+submission|in\s+the\s+applicant(?:s['’]|['’]s)\s+(?:view|submission))\b",
+    r"in\s+the\s+(?:respondent\s+)?government's\s+submission|in\s+the\s+applicant(?:s'|'s)\s+(?:view|submission))\b",
+    re.I,
+)
+_NO_DEPARTURE_RE = re.compile(
+    r"\b(?:no\s+(?:compelling\s+|good\s+|cogent\s+)?(?:reason|reasons|grounds?)\s+to\s+(?:depart\s+from|distinguish)|"
+    r"does\s+not\s+see\s+(?:any\s+)?reason\s+to\s+(?:depart\s+from|distinguish)|"
+    r"sees?\s+no\s+reason\s+to\s+(?:depart\s+from|distinguish)|"
+    r"(?:(?:will|does|did|would|should|need|ought)\s+not|cannot|could\s+not)\s+(?:to\s+)?depart\s+from|"
+    r"(?:declin(?:es?|ed|ing)|refus(?:es?|ed|ing)|not)\s+to\s+depart\s+from|"
+    r"(?:cannot|could\s+not|is\s+not|are\s+not)\s+(?:be\s+)?distinguish(?:ed|able)\s+from|"
+    r"not\s+dissimilar\s+(?:to|from)|"
+    r"(?:rejects?\s+(?:the\s+)?(?:(?:respondent\s+)?government's\s+|applicant(?:s'|'s)\s+)?"
+    r"(?:argument|submission|contention)|"
+    r"(?:does|did|would)\s+not\s+(?:consider|find|accept|agree)|cannot\s+(?:accept|agree))\s+that\s+[^;\n]*?\b"
+    r"(?:distinguish(?:ed|able)\s+from|not\s+(?:applicable|analogous|similar|comparable)\s+to))\b",
     re.I,
 )
 _DISTINGUISHED_RE = re.compile(
-    r"\b(?:distinguish(?:ed|able)\s+from|unlike\s+in|in\s+contrast\s+to|"
-    r"cannot\s+be\s+likened\s+to|differs\s+from|not\s+applicable\s+to\s+the\s+present\s+case|"
-    r"the\s+present\s+case\s+(?:must|is\s+to)\s+be\s+distinguished)\b",
+    r"(?:\b(?:distinguish(?:ed|able)\s+from|unlike\s+in|(?:in|by)\s+contrast\s+(?:to|with)|"
+    r"contra|but\s+see|"
+    r"cannot\s+be\s+(?:likened|compared|regarded\s+as\s+(?:similar|analogous)|considered\s+(?:similar|analogous))\s+(?:to|with)|"
+    r"differs?\s+(?:materially\s+|significantly\s+)?from|"
+    r"not\s+(?:directly\s+|strictly\s+|entirely\s+)?(?:applicable|analogous|similar|comparable)\s+to(?:\s+the\s+present\s+case)?|"
+    r"dissimilar\s+(?:to|from)|"
+    r"the\s+present\s+case\s+(?:must|is\s+to)\s+be\s+distinguished|"
+    r"compare,?\s+however|depart(?:s|ed|ing)?\s+from|overrul(?:e|es|ed|ing))\b"
+    r"|(?:^|[(;,]\s*)(?:and\s+)?contrast\s+(?!(?:with\s+the\s+fact|between|is|was|are|were|in\s+the|of\s+the)\b))",
     re.I,
 )
 _APPLIED_RE = re.compile(
-    r"\b(?:the\s+court\s+(?:reiterates|reiterated|recalls|recalled|notes|noted|"
-    r"observes|observed|applies|applied|finds|found|considers|considered|follows|followed)|"
-    r"in\s+accordance\s+with|as\s+(?:established|held|stated)\s+in|"
-    r"see,?\s+(?:among\s+other\s+authorities|for\s+example|in\s+particular|also)|"
-    r"appl(?:ying|ied)\s+the\s+principles\s+(?:set\s+out|laid\s+down)\s+in)\b",
+    r"\b(?:the\s+court\s+(?:has\s+(?:repeatedly\s+|consistently\s+|previously\s+|already\s+)?)?"
+    r"(?:reiterates|reiterated|recalls|recalled|notes|noted|"
+    r"observes|observed|applies|applied|finds|found|considers|considered|holds|held|"
+    r"follows|followed|concludes|concluded)|"
+    r"in\s+accordance\s+with|in\s+line\s+with|mutatis\s+mutandis|"
+    r"(?<!not\s)similar\s+to|(?<!not\s)analogous\s+to|"
+    r"as\s+(?:established|held|stated|confirmed|summarised|laid\s+down)\s+in|"
+    r"see,?\s+(?:in\s+addition,?\s+)?(?:among\s+(?:many\s+)?other\s+authorities|for\s+example|in\s+particular|inter\s+alia|also|mutatis\s+mutandis)|"
+    r"appl(?:ying|ied)\s+the\s+principles\s+(?:set\s+out|laid\s+down)\s+in|"
+    r"principles\s+(?:set\s+out|laid\s+down|established|summarised)\s+in)\b",
+    re.I,
+)
+
+_ABBREV_RE = re.compile(
+    r"\b(v|vs|no|nos|para|paras|art|arts|sec|cf|e\.g|i\.e|dec|pp|vol|ser|ch)\.",
+    re.I,
+)
+_CASE_INITIALS_RE = re.compile(
+    r"\b((?:[A-Z]\.){1,4})(?=\s+(?:v\.|vs\.|and\b|or\b|[A-Z][a-z]+\s+v\.))",
+)
+_TOP_CONTRAST_RE = re.compile(
+    r"^(?:,\s*(?=(?:but|however|whereas|while|although|yet|contra|(?:and\s+)?contrast|compare,?\s+however)\b)"
+    r"|,?\s+(?=(?:but|whereas|and)\s+the\s+(?:court|government|applicant(?:s)?)\b))",
+    re.I,
+)
+_PAREN_OPEN_CONTRAST_RE = re.compile(
+    r"^\s*(?:and\s+)?(?:contrast\b|contra\b|but\s+see\b|unlike\b|(?:in|by)\s+contrast\b|compare,?\s+however\b)",
+    re.I,
+)
+_PAREN_SEMI_CUE_RE = re.compile(
+    r"^\s*(?:(?:and\s+)?(?:but\s+see|compare(?:\s+with|\s+also|,)?|(?:in\s+|by\s+)?contrast|contra|unlike|on\s+the\s+other\s+hand)|"
+    r"see,?\s+(?:in\s+addition,?\s+)?(?:among\s+(?:many\s+)?other\s+authorities|for\s+example|in\s+particular|inter\s+alia|also|mutatis\s+mutandis))\b",
+    re.I,
+)
+_PAREN_CONTRAST_RE = re.compile(
+    r"^,\s+(?=(?:and\s+)?(?:(?:in\s+|by\s+)?contrast\b|but\s+see\b|contra\b|compare,?\s+however\b|unlike\b))",
     re.I,
 )
 
 
-def _split_legal_clauses(paragraph_text: str) -> list[str]:
-    """Split a paragraph into sentence/clause spans without splitting on legal abbreviations like `v.`, `no.`, `para.`, `Art.`.
+def _matched_paren_indices(text: str) -> set[int]:
+    """Return indices of balanced '(' and ')' characters so unclosed/stray parentheses
+    never swallow subsequent sentence boundaries."""
+    stack: list[int] = []
+    matched: set[int] = set()
+    for idx, ch in enumerate(text):
+        if ch == "(":
+            stack.append(idx)
+        elif ch == ")" and stack:
+            open_idx = stack.pop()
+            matched.add(open_idx)
+            matched.add(idx)
+    return matched
 
-    Also splits contrastive/actor-transition comma clauses (e.g., `, but ...`, `, whereas ...`,
-    `, however ...`, `, and the Court ...`) so distinct citation functions in one sentence do not
-    cross-contaminate.
+
+def _split_legal_clauses_with_context(paragraph_text: str) -> list[tuple[str, str | None]]:
+    """Split a paragraph into `(clause_text, inherited_outer_context)` pairs without splitting on
+    legal abbreviations (`v.`, `no.`, `para.`, `Art.`, `dec.`, etc.) or anonymized case initials
+    (`A. v.`, `M.S.S. v.`).
+
+    - Balanced parentheticals that start with a contrast cue (`(contrast Y)`) or split internally
+      (`(see Y; contrast Z)`) are isolated so parenthetical contrasts neither bleed backward onto
+      preceding outer citations nor bleed forward onto the rest of the outer sentence; the outer
+      continuation inherits the outer prefix's context when it carries no explicit cue of its own.
+    - Bare semicolon-separated citation continuations inside parentheses stay attached to their
+      leading cue (e.g., `(see, among other authorities, A; and B)`).
+    - Unmatched parentheses do not suppress top-level sentence splitting.
     """
-    protected = re.sub(
-        r"\b(v|vs|no|nos|para|paras|art|arts|sec|cf|ibid|e\.g|i\.e)\.",
-        lambda m: m.group(1) + "\u0000",
-        paragraph_text,
-        flags=re.I,
-    )
-    parts = re.split(
-        r"(?<=[.!?;])\s+"
-        r"|,\s+(?=(?:but|however|whereas|while|although|yet)\b)"
-        r"|,?\s+(?=(?:but|whereas|and)\s+the\s+(?:court|government|applicant(?:s)?)\b)",
-        protected,
-        flags=re.I,
-    )
-    return [p.replace("\u0000", ".") for p in parts if p.strip()]
+    norm = _normalize_legal_text(paragraph_text)
+    prot = _CASE_INITIALS_RE.sub(lambda m: m.group(1).replace(".", "\u0000"), norm)
+    prot = _ABBREV_RE.sub(lambda m: m.group(1) + "\u0000", prot)
+    matched_parens = _matched_paren_indices(prot)
+    out: list[tuple[str, str | None]] = []
+    depth = 0
+    start = 0
+    active_inherited: str | None = None
+    paren_stack: list[tuple[bool, str | None]] = []
+    n = len(prot)
+    i = 0
+
+    def _effective_ctx(raw_seg: str, inherited: str | None) -> str | None:
+        clean = raw_seg.replace("\u0000", ".").strip()
+        if clean:
+            fn = _classify_sentence_function(clean)
+            if fn != "undetermined":
+                return fn
+        return inherited
+
+    while i < n:
+        ch = prot[i]
+        if ch == "(" and i in matched_parens:
+            prefix_raw = prot[start:i]
+            outer_ctx = _effective_ctx(prefix_raw, active_inherited)
+            if _PAREN_OPEN_CONTRAST_RE.match(prot[i + 1 :]):
+                seg = prefix_raw.replace("\u0000", ".").strip()
+                if seg:
+                    out.append((seg, active_inherited))
+                start = i
+                active_inherited = None
+                paren_stack.append((True, outer_ctx))
+            else:
+                paren_stack.append((False, outer_ctx))
+            depth += 1
+            i += 1
+            continue
+        if ch == ")" and i in matched_parens:
+            if depth > 0 and paren_stack:
+                depth -= 1
+                frame_split, frame_outer_ctx = paren_stack.pop()
+                if frame_split:
+                    end_idx = i + 1
+                    sent_ended = False
+                    if depth == 0 and end_idx < n and prot[end_idx] in ".!?" and (end_idx + 1 == n or prot[end_idx + 1] == " "):
+                        end_idx += 1
+                        sent_ended = True
+                    seg = prot[start:end_idx].replace("\u0000", ".").strip()
+                    if seg:
+                        out.append((seg, active_inherited))
+                    start = end_idx
+                    while start < n and prot[start] == " ":
+                        start += 1
+                    active_inherited = None if sent_ended else frame_outer_ctx
+                    i = start
+                    continue
+            i += 1
+            continue
+        if ch == ";" and i + 1 < n and prot[i + 1] == " ":
+            if depth == 0 or _PAREN_SEMI_CUE_RE.match(prot[i + 2 :]):
+                seg = prot[start : i + 1].replace("\u0000", ".").strip()
+                if seg:
+                    out.append((seg, active_inherited))
+                if depth > 0 and paren_stack:
+                    paren_stack[-1] = (True, paren_stack[-1][1])
+                active_inherited = None
+                start = i + 2
+                i = start
+                continue
+        if depth > 0 and ch == ",":
+            m = _PAREN_CONTRAST_RE.match(prot[i:])
+            if m:
+                seg = prot[start:i].replace("\u0000", ".").strip()
+                if seg:
+                    out.append((seg, active_inherited))
+                if paren_stack:
+                    paren_stack[-1] = (True, paren_stack[-1][1])
+                active_inherited = None
+                start = i + m.end()
+                i = start
+                continue
+        if depth == 0:
+            if ch in ".!?" and i + 1 < n and prot[i + 1] == " ":
+                next_ch = prot[i + 2] if i + 2 < n else ""
+                is_non_sentence_dot = ch == "." and bool(next_ch) and (next_ch.islower() or next_ch.isdigit() or next_ch == "§")
+                if not is_non_sentence_dot:
+                    seg = prot[start : i + 1].replace("\u0000", ".").strip()
+                    if seg:
+                        out.append((seg, active_inherited))
+                    active_inherited = None
+                    start = i + 2
+                    i = start
+                    continue
+            if ch in ", ":
+                m = _TOP_CONTRAST_RE.match(prot[i:])
+                if m:
+                    # Do not tear apart top-level `compare, however,` between `compare` and `however`
+                    is_compare_however = (
+                        ch == ","
+                        and re.match(r"^,\s*however\b", prot[i:], re.I) is not None
+                        and re.search(r"\bcompare\s*$", prot[start:i], re.I) is not None
+                    )
+                    if not is_compare_however:
+                        seg = prot[start:i].replace("\u0000", ".").strip()
+                        if seg:
+                            out.append((seg, active_inherited))
+                        active_inherited = None
+                        start = i + m.end()
+                        i = start
+                        continue
+        i += 1
+    tail = prot[start:].replace("\u0000", ".").strip()
+    if tail:
+        out.append((tail, active_inherited))
+    return out
+
+
+def _split_legal_clauses(paragraph_text: str) -> list[str]:
+    """Split a paragraph into parenthesis-aware legal clause spans."""
+    return [seg for seg, _ in _split_legal_clauses_with_context(paragraph_text)]
 
 
 def _compile_case_ref_pattern(case_ref: str) -> re.Pattern[str]:
-    """Compile a token-boundary case-reference pattern preventing substring false positives
-    (e.g., `NotAlpha v. Beta` or `Alpha v. Betaland` must NOT match `Alpha v. Beta`)."""
-    prefix = r"(?<!\w)" if case_ref and case_ref[0].isalnum() else ""
-    suffix = r"(?!\w)" if case_ref and case_ref[-1].isalnum() else ""
-    return re.compile(rf"{prefix}{re.escape(case_ref)}{suffix}", re.I)
+    """Compile a whitespace-normalized, token-boundary case-reference pattern preventing
+    substring false positives (`NotAlpha v. Beta`, `Alpha v. Betaland`) and NBSP misses."""
+    norm_ref = _normalize_legal_text(case_ref)
+    prefix = r"(?<!\w)" if norm_ref and norm_ref[0].isalnum() else ""
+    suffix = r"(?!\w)" if norm_ref and norm_ref[-1].isalnum() else ""
+    return re.compile(rf"{prefix}{re.escape(norm_ref)}{suffix}", re.I)
 
 
 def _classify_sentence_function(sentence: str) -> str:
-    """Classify a single sentence/clause span mentioning a precedent."""
-    if _PARTY_SUBMISSION_RE.search(sentence):
+    """Classify a single normalized clause span mentioning a precedent."""
+    norm = _normalize_legal_text(sentence)
+    if _PARTY_SUBMISSION_RE.search(norm):
         return "party_submission"
-    if _DISTINGUISHED_RE.search(sentence):
+    if _NO_DEPARTURE_RE.search(norm):
+        return "applied"
+    if _DISTINGUISHED_RE.search(norm):
         return "distinguished"
-    if _APPLIED_RE.search(sentence):
+    if _APPLIED_RE.search(norm):
         return "applied"
     return "undetermined"
 
@@ -134,21 +323,25 @@ def _classify_sentence_function(sentence: str) -> str:
 def classify_citation_occurrences(paragraph_text: str, case_ref: str) -> list[str]:
     """Classify EACH token-bounded occurrence of `case_ref` across clause spans in `paragraph_text`.
 
-    Preserves multi-function citations of the same precedent within one paragraph or
-    contrastive sentence (e.g., an applicant relying on X and the Court applying X
-    yields `["party_submission", "applied"]` rather than dropping `"applied"`), and
-    emits one label per exact token-bounded occurrence. Returns `[]` if `case_ref` is absent.
+    Normalizes Unicode whitespace (including NBSP U+00A0) and curly apostrophes, preserves
+    multi-function citations of the same precedent within one paragraph or contrastive sentence,
+    keeps parenthetical citation chains attached to their cue while splitting new parenthetical
+    contrastive cues, and emits one label per exact token-bounded occurrence. Returns `[]` if absent.
     """
-    if not paragraph_text or not case_ref:
+    norm_para = _normalize_legal_text(paragraph_text)
+    norm_ref = _normalize_legal_text(case_ref)
+    if not norm_para or not norm_ref:
         return []
-    ref_re = _compile_case_ref_pattern(case_ref)
-    if not ref_re.search(paragraph_text):
+    ref_re = _compile_case_ref_pattern(norm_ref)
+    if not ref_re.search(norm_para):
         return []
     out: list[str] = []
-    for clause in _split_legal_clauses(paragraph_text):
+    for clause, inherited in _split_legal_clauses_with_context(norm_para):
         matches = list(ref_re.finditer(clause))
         if matches:
             fn = _classify_sentence_function(clause)
+            if fn == "undetermined" and inherited:
+                fn = inherited
             out.extend([fn] * len(matches))
     return out
 
@@ -313,6 +506,96 @@ def verify_citation_context_classifier() -> list[str]:
     dup_clause = "The Court applied Alpha v. Beta and reiterated Alpha v. Beta."
     if classify_citation_occurrences(dup_clause, "Alpha v. Beta") != ["applied", "applied"]:
         errs.append("Repeated mention inside single clause must yield 2 occurrences")
+
+    # NBSP / curly-apostrophe normalization + parenthesis-aware semicolon chains + parenthetical contrast + negated departure
+    nbsp_para = "See in addition, among other authorities, Pellegriti v. Italy (dec.), no. 77363/01, and Zihni v.\u00a0Türkiye (dec.), no.\u00a059061/16."
+    if classify_citation_context(nbsp_para, "Zihni v. Türkiye") != "applied":
+        errs.append("NBSP normalization failed on Zihni v. Türkiye")
+    apostrophe_para = "The Court reiterates the principles established in O\u2019Keeffe v. Ireland [GC], § 144."
+    if classify_citation_context(apostrophe_para, "O'Keeffe v. Ireland") != "applied":
+        errs.append("Curly apostrophe normalization failed on O'Keeffe v. Ireland")
+    chain_para = "The principle is settled (see, among other authorities, Cyprus v. Turkey, cited above; and Georgia v. Russia (II), cited above, § 63)."
+    if classify_citation_context(chain_para, "Georgia v. Russia (II)") != "applied":
+        errs.append("Parenthetical semicolon continuation detached second case from leading cue")
+    bare_see_chain = "The Court reiterates the principle (see, among other authorities, Alpha v. Beta; see Gamma v. Delta)."
+    if classify_citation_context(bare_see_chain, "Gamma v. Delta") != "applied":
+        errs.append("Parenthetical '; see' continuation should remain attached to applied cue")
+    paren_contrast = "The Court follows earlier authority (see Cyprus v. Turkey, § 87; compare, however, Delfi AS v. Estonia, § 110)."
+    if classify_citation_context(paren_contrast, "Cyprus v. Turkey") != "applied":
+        errs.append("Parenthetical contrast bled backward onto Cyprus v. Turkey")
+    if classify_citation_context(paren_contrast, "Delfi AS v. Estonia") != "distinguished":
+        errs.append("Parenthetical contrast failed on Delfi AS v. Estonia")
+    comma_contrast = "No claim arises (see Ponyayeva and Others, § 37, and contrast Mago and Others v. Bosnia and Herzegovina, § 60)."
+    if classify_citation_context(comma_contrast, "Mago and Others v. Bosnia and Herzegovina") != "distinguished":
+        errs.append("Parenthetical ', and contrast' failed on Mago and Others")
+    noun_contrast = "The sharp contrast between the two domestic regimes was noted in Alpha v. Beta."
+    if classify_citation_context(noun_contrast, "Alpha v. Beta") == "distinguished":
+        errs.append("Nominal 'contrast between' must NOT falsely trigger 'distinguished'")
+    top_contra = "The Court applied Morice v. France, contra Delfi AS v. Estonia."
+    if classify_citation_context(top_contra, "Morice v. France") != "applied":
+        errs.append("Top-level ', contra' bled backward onto Morice v. France")
+    if classify_citation_context(top_contra, "Delfi AS v. Estonia") != "distinguished":
+        errs.append("Top-level ', contra' failed on Delfi AS v. Estonia")
+    no_depart = "The Court sees no reason to depart from Morice v. France [GC], § 125."
+    if classify_citation_context(no_depart, "Morice v. France") != "applied":
+        errs.append("Negated departure ('sees no reason to depart from') must classify as 'applied', not 'distinguished'")
+    declined_depart = "The Court declines to depart from Morice v. France [GC]."
+    if classify_citation_context(declined_depart, "Morice v. France") != "applied":
+        errs.append("Negated departure ('declines to depart from') must classify as 'applied'")
+    true_depart = "The Grand Chamber decided to depart from Morice v. France."
+    if classify_citation_context(true_depart, "Morice v. France") != "distinguished":
+        errs.append("Affirmative departure ('decided to depart from') must classify as 'distinguished'")
+    not_similar = "The Court notes that the situation is not similar to Alpha v. Beta."
+    if classify_citation_context(not_similar, "Alpha v. Beta") != "distinguished":
+        errs.append("Negated 'not similar to' must classify as 'distinguished', not 'applied'")
+    cannot_similar = "The Court considers that the facts cannot be regarded as similar to Alpha v. Beta."
+    if classify_citation_context(cannot_similar, "Alpha v. Beta") != "distinguished":
+        errs.append("'cannot be regarded as similar to' must classify as 'distinguished'")
+
+    # Parenthesis scope isolation, unclosed parens, negated departures/distinguishability,
+    # top-level `compare, however`, sentence-ending `et al.`, and anonymized-initial case names
+    X, Y, Z = "Cyprus v. Turkey", "Delfi AS v. Estonia", "Morice v. France"
+    regression_cases = [
+        (f"The Court applied {X} (contrast {Y}).", X, ["applied"]),
+        (f"The Court applied {X} (contrast {Y}).", Y, ["distinguished"]),
+        (f"The Court applied {X} (see also {Y}; in contrast to {Z}).", X, ["applied"]),
+        (f"The Court applied {X} (see also {Y}; in contrast to {Z}).", Z, ["distinguished"]),
+        (f"The Court applies {X} (see {Y}; contrast {Z}) and follows {X}.", X, ["applied", "applied"]),
+        (f"The Court applies {X} (see {Y}; contrast {Z}) and follows {X}.", Z, ["distinguished"]),
+        (f"The Court notes that it will not depart from {X}.", X, ["applied"]),
+        (f"The Court notes that it does not depart from {X}.", X, ["applied"]),
+        (f"The Court notes that the facts are not dissimilar to {X}.", X, ["applied"]),
+        (f"The Court notes that the present case cannot be distinguished from {X}.", X, ["applied"]),
+        (f"The Court rejects the argument that the present case is distinguishable from {X} and follows {X}.", X, ["applied", "applied"]),
+        (f"The applicant relied on {Y} and Smith et al. The Court applied {X}.", X, ["applied"]),
+        (f"The applicant relied on {Y} and Smith et al. The Court applied {X}.", Y, ["party_submission"]),
+        (f"The applicant relied on {Y} (cited above. The Court applied {X}.", X, ["applied"]),
+        (f"The applicant relied on {Y} (cited above. The Court applied {X}.", Y, ["party_submission"]),
+        (f"The Court applied {X}, compare, however, {Y}.", X, ["applied"]),
+        (f"The Court applied {X}, compare, however, {Y}.", Y, ["distinguished"]),
+        (f"The Court applied {X}; compare, however, {Y}.", Y, ["distinguished"]),
+        ("The Court applied M.S.S. v. Belgium and Greece [GC].", "M.S.S. v. Belgium and Greece", ["applied"]),
+        ("The Court applied A. v. the United Kingdom.", "A. v. the United Kingdom", ["applied"]),
+        (f"The Court applies {X} (see {Y}; contrast {Z}). Background mentions {X}.", X, ["applied", "undetermined"]),
+        # Nested parenthetical contrast isolation at depth >= 2
+        (f"The Court applied {X} (see also {Y} (contrast {Z})) and follows {X}.", X, ["applied", "applied"]),
+        (f"The Court applied {X} (see also {Y} (contrast {Z})) and follows {X}.", Y, ["applied"]),
+        (f"The Court applied {X} (see also {Y} (contrast {Z})) and follows {X}.", Z, ["distinguished"]),
+        (f"The Court applied {X} (see also {Y} (compare, however, {Z})) and follows {X}.", X, ["applied", "applied"]),
+        (f"The Court applied {X} (see also {Y} (compare, however, {Z})) and follows {X}.", Y, ["applied"]),
+        (f"The Court applied {X} (see also {Y} (compare, however, {Z})) and follows {X}.", Z, ["distinguished"]),
+        (f"The Court applied {X} (see also {Y} (contrast {Z})). Background mentions {X}.", X, ["applied", "undetermined"]),
+        (f"The Court applied {X} (contrast {Y} (contrast {Z}); and S. and Marper v. the United Kingdom) and follows {X}.", X, ["applied", "applied"]),
+        (f"The Court applied {X} (contrast {Y} (contrast {Z}); and S. and Marper v. the United Kingdom) and follows {X}.", Y, ["distinguished"]),
+        (f"The Court applied {X} (contrast {Y} (contrast {Z}); and S. and Marper v. the United Kingdom) and follows {X}.", Z, ["distinguished"]),
+        (f"The Court applied {X} (contrast {Y} (contrast {Z}); and S. and Marper v. the United Kingdom) and follows {X}.", "S. and Marper v. the United Kingdom", ["distinguished"]),
+        (f"The Court applied {X} (contrast {Y} (contrast {Z}); and S. and Marper v. the United Kingdom; see also A. v. the United Kingdom) and follows {X}.", "S. and Marper v. the United Kingdom", ["distinguished"]),
+        (f"The Court applied {X} (contrast {Y} (contrast {Z}); and S. and Marper v. the United Kingdom; see also A. v. the United Kingdom) and follows {X}.", "A. v. the United Kingdom", ["applied"]),
+    ]
+    for txt, ref, expected_occs in regression_cases:
+        got_occs = classify_citation_occurrences(txt, ref)
+        if got_occs != expected_occs:
+            errs.append(f"Regression check failed for {ref!r} in {txt!r}: expected {expected_occs!r}, got {got_occs!r}")
 
     errs.extend(_self_test_version_and_topic_ranking())
     return errs
