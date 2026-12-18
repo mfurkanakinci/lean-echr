@@ -230,12 +230,17 @@ _CASE_INITIALS_RE = re.compile(
     r"\b((?:[A-Z]\.){1,4})(?=\s+(?:v\.|vs\.|and\b|or\b|[A-Z][a-z]+\s+v\.))",
 )
 _TOP_CONTRAST_RE = re.compile(
-    r"^(?:,\s*(?=(?:but|however|whereas|while|although|yet|contra|(?:and\s+)?contrast|compare,?\s+however)\b)"
+    r"^(?:,\s*(?=(?:but|however|whereas|while|although|yet|contra|(?:and\s+)?contrast|compare,?\s+however|(?:and\s+)?compare\b(?!,?\s+mutatis\s+mutandis\b))\b)"
     r"|,?\s+(?=(?:but|whereas|and)\s+the\s+(?:court|government|applicant(?:s)?)\b))",
     re.I,
 )
 _PAREN_OPEN_CONTRAST_RE = re.compile(
-    r"^\s*(?:and\s+)?(?:contrast\b|contra\b|but\s+see\b|unlike\b|(?:in|by)\s+contrast\b|compare,?\s+however\b)",
+    r"^\s*(?:and\s+)?(?:contrast\b|contra\b|but\s+see\b|unlike\b|(?:in|by)\s+contrast\b|"
+    r"compare,?\s+however\b|compare\b(?!,?\s+mutatis\s+mutandis\b))",
+    re.I,
+)
+_PAREN_OPEN_EXPLICIT_SEE_RE = re.compile(
+    r"^\s*see,?\s+(?:in\s+addition,?\s+)?(?:among\s+(?:many\s+)?other\s+authorities|for\s+example|in\s+particular|inter\s+alia|also|mutatis\s+mutandis)\b",
     re.I,
 )
 _PAREN_SEMI_CUE_RE = re.compile(
@@ -244,9 +249,251 @@ _PAREN_SEMI_CUE_RE = re.compile(
     re.I,
 )
 _PAREN_CONTRAST_RE = re.compile(
-    r"^,\s+(?=(?:and\s+)?(?:(?:in\s+|by\s+)?contrast\b|but\s+see\b|contra\b|compare,?\s+however\b|unlike\b))",
+    r"^,\s+(?=(?:and\s+)?(?:(?:in\s+|by\s+)?contrast\b|but\s+see\b|contra\b|compare,?\s+however\b|compare\b(?!,?\s+mutatis\s+mutandis\b)|unlike\b))",
     re.I,
 )
+
+_SPEAKER_GOVERNMENT_RE = re.compile(
+    r"\b(?:the\s+(?:respondent\s+)?government\s+(?:submitted|argued|relied\s+on|referred\s+to|contended|invoked|maintained|pointed\s+out|observed)|"
+    r"in\s+the\s+(?:respondent\s+)?government's\s+(?:submission|view))\b",
+    re.I,
+)
+_SPEAKER_APPLICANT_RE = re.compile(
+    r"\b(?:the\s+applicant(?:s)?\s+(?:submitted|argued|relied\s+on|referred\s+to|contended|invoked|maintained|pointed\s+out|observed)|"
+    r"in\s+the\s+applicant(?:s'|'s)\s+(?:submission|view))\b",
+    re.I,
+)
+_SPEAKER_THIRD_PARTY_RE = re.compile(
+    r"\b(?:the\s+third[- ]party\s+(?:intervener(?:s)?\s+)?(?:submitted|argued|relied\s+on|referred\s+to|contended|invoked|maintained|pointed\s+out|observed)|"
+    r"in\s+the\s+third[- ]party(?:\s+intervener(?:s)?)?(?:'s|s')\s+(?:submission|view))\b",
+    re.I,
+)
+_SPEAKER_COURT_RE = re.compile(
+    r"\bthe\s+(?:court|grand\s+chamber|chamber|commission)\b",
+    re.I,
+)
+_STANDALONE_CITE_START_RE = re.compile(
+    r"^\s*\(?\s*(?:see(?:\s+also|\s+in\s+particular|\s+for\s+example)?|cf\.|ibid\.?)\b",
+    re.I,
+)
+_STANDALONE_PROSE_BLOCK_RE = re.compile(
+    r"\b(?:opposite|contrary|different|against|reject(?:s|ed|ing)?|disagree(?:s|d|ing)?|"
+    r"reverse|conversely|rather|instead|for\s+the\s+(?:opposite|contrary|other|reasons)|"
+    r"where\s+the|which\s+(?:held|found|reached|rejected|distinguished))\b",
+    re.I,
+)
+_BARE_COMPARE_RE = re.compile(r"\bcompare\b(?!,?\s+(?:however|mutatis\s+mutandis)\b)", re.I)
+_CONCESSIVE_SETUP_RE = re.compile(
+    r"^\s*(?:it\s+is\s+true\s+that\s+in\b|admittedly,?\s+in\b)",
+    re.I,
+)
+_NEGATED_NEXT_CONTRAST_RE = re.compile(
+    r"\b(?:(?:do|does|did|would|will)\s+not\s+(?:materially\s+|significantly\s+)?differ|"
+    r"not\s+(?:materially\s+|significantly\s+)?different|"
+    r"(?:cannot|could\s+not|is\s+not|are\s+not)\s+(?:be\s+)?distinguish(?:ed|able)|"
+    r"no\s+(?:compelling\s+|good\s+)?(?:reason|reasons|grounds?)\s+to\s+(?:distinguish|depart))\b",
+    re.I,
+)
+_NEXT_SENTENCE_CONTRAST_RE = re.compile(
+    r"^\s*(?:however|by\s+contrast|in\s+contrast|conversely|on\s+the\s+other\s+hand|"
+    r"unlike\s+in\s+that\s+case|in\s+the\s+present\s+case,?\s+however|here,?\s+however)\b"
+    r"[^\n]*?\b(?:differs?(?:\s+materially|\s+significantly)?|different|distinguish(?:ed|able)?|"
+    r"cannot\s+be\s+(?:compared|likened|transposed)|does\s+not\s+apply|did\s+not\s+apply|"
+    r"not\s+(?:applicable|analogous|comparable)|inapplicable|no\s+parallel)\b",
+    re.I,
+)
+
+_CANONICAL_SECTIONS = frozenset({
+    "general_principles",
+    "application_to_case",
+    "court_assessment",
+    "government_submissions",
+    "applicant_submissions",
+    "third_party_submissions",
+    "party_submissions",
+    "admissibility",
+    "facts_or_domestic_law",
+})
+
+
+def classify_judgment_section_header(header_text: str) -> str | None:
+    """Deterministically normalize an ECtHR judgment section/subsection heading into a canonical
+    section token using full-heading anchoring (rejecting prose sentences)."""
+    norm = _normalize_legal_text(header_text)
+    if not norm or len(norm) > 120:
+        return None
+    low = norm.lower()
+    if low in _CANONICAL_SECTIONS:
+        return low
+    body = re.sub(r"^(?:(?:\d+|[a-z]|i{1,3}|iv|v|vi{1,3})\.\s+|\([a-z0-9]{1,3}\)\s+)+", "", low).strip()
+    if not body or body.endswith((".", "!", "?")):
+        return None
+    # Check `application_to_case` BEFORE `general_principles` so `Application of the general principles to the present case` classifies accurately
+    if re.fullmatch(
+        r"application\s+of\s+(?:the\s+|these\s+|those\s+)?(?:above\s+|general\s+|relevant\s+)?principles(?:\s+to\s+the\s+present\s+case)?|"
+        r"application\s+to\s+the\s+present\s+case",
+        body,
+    ):
+        return "application_to_case"
+    if re.fullmatch(
+        r"(?:general|relevant)\s+principles(?:\s+(?:established|set\s+out)\s+in\s+the\s+court's\s+case[- ]law)?|"
+        r"principles\s+established\s+in\s+the\s+court's\s+case[- ]law",
+        body,
+    ):
+        return "general_principles"
+    if re.fullmatch(r"(?:the\s+court's\s+assessment|assessment\s+by\s+the\s+court)(?:\s+(?:of|under|as\s+to)\s+[^.;]{1,50})?", body):
+        return "court_assessment"
+    if re.fullmatch(r"(?:the\s+)?third[- ]party\s+intervener(?:s)?(?:'s|')?(?:\s+(?:submissions|observations|comments|arguments))?", body):
+        return "third_party_submissions"
+    if re.fullmatch(r"(?:the\s+parties'\s+(?:submissions|arguments|observations)|submissions\s+of\s+the\s+parties)", body):
+        return "party_submissions"
+    if re.fullmatch(r"the\s+(?:respondent\s+)?government(?:'s)?(?:\s+(?:submissions|objections|arguments|observations))?", body):
+        return "government_submissions"
+    if re.fullmatch(r"the\s+applicant(?:s)?(?:'s|')?(?:\s+(?:submissions|arguments|observations|complaints))?", body):
+        return "applicant_submissions"
+    if re.fullmatch(r"(?:admissibility|preliminary\s+objections?)(?:\s+(?:of\s+the\s+application|as\s+to\s+[^.;]{1,50}))?", body):
+        return "admissibility"
+    if re.fullmatch(r"(?:the\s+facts|the\s+circumstances\s+of\s+the\s+case|relevant\s+domestic\s+law(?:\s+and\s+practice)?|domestic\s+law\s+and\s+practice)", body):
+        return "facts_or_domestic_law"
+    return None
+
+
+def detect_clause_speaker(clause: str, *, section_hint: str | None = None) -> str:
+    """Attribute the speaker of a clause (`court`, `government`, `applicant`, `third_party`, or
+    `unknown`). Explicit clause-level speaker cues ALWAYS take precedence over `section_hint`,
+    and `section_hint` never directly assigns a citation function."""
+    norm = _normalize_legal_text(clause)
+    if _SPEAKER_GOVERNMENT_RE.search(norm):
+        return "government"
+    if _SPEAKER_APPLICANT_RE.search(norm):
+        return "applicant"
+    if _SPEAKER_THIRD_PARTY_RE.search(norm):
+        return "third_party"
+    if _SPEAKER_COURT_RE.search(norm):
+        return "court"
+    sec = classify_judgment_section_header(section_hint) if section_hint else None
+    if sec == "government_submissions":
+        return "government"
+    if sec == "applicant_submissions":
+        return "applicant"
+    if sec == "third_party_submissions":
+        return "third_party"
+    if sec in ("court_assessment", "general_principles", "application_to_case"):
+        return "court"
+    return "unknown"
+
+
+def _classify_clause_with_reason(clause: str) -> tuple[str, str]:
+    """Classify a single clause and return `(function, reason_code)`."""
+    norm = _normalize_legal_text(clause)
+    if _PARTY_SUBMISSION_RE.search(norm):
+        return "party_submission", "party_submission_cue"
+    if _NO_DEPARTURE_RE.search(norm):
+        return "applied", "negated_departure_cue"
+    if _DISTINGUISHED_RE.search(norm):
+        return "distinguished", "distinguished_cue"
+    if _APPLIED_RE.search(norm):
+        return "applied", "applied_cue"
+    if _BARE_COMPARE_RE.search(norm):
+        return "undetermined", "ambiguous_bare_compare"
+    return "undetermined", "no_surface_cue"
+
+
+def _is_standalone_citation_clause(clause: str) -> bool:
+    """Return True iff `clause` is a pure standalone citation pointer (`See X, § 45.`,
+    `(see X, cited above, § 45)`) carrying no independent Court/party cue, contrast marker,
+    or explanatory opposite-conclusion prose."""
+    norm = _normalize_legal_text(clause)
+    if not _STANDALONE_CITE_START_RE.match(norm):
+        return False
+    if _BARE_COMPARE_RE.search(norm) or _STANDALONE_PROSE_BLOCK_RE.search(norm):
+        return False
+    if re.search(r"\b(?:contrast|contra|unlike|however|conversely|a\s+contrario)\b", norm, re.I):
+        return False
+    fn, _ = _classify_clause_with_reason(norm)
+    return fn == "undetermined" and detect_clause_speaker(norm) == "unknown"
+
+
+def _select_main_prev_clause(prev_clauses: list[tuple[str, str | None, int, int]]) -> str | None:
+    """Walk backward across split clauses skipping parenthetical contrast asides and pure
+    closing-punctuation fragments (`).`) to find the immediately preceding main sentence clause."""
+    for cand_txt, _, _, _ in reversed(prev_clauses):
+        if not re.search(r"[A-Za-z]", cand_txt):
+            continue
+        if cand_txt.startswith("(") or _PAREN_OPEN_CONTRAST_RE.match(cand_txt):
+            continue
+        return cand_txt
+    return None
+
+
+def _evaluate_clause_with_discourse(
+    clauses: list[tuple[str, str | None, int, int]],
+    clause_idx: int,
+    *,
+    section_hint: str | None = None,
+    prev_sentence: str | None = None,
+    next_sentence: str | None = None,
+) -> dict[str, Any]:
+    """Evaluate a target clause with speaker attribution, normalized section metadata, controlled
+    standalone-citation prev-sentence inheritance, and concessive next-sentence contrast guard."""
+    clause_text, inh, _, _ = clauses[clause_idx]
+    norm_section = classify_judgment_section_header(section_hint) if section_hint else None
+    speaker = detect_clause_speaker(clause_text, section_hint=norm_section)
+    fn, reason = _classify_clause_with_reason(clause_text)
+    context_source = "clause"
+
+    if fn == "undetermined" and inh and reason != "ambiguous_bare_compare":
+        fn = inh
+        context_source = "outer_clause_inherited"
+        reason = f"inherited_{inh}"
+
+    # Controlled prev-sentence attachment ONLY for standalone citation pointers (`See X, § 45.`)
+    if fn == "undetermined" and _is_standalone_citation_clause(clause_text):
+        prev_src: str | None = None
+        if clause_idx > 0:
+            prev_src = _select_main_prev_clause(clauses[:clause_idx])
+        elif prev_sentence:
+            prev_src = _select_main_prev_clause(
+                _split_legal_clauses_with_spans(_normalize_legal_text(prev_sentence))
+            )
+        if prev_src:
+            prev_fn, _ = _classify_clause_with_reason(prev_src)
+            if prev_fn != "undetermined":
+                fn = prev_fn
+                context_source = "prev_sentence_standalone_cite"
+                reason = f"standalone_cite_from_prev_{prev_fn}"
+                if speaker == "unknown":
+                    prev_spk = detect_clause_speaker(prev_src, section_hint=norm_section)
+                    if prev_spk != "unknown":
+                        speaker = prev_spk
+
+    # Concessive setup (`It is true that in X...` / `Admittedly, in X...`) followed by explicit
+    # affirmative next-sentence distinction (excluding negated comparisons like `do not differ` / `cannot be distinguished`)
+    next_src = clauses[clause_idx + 1][0] if clause_idx + 1 < len(clauses) else next_sentence
+    discourse_contrast_next = False
+    if next_src:
+        next_norm = _normalize_legal_text(next_src)
+        if (
+            _NEXT_SENTENCE_CONTRAST_RE.match(next_norm)
+            and not _NEGATED_NEXT_CONTRAST_RE.search(next_norm)
+            and not _NO_DEPARTURE_RE.search(next_norm)
+        ):
+            discourse_contrast_next = True
+            if _CONCESSIVE_SETUP_RE.match(_normalize_legal_text(clause_text)) and fn != "party_submission":
+                fn = "distinguished"
+                context_source = "next_sentence_contrast"
+                reason = "concessive_next_sentence_contrast"
+
+    return {
+        "clause": clause_text,
+        "function": fn,
+        "inheritedContext": inh,
+        "speaker": speaker,
+        "section": norm_section,
+        "contextSource": context_source,
+        "reasonCode": reason,
+        "discourseContrastNext": discourse_contrast_next,
+    }
 
 
 def _matched_paren_indices(text: str) -> set[int]:
@@ -301,7 +548,14 @@ def _split_legal_clauses_with_spans(norm_para: str) -> list[tuple[str, str | Non
         if ch == "(" and i in matched_parens:
             prefix_raw = prot[start:i]
             outer_ctx = _effective_ctx(prefix_raw, active_inherited)
-            if _PAREN_OPEN_CONTRAST_RE.match(prot[i + 1 :]):
+            # Split open-contrast parentheticals at any depth, AND split nested `(see, for example, ...)`
+            # when inside an ambiguous/contrastive `compare` parenthetical so applied cues cannot bleed onto `compare Y`
+            is_nested_see_inside_compare = (
+                depth > 0
+                and _PAREN_OPEN_EXPLICIT_SEE_RE.match(prot[i + 1 :]) is not None
+                and _BARE_COMPARE_RE.search(prefix_raw.replace("\u0000", ".")) is not None
+            )
+            if _PAREN_OPEN_CONTRAST_RE.match(prot[i + 1 :]) or is_nested_see_inside_compare:
                 _emit(start, i, active_inherited)
                 start = i
                 active_inherited = None
@@ -696,25 +950,53 @@ def _find_best_clause_for_norm_span(
     return best
 
 
+def _find_best_clause_index_for_norm_span(
+    clauses_with_spans: list[tuple[str, str | None, int, int]],
+    norm_start: int,
+    norm_end: int,
+) -> int | None:
+    best_idx: int | None = None
+    best_overlap = 0
+    for idx, item in enumerate(clauses_with_spans):
+        _, _, cs, ce = item
+        ov = min(ce, norm_end) - max(cs, norm_start)
+        if ov > best_overlap:
+            best_overlap = ov
+            best_idx = idx
+    return best_idx
+
+
 def classify_citation_span_at(
     paragraph_text: str,
     span_start: int,
     span_end: int,
+    *,
+    section_hint: str | None = None,
+    prev_sentence: str | None = None,
+    next_sentence: str | None = None,
 ) -> dict[str, Any]:
     """Deterministically classify a known citation span `(span_start, span_end)` in raw
-    `paragraph_text` coordinates by selecting the clause with maximum character overlap."""
+    `paragraph_text` coordinates by selecting the clause with maximum character overlap,
+    with separate `speaker`, normalized `section`, `contextSource`, and `reasonCode`."""
     if span_start < 0 or span_end <= span_start or span_end > len(paragraph_text):
         raise ValueError(f"Invalid span ({span_start}, {span_end}) for text length {len(paragraph_text)}")
+    norm_section = classify_judgment_section_header(section_hint) if section_hint else None
+    empty_res = {
+        "start": span_start,
+        "end": span_end,
+        "matchedText": paragraph_text[span_start:span_end],
+        "clause": "",
+        "function": "undetermined",
+        "inheritedContext": None,
+        "speaker": detect_clause_speaker("", section_hint=norm_section),
+        "section": norm_section,
+        "contextSource": "clause",
+        "reasonCode": "no_surface_cue",
+        "discourseContrastNext": False,
+    }
     norm_para, norm_spans = _normalize_legal_text_with_offsets(paragraph_text)
     if not norm_para:
-        return {
-            "start": span_start,
-            "end": span_end,
-            "matchedText": paragraph_text[span_start:span_end],
-            "clause": "",
-            "function": "undetermined",
-            "inheritedContext": None,
-        }
+        return empty_res
     # Map raw `(span_start, span_end)` onto `norm_para` indices
     n_start = None
     n_end = None
@@ -724,36 +1006,23 @@ def classify_citation_span_at(
                 n_start = idx
             n_end = idx + 1
     if n_start is None or n_end is None:
-        return {
-            "start": span_start,
-            "end": span_end,
-            "matchedText": paragraph_text[span_start:span_end],
-            "clause": "",
-            "function": "undetermined",
-            "inheritedContext": None,
-        }
+        return empty_res
     clauses = _split_legal_clauses_with_spans(norm_para)
-    best = _find_best_clause_for_norm_span(clauses, n_start, n_end)
-    if best is None:
-        return {
-            "start": span_start,
-            "end": span_end,
-            "matchedText": paragraph_text[span_start:span_end],
-            "clause": "",
-            "function": "undetermined",
-            "inheritedContext": None,
-        }
-    clause_text, inh, _, _ = best
-    fn = _classify_sentence_function(clause_text)
-    if fn == "undetermined" and inh:
-        fn = inh
+    best_idx = _find_best_clause_index_for_norm_span(clauses, n_start, n_end)
+    if best_idx is None:
+        return empty_res
+    ev = _evaluate_clause_with_discourse(
+        clauses,
+        best_idx,
+        section_hint=section_hint,
+        prev_sentence=prev_sentence,
+        next_sentence=next_sentence,
+    )
     return {
         "start": span_start,
         "end": span_end,
         "matchedText": paragraph_text[span_start:span_end],
-        "clause": clause_text,
-        "function": fn,
-        "inheritedContext": inh,
+        **ev,
     }
 
 
@@ -764,6 +1033,9 @@ def classify_citation_spans(
     judgment_aliases: dict[str, Any] | None = None,
     allow_short_alias: bool = True,
     prev_citation_cases: Sequence[str] | None = None,
+    section_hint: str | None = None,
+    prev_sentence: str | None = None,
+    next_sentence: str | None = None,
 ) -> list[dict[str, Any]]:
     """Find and classify EVERY mention of `case_ref` in `paragraph_text` while preserving exact
     character offsets `(start, end)` into raw `paragraph_text`.
@@ -986,14 +1258,27 @@ def classify_citation_spans(
     results: list[dict[str, Any]] = []
     for ns, ne, kind in accepted:
         orig_s, orig_e = _map_norm_span_to_orig(ns, ne, norm_spans)
-        best = _find_best_clause_for_norm_span(clauses, ns, ne)
-        if best is not None:
-            clause_text, inh, _, _ = best
-            fn = _classify_sentence_function(clause_text)
-            if fn == "undetermined" and inh:
-                fn = inh
+        best_idx = _find_best_clause_index_for_norm_span(clauses, ns, ne)
+        if best_idx is not None:
+            ev = _evaluate_clause_with_discourse(
+                clauses,
+                best_idx,
+                section_hint=section_hint,
+                prev_sentence=prev_sentence,
+                next_sentence=next_sentence,
+            )
         else:
-            clause_text, fn = "", "undetermined"
+            norm_sec = classify_judgment_section_header(section_hint) if section_hint else None
+            ev = {
+                "clause": "",
+                "function": "undetermined",
+                "inheritedContext": None,
+                "speaker": detect_clause_speaker("", section_hint=norm_sec),
+                "section": norm_sec,
+                "contextSource": "clause",
+                "reasonCode": "no_surface_cue",
+                "discourseContrastNext": False,
+            }
         results.append({
             "start": orig_s,
             "end": orig_e,
@@ -1001,24 +1286,21 @@ def classify_citation_spans(
             "matchKind": kind,
             "resolvedCase": norm_ref,
             "ambiguous": False,
-            "clause": clause_text,
-            "function": fn,
+            "clause": ev["clause"],
+            "function": ev["function"],
+            "speaker": ev["speaker"],
+            "section": ev["section"],
+            "contextSource": ev["contextSource"],
+            "reasonCode": ev["reasonCode"],
+            "discourseContrastNext": ev["discourseContrastNext"],
         })
     return results
 
 
 def _classify_sentence_function(sentence: str) -> str:
     """Classify a single normalized clause span mentioning a precedent."""
-    norm = _normalize_legal_text(sentence)
-    if _PARTY_SUBMISSION_RE.search(norm):
-        return "party_submission"
-    if _NO_DEPARTURE_RE.search(norm):
-        return "applied"
-    if _DISTINGUISHED_RE.search(norm):
-        return "distinguished"
-    if _APPLIED_RE.search(norm):
-        return "applied"
-    return "undetermined"
+    fn, _ = _classify_clause_with_reason(sentence)
+    return fn
 
 
 def classify_citation_occurrences(
@@ -1314,7 +1596,149 @@ def verify_citation_context_classifier() -> list[str]:
             errs.append(f"Regression check failed for {ref!r} in {txt!r}: expected {expected_occs!r}, got {got_occs!r}")
 
     errs.extend(_self_test_alias_and_span_resolver())
+    errs.extend(_self_test_discourse_layer())
     errs.extend(_self_test_version_and_topic_ranking())
+    return errs
+
+
+def _self_test_discourse_layer() -> list[str]:
+    """Deterministic self-tests for v0.5.8 discourse layer: speaker separation, section header
+    normalization, bare `(compare ...)` / `, and compare ...` isolation, controlled standalone-cite
+    prev-sentence attachment, and concessive next-sentence contrast guard."""
+    errs: list[str] = []
+
+    # 1. Section header normalization (and rejection of numbered paragraphs)
+    sec_checks = [
+        ("General principles", "general_principles"),
+        ("Application of the above principles to the present case", "application_to_case"),
+        ("B. The Court's assessment", "court_assessment"),
+        ("1. The Government's submissions", "government_submissions"),
+        ("2. The applicant's submissions", "applicant_submissions"),
+        ("The third-party intervener", "third_party_submissions"),
+        ("The parties' submissions", "party_submissions"),
+        ("12. The Court's assessment in this paragraph is long.", None),
+    ]
+    for hdr, expected_sec in sec_checks:
+        got = classify_judgment_section_header(hdr)
+        if got != expected_sec:
+            errs.append(f"classify_judgment_section_header({hdr!r}): expected {expected_sec!r}, got {got!r}")
+
+    # 2. Speaker attribution overrides section_hint and section_hint NEVER forces a function
+    s_in_court = classify_citation_spans(
+        "The Government argued that Morice v. France applied.",
+        "Morice v. France",
+        section_hint="The Court's assessment",
+    )
+    if len(s_in_court) != 1 or s_in_court[0]["speaker"] != "government" or s_in_court[0]["function"] != "party_submission":
+        errs.append(f"Clause-level speaker must override Court assessment section_hint: {s_in_court!r}")
+    s_sec_only = classify_citation_spans(
+        "Background mentions Morice v. France.",
+        "Morice v. France",
+        section_hint="The Court's assessment",
+    )
+    if len(s_sec_only) != 1 or s_sec_only[0]["speaker"] != "court" or s_sec_only[0]["function"] != "undetermined":
+        errs.append(f"section_hint must set speaker='court' WITHOUT forcing function='applied': {s_sec_only!r}")
+
+    # 3. Bare `(compare X)` and `, and compare X` isolation prevents `applied` bleed while keeping
+    #    `(compare, mutatis mutandis, X)` attached as `applied`
+    p_bare_cmp = "The Court considers the remedy effective (see, for example, Cyprus v. Turkey, § 51, and compare Delfi AS v. Estonia, § 38)."
+    s_cyp = classify_citation_spans(p_bare_cmp, "Cyprus v. Turkey")
+    s_del = classify_citation_spans(p_bare_cmp, "Delfi AS v. Estonia")
+    if len(s_cyp) != 1 or s_cyp[0]["function"] != "applied":
+        errs.append(f"Cyprus v. Turkey before ', and compare' must remain applied: {s_cyp!r}")
+    if len(s_del) != 1 or s_del[0]["function"] != "undetermined" or s_del[0]["reasonCode"] != "ambiguous_bare_compare":
+        errs.append(f"Bare ', and compare' must isolate Delfi as undetermined/ambiguous_bare_compare: {s_del!r}")
+
+    p_open_cmp = "The Court considers the selection lawful (compare Morice v. France, § 120) and follows Cyprus v. Turkey."
+    s_mor = classify_citation_spans(p_open_cmp, "Morice v. France")
+    s_cyp2 = classify_citation_spans(p_open_cmp, "Cyprus v. Turkey")
+    if len(s_mor) != 1 or s_mor[0]["function"] != "undetermined" or s_mor[0]["reasonCode"] != "ambiguous_bare_compare":
+        errs.append(f"Bare '(compare ...)' must isolate Morice as ambiguous_bare_compare: {s_mor!r}")
+    if len(s_cyp2) != 1 or s_cyp2[0]["function"] != "applied":
+        errs.append(f"Outer continuation after '(compare ...)' must inherit applied for Cyprus: {s_cyp2!r}")
+
+    p_mm_cmp = "The Court applied Cyprus v. Turkey (compare, mutatis mutandis, Morice v. France, § 120)."
+    s_mm = classify_citation_spans(p_mm_cmp, "Morice v. France")
+    if len(s_mm) != 1 or s_mm[0]["function"] != "applied":
+        errs.append(f"'(compare, mutatis mutandis, ...)' must stay applied: {s_mm!r}")
+
+    # 4. Controlled standalone-citation prev-sentence inheritance (skipping parenthetical contrast asides)
+    p_stand = "The Court applied Cyprus v. Turkey (contrast Delfi AS v. Estonia). See Morice v. France, § 125."
+    s_stand = classify_citation_spans(p_stand, "Morice v. France")
+    if len(s_stand) != 1 or s_stand[0]["function"] != "applied" or s_stand[0]["contextSource"] != "prev_sentence_standalone_cite":
+        errs.append(f"Standalone 'See Morice...' must inherit outer applied (skipping '(contrast ...)'): {s_stand!r}")
+
+    s_prev_arg = classify_citation_spans(
+        "See Morice v. France, § 125.",
+        "Morice v. France",
+        prev_sentence="The applicant relied on settled standards.",
+    )
+    if len(s_prev_arg) != 1 or s_prev_arg[0]["function"] != "party_submission" or s_prev_arg[0]["speaker"] != "applicant":
+        errs.append(f"Standalone cite with prev_sentence party submission failed: {s_prev_arg!r}")
+
+    # 5. Concessive setup + next-sentence present-case distinction guard
+    p_conc = "It is true that in Morice v. France, the Court found a violation. However, in the present case, the circumstances differ materially."
+    s_conc = classify_citation_spans(p_conc, "Morice v. France")
+    if len(s_conc) != 1 or s_conc[0]["function"] != "distinguished" or not s_conc[0]["discourseContrastNext"]:
+        errs.append(f"Concessive setup + next-sentence distinction failed: {s_conc!r}")
+    p_nonconc = "The Court applied Morice v. France. However, in the present case, the facts differ from Delfi AS v. Estonia."
+    s_nonconc = classify_citation_spans(p_nonconc, "Morice v. France")
+    if len(s_nonconc) != 1 or s_nonconc[0]["function"] != "applied":
+        errs.append(f"Non-concessive applied sentence must NOT be overwritten by next-sentence contrast: {s_nonconc!r}")
+
+    # 6. R1 regressions: negated next-sentence comparisons, nested `(compare Y (see, for example, Z))`,
+    #    top-level `, and compare Y`, external `prev_sentence` with parenthetical contrast,
+    #    explanatory opposite-conclusion `See`, `third-party intervener's view`, and strict heading anchoring
+    for neg_next in (
+        "However, the circumstances do not differ materially.",
+        "However, the cases cannot be distinguished.",
+    ):
+        s_neg_next = classify_citation_spans(
+            f"It is true that in Morice v. France, the Court found a violation. {neg_next}",
+            "Morice v. France",
+        )
+        if len(s_neg_next) != 1 or s_neg_next[0]["function"] != "applied" or s_neg_next[0]["discourseContrastNext"]:
+            errs.append(f"Negated next-sentence comparison {neg_next!r} must preserve applied: {s_neg_next!r}")
+
+    p_nested_cmp = "The Court applied Cyprus v. Turkey (compare Delfi AS v. Estonia (see, for example, Morice v. France))."
+    s_nc_del = classify_citation_spans(p_nested_cmp, "Delfi AS v. Estonia")
+    s_nc_mor = classify_citation_spans(p_nested_cmp, "Morice v. France")
+    if len(s_nc_del) != 1 or s_nc_del[0]["function"] != "undetermined":
+        errs.append(f"Nested '(compare Y (see, for example, Z))' leaked applied onto Y: {s_nc_del!r}")
+    if len(s_nc_mor) != 1 or s_nc_mor[0]["function"] != "applied":
+        errs.append(f"Nested '(see, for example, Z)' inside compare must stay applied: {s_nc_mor!r}")
+
+    s_top_cmp = classify_citation_spans("The Court applied Cyprus v. Turkey, and compare Delfi AS v. Estonia.", "Delfi AS v. Estonia")
+    if len(s_top_cmp) != 1 or s_top_cmp[0]["function"] != "undetermined":
+        errs.append(f"Top-level ', and compare Y' must isolate Y as undetermined: {s_top_cmp!r}")
+
+    s_ext_prev = classify_citation_spans(
+        "See Morice v. France, § 125.",
+        "Morice v. France",
+        prev_sentence="The Court applied Cyprus v. Turkey (contrast Delfi AS v. Estonia).",
+    )
+    if len(s_ext_prev) != 1 or s_ext_prev[0]["function"] != "applied":
+        errs.append(f"External prev_sentence with '(contrast Y)' must inherit outer applied: {s_ext_prev!r}")
+
+    s_nested_prev = classify_citation_spans(
+        "The Court applied Cyprus v. Turkey (see also Delfi AS v. Estonia (contrast Buzadji v. the Republic of Moldova)). See Morice v. France, § 125.",
+        "Morice v. France",
+    )
+    if len(s_nested_prev) != 1 or s_nested_prev[0]["function"] != "applied":
+        errs.append(f"Standalone cite after nested paren ')).' must inherit outer applied: {s_nested_prev!r}")
+
+    s_opp = classify_citation_spans("The Court applied Cyprus v. Turkey. See Morice v. France for the opposite conclusion.", "Morice v. France")
+    if len(s_opp) != 1 or s_opp[0]["function"] != "undetermined":
+        errs.append(f"Explanatory 'See ... for the opposite conclusion' must NOT inherit applied: {s_opp!r}")
+
+    if detect_clause_speaker("In the third-party intervener's view, Article 10 applies.", section_hint="The Court's assessment") != "third_party":
+        errs.append("'In the third-party intervener's view' must attribute speaker='third_party'")
+
+    if classify_judgment_section_header("The Court referred to General principles in its reasoning") is not None:
+        errs.append("Prose sentence containing 'General principles' must return None")
+    if classify_judgment_section_header("Application of the general principles to the present case") != "application_to_case":
+        errs.append("'Application of the general principles to the present case' must classify as 'application_to_case'")
+
     return errs
 
 
