@@ -59,7 +59,7 @@ jobs:
           lake build --wfail
           lake exe echr
 
-      - name: Verify full #print axioms audit (all 931 public theorems across 24 modules)
+      - name: Verify full #print axioms audit (all 932 public theorems across 24 modules)
         run: |
           python3 tools/audit_axioms.py --check
 
@@ -71,7 +71,7 @@ jobs:
         run: |
           python3 tools/build_treaty_registry.py --validate
 
-      - name: Validate ECHR Article 15 Derogation Register (27 episodes, 17 States, strict Lean/JSON & treaty_registry parity)
+      - name: Validate ECHR Article 15 Derogation Register (28 episodes, 17 States, strict Lean/JSON & treaty_registry parity)
         run: |
           python3 tools/verify_derogation_register.py --check
 
@@ -99,7 +99,7 @@ jobs:
         run: |
           python3 tools/verify_formalisation.py --check
 
-      - name: Run neuro-symbolic verifier regression & fault-injection suite (39/39 suites across 17 claim kinds, 6-tier Authority + non-ECHR body guard, Art. 5 § 3 Limb-1/Limb-2 Horty/Chapman Precedent, Art. 10 stepwise premature-conclusion guard & 83,089-record HUDOC)
+      - name: Run neuro-symbolic verifier regression & fault-injection suite (40/40 suites across 17 claim kinds, 6-tier Authority + non-ECHR body guard, Art. 5 § 3 Limb-1/Limb-2 Horty/Chapman Precedent, Art. 10 stepwise premature-conclusion guard & 83,089-record HUDOC)
         run: |
           python3 tools/test_v02_verifier.py
 

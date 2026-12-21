@@ -2405,7 +2405,61 @@ def main():
     assert ri_out["prior_day_nonvacuous"]["mustSupportApplicant"] == ["P_PRIOR"]
     passed += 1
 
-    print(f"OK: {passed}/39 v0.5.1 verifier regression & fault-injection suites PASSED.")
+    # 40. HUDOC title normalization for non-decomposable Latin letters and respondent aliases:
+    #     - "Kılıç" / "Łukasz" / "Højbjerg" must fold to KILIC / LUKASZ / HOJBJERG (not KLC / UKASZ / HJBJERG);
+    #     - the multi-word French alias "Fédération de Russie" must map to RUSSIA (not "FEDERATION DE RUSSIA");
+    #     - a case name using the post-2022 "Türkiye" or the "UK" short form must still reach the HUDOC record
+    #       through the respondent-alias fallback, while a wrong respondent stays out of coverage.
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import verify_dossier as vd  # noqa: E402
+    assert vd.normalize_title("Kılıç v. Turkey") == vd.normalize_title("CASE OF KILIÇ v. TURKEY") == "KILIC V TURKEY"
+    assert vd.titles_compatible("Łukasz v. Poland", "LUKASZ v. POLAND")
+    assert vd.titles_compatible("Højbjerg v. Denmark", "HOJBJERG v. DENMARK")
+    assert vd.normalize_respondent_side("FEDERATION DE RUSSIE") == "RUSSIA"
+    assert vd.titles_compatible("Ilaşcu et autres c. Moldavie et Fédération de Russie", "ILAŞCU AND OTHERS v. MOLDOVA AND RUSSIA")
+    assert not vd.titles_compatible("Salduz v. France", "CASE OF SALDUZ v. TURKEY")
+    rc40, out40, err40 = run_verifier({
+        "claims": [],
+        "citations": [
+            {"citationId": "salduz_turkiye", "caseName": "Salduz v. Türkiye", "claimedFormation": "GC", "claimedYear": "2008"},
+            {"citationId": "bbw_uk", "caseName": "Big Brother Watch and Others v. UK", "claimedFormation": "GC"},
+            {"citationId": "ilascu_fr", "caseName": "Ilaşcu et autres c. Moldavie et Fédération de Russie", "claimedFormation": "GC"},
+            {"citationId": "salduz_france", "caseName": "Salduz v. France"},
+        ],
+    })
+    assert out40 is not None, f"verifier produced no JSON: rc={rc40} stderr={err40}"
+    cit40 = {c["citationId"]: c for c in out40["citationResults"]}
+    assert cit40["salduz_turkiye"]["status"] == "matched", cit40["salduz_turkiye"]
+    assert cit40["salduz_turkiye"]["matchMethod"] == "respondent_alias_normalized_title"
+    assert cit40["salduz_turkiye"]["primaryRecord"]["itemid"] == "001-89893"
+    assert cit40["bbw_uk"]["status"] == "matched" and cit40["bbw_uk"]["primaryRecord"]["itemid"] == "001-210077"
+    assert cit40["ilascu_fr"]["status"] == "matched" and cit40["ilascu_fr"]["primaryRecord"]["itemid"] == "001-61886"
+    assert cit40["salduz_france"]["status"] == "out_of_coverage"
+    #     Application numbers written as "no. 36391/02", "36391 / 02" or "36391/2002" must reach the same
+    #     HUDOC records as the canonical "36391/02"; an unparseable number is kept verbatim.
+    for raw_ap in ("no. 36391/02", "Application no. 36391/02", "36391 / 02", "36391/2002", "nº 36391/02"):
+        assert vd.canonical_appno(raw_ap) == "36391/02", raw_ap
+    assert vd.canonical_appno("36391/1802") == "36391/1802"
+    rc40b, out40b, err40b = run_verifier({
+        "claims": [],
+        "citations": [
+            {"citationId": "salduz_no_prefix", "appno": "no. 36391/02", "claimedFormation": "GC", "claimedYear": "2008"},
+            {"citationId": "salduz_wrong_appno", "itemid": "001-89893", "appno": "no. 36391/03"},
+        ],
+    })
+    assert out40b is not None, f"verifier produced no JSON: rc={rc40b} stderr={err40b}"
+    cit40b = {c["citationId"]: c for c in out40b["citationResults"]}
+    assert cit40b["salduz_no_prefix"]["status"] == "matched", cit40b["salduz_no_prefix"]
+    assert cit40b["salduz_no_prefix"]["primaryRecord"]["itemid"] == "001-89893"
+    assert cit40b["salduz_wrong_appno"]["status"] == "mismatch"
+    #     A non-object top-level JSON value must be rejected as such (exit 1), not reported as a claim
+    #     with a missing 'kind' field.
+    for raw_top in ("[]", "null", "\"x\"", "42"):
+        rc_top, _, err_top = run_lean_raw(raw_top)
+        assert rc_top == 1 and "Top-level JSON must be an object" in err_top, (raw_top, rc_top, err_top)
+    passed += 1
+
+    print(f"OK: {passed}/40 v0.5.1 verifier regression & fault-injection suites PASSED.")
 
 
 if __name__ == "__main__":

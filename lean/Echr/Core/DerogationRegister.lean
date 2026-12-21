@@ -1,6 +1,6 @@
 /-
   Echr/Core/DerogationRegister.lean
-  Formally verified register of 27 canonical ECHR Article 15 derogation episodes
+  Formally verified register of 28 canonical ECHR Article 15 derogation episodes
   across all 17 Council of Europe derogating States Parties (1957-2024), synced
   field-for-field to `data/art15_derogation_register.json` and `data/treaty_registry.json`.
 
@@ -40,6 +40,7 @@ inductive EmergencyCategory where
   | internalUnrest
   | publicHealth
   | covid19Pandemic
+  | naturalDisaster
   deriving DecidableEq, Repr
 
 /-- Whether the State's notification specified exact Convention/Protocol articles. -/
@@ -197,7 +198,7 @@ def entryArticlesWellFormed (e : DerogationEntry) : Bool :=
   | .explicitArticleList => !e.referencedArticles.isEmpty
   | .unspecifiedInNotification => e.referencedArticles.isEmpty
 
-/-- Curated official register of 27 canonical ECHR Art. 15 derogation episodes
+/-- Curated official register of 28 canonical ECHR Art. 15 derogation episodes
     across all 17 Council of Europe derogating States Parties (1957-2024). -/
 def officialDerogationRegister : List DerogationEntry := [
   ⟨"IRL-1957-LAWLESS", "IRL", .securityTerrorism, ⟨1957, 7, 8⟩, ⟨1957, 7, 20⟩, none, none,
@@ -266,6 +267,10 @@ def officialDerogationRegister : List DerogationEntry := [
   ⟨"MDA-2021-COVID-W2", "MDA", .covid19Pandemic, ⟨2021, 3, 31⟩, ⟨2021, 4, 2⟩, some ⟨2021, 4, 29⟩, some ⟨2021, 4, 30⟩,
     .formalWithdrawal, false, .explicitArticleList,
     [⟨"Art.11", none⟩, ⟨"P1-Art.2", none⟩, ⟨"P4-Art.2", none⟩]⟩,
+  ⟨"TUR-2023-EARTHQUAKE", "TUR", .naturalDisaster, ⟨2023, 2, 8⟩, ⟨2023, 2, 10⟩, some ⟨2023, 5, 9⟩, some ⟨2023, 5, 12⟩,
+    .formalWithdrawal, false, .explicitArticleList,
+    [⟨"Art.4", some 2⟩, ⟨"Art.5", none⟩, ⟨"Art.6", some 1⟩, ⟨"Art.8", none⟩, ⟨"Art.10", none⟩,
+     ⟨"Art.11", none⟩, ⟨"P1-Art.1", none⟩, ⟨"P1-Art.2", none⟩]⟩,
   ⟨"UKR-2022-MARTIAL-INIT", "UKR", .armedConflict, ⟨2022, 2, 24⟩, ⟨2022, 3, 1⟩, some ⟨2024, 4, 4⟩, some ⟨2024, 4, 5⟩,
     .partialWithdrawal, false, .explicitArticleList,
     [⟨"Art.4", some 3⟩, ⟨"Art.8", none⟩, ⟨"Art.9", none⟩, ⟨"Art.10", none⟩,
@@ -360,7 +365,7 @@ theorem greece_denunciation_gap_never_bound (d : SimpleDate)
 /-! ### Verified Register Integrity Theorems -/
 
 theorem derogation_register_count_and_states :
-    officialDerogationRegister.length = 27 ∧
+    officialDerogationRegister.length = 28 ∧
     distinctDerogatingStates.length = 17 ∧
     derogatingStateBindings.length = 17 := by
   decide
@@ -382,7 +387,7 @@ theorem derogation_register_all_articles_resolve_in_corpus :
     officialDerogationRegister.all entryArticlesWellFormed = true := by
   decide
 
-/-- Across all 27 official register entries (1957-2024), zero entries purport to
+/-- Across all 28 official register entries (1957-2024), zero entries purport to
     derogate from an Art. 15 § 2 / P6 / P7 Art. 4 / P13 non-derogable hard-core right. -/
 theorem derogation_register_zero_non_derogable_core_derogations :
     officialDerogationRegister.all (fun e => !touchesNonDerogableCore e) = true := by
@@ -403,6 +408,26 @@ theorem derogation_register_ukraine_2022_flagged_and_2024_cleared :
     (lookupDerogation "UKR-2024-PARTIAL-WITHDRAWAL").map touchesStructuralOrInstitutional = some false ∧
     (lookupDerogation "UKR-2024-PARTIAL-WITHDRAWAL").map touchesNonDerogableCore = some false ∧
     (lookupDerogation "UKR-2024-PARTIAL-WITHDRAWAL").map (·.stillActive) = some true := by
+  decide
+
+/-- Türkiye's February 2023 earthquake derogation (notices of 10, 15 and 20 February 2023;
+    State of Emergency ended 9 May 2023, notified 12 May 2023) is the register's only
+    natural-disaster episode and its only notice naming Art. 4 § 2 (forced or compulsory
+    labour). The kernel confirms that this paragraph-level reference is derogable, so the
+    entry neither touches the Art. 15 § 2 hard core (which reaches only Art. 4 § 1) nor
+    any institutional clause, and that it closed by formal withdrawal inside Türkiye's
+    ECHR binding interval. -/
+theorem derogation_register_turkiye_2023_art4_2_derogable_natural_disaster :
+    (lookupDerogation "TUR-2023-EARTHQUAKE").map (·.category) = some .naturalDisaster ∧
+    (officialDerogationRegister.filter (fun e => e.category == .naturalDisaster)).map (·.entryId)
+      = ["TUR-2023-EARTHQUAKE"] ∧
+    (lookupDerogation "TUR-2023-EARTHQUAKE").map
+      (fun e => e.referencedArticles.contains ⟨"Art.4", some 2⟩) = some true ∧
+    classifyArticleRef ⟨"Art.4", some 2⟩ = some .derogableRight ∧
+    (lookupDerogation "TUR-2023-EARTHQUAKE").map touchesNonDerogableCore = some false ∧
+    (lookupDerogation "TUR-2023-EARTHQUAKE").map touchesStructuralOrInstitutional = some false ∧
+    (lookupDerogation "TUR-2023-EARTHQUAKE").map (·.terminationKind) = some .formalWithdrawal ∧
+    (lookupDerogation "TUR-2023-EARTHQUAKE").map entryWithinBindingIntervals = some true := by
   decide
 
 /-- Concrete witnesses confirming that hypothetical notices naming Art. 3 or

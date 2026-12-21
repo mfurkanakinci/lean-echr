@@ -201,7 +201,7 @@ _NO_DEPARTURE_RE = re.compile(
     r"(?:reject(?:s|ed|ing)?\s+(?:the\s+)?(?:(?:respondent\s+)?government's\s+|applicant(?:s'|'s)\s+)?"
     r"(?:argument|submission|contention)|"
     r"(?:does|did|would)\s+not\s+(?:consider|find|accept|agree)|cannot\s+(?:accept|agree))\s+that\s+[^;\n]*?\b"
-    r"(?:distinguish(?:ed|able)\s+from|not\s+(?:applicable|analogous|similar|comparable)\s+to|"
+    r"(?:distinguish(?:ed|able)\s+from|not\s+(?:directly\s+|strictly\s+|entirely\s+)?(?:applicable|analogous|similar|comparable)(?:\s+(?:to|in))?|"
     r"cannot\s+be\s+transposed|not\s+transposable|no\s+parallel\s+can\s+be\s+drawn|"
     r"(?:do|does|did)\s+not\s+apply|is\s+(?:misplaced|unfounded|untenable)))\b",
     re.I,
@@ -217,6 +217,8 @@ _DISTINGUISHED_RE = re.compile(
     r"(?:principles?|reasoning|approach|findings?|case[- ]law)\s+(?:established|set\s+out|laid\s+down|adopted|in)\s+[^;\n]{0,90}?\b(?:do|does|did)\s+not\s+apply|"
     r"(?:circumstances|facts)\s+(?:are|were)\s+(?:materially\s+|significantly\s+|fundamentally\s+)?different\s+from|"
     r"not\s+persuaded\s+that\s+[^;\n]{0,90}?\bis\s+(?:applicable|analogous|comparable)|"
+    r"(?:(?:does|did|would)\s+not\s+(?:consider|find|accept)|cannot\s+(?:accept|find))\s+that\s+[^;\n]{0,90}?"
+    r"\b(?:is|was|are|were)\s+(?!not\b)(?:directly\s+|strictly\s+)?(?:applicable|analogous|comparable|transposable)\b|"
     r"differs?\s+(?:materially\s+|significantly\s+)?from|"
     r"not\s+(?:directly\s+|strictly\s+|entirely\s+)?(?:applicable|analogous|similar|comparable)\s+to(?:\s+the\s+present\s+case)?|"
     r"dissimilar\s+(?:to|from)|"
@@ -254,7 +256,9 @@ _LOCATOR_AFTER_COMMA_RE = re.compile(
 _NOT_FOLLOWED_SUB_RE = re.compile(
     r"\b(?:cannot\s+be\s+transposed|not\s+transposable|not\s+(?:directly\s+|strictly\s+|entirely\s+)?applicable\s+to|"
     r"(?:do|does|did)\s+not\s+apply|reliance\s+on\s+[^;\n]{1,90}?\bis\s+(?:misplaced|unfounded|untenable)|"
-    r"not\s+persuaded\s+that\s+[^;\n]{0,90}?\bis\s+applicable)\b",
+    r"not\s+persuaded\s+that\s+[^;\n]{0,90}?\bis\s+applicable|"
+    r"(?:(?:does|did|would)\s+not\s+(?:consider|find|accept)|cannot\s+(?:accept|find))\s+that\s+[^;\n]{0,90}?"
+    r"\b(?:is|was|are|were)\s+(?!not\b)(?:directly\s+|strictly\s+)?(?:applicable|transposable))\b",
     re.I,
 )
 _CONCRETE_APPLY_SUB_RE = re.compile(
@@ -270,8 +274,17 @@ _ABSTRACT_PRINCIPLE_SUB_RE = re.compile(
     r"as\s+(?:established|summarised|laid\s+down)\s+in)\b",
     re.I,
 )
+# "In <Case> (cited above), the Court held/found ..." restates what the cited judgment decided; it is a
+# statement of the precedent's holding (general principle), not an application to the present facts.
+_LATIN_UPPER_CHARS = "".join(chr(c) for c in range(0x0041, 0x0250) if chr(c).isupper())
+_PRECEDENT_HOLDING_RESTATEMENT_RE = re.compile(
+    r"^\s*(?i:(?:thus|similarly|likewise|for\s+example|for\s+instance|moreover|furthermore|indeed),?\s+)?"
+    rf"(?i:in)\s+(?i:the\s+case\s+of\s+)?[{_LATIN_UPPER_CHARS}][^;]{{0,160}}?,?\s+"
+    r"(?i:the\s+(?:court|grand\s+chamber|chamber|commission)\s+(?:has\s+)?"
+    r"(?:found|held|considered|concluded|observed|noted|stated|ruled|accepted|reiterated|emphasised|emphasized)\b)"
+)
 _APPLIED_RE = re.compile(
-    r"\b(?:the\s+court\s+(?:has\s+(?:repeatedly\s+|consistently\s+|previously\s+|already\s+)?)?"
+    r"\b(?:the\s+(?:court|grand\s+chamber)\s+(?:has\s+(?:repeatedly\s+|consistently\s+|previously\s+|already\s+)?)?"
     r"(?:reiterates|reiterated|recalls|recalled|notes|noted|"
     r"observes|observed|applies|applied|finds|found|considers|considered|holds|held|"
     r"follows|followed|concludes|concluded)|"
@@ -521,6 +534,10 @@ def classify_citation_subfunction(
             return "followed"
         has_concrete = bool(_CONCRETE_APPLY_SUB_RE.search(norm))
         has_abstract = bool(_ABSTRACT_PRINCIPLE_SUB_RE.search(norm))
+        if _PRECEDENT_HOLDING_RESTATEMENT_RE.search(norm) and not re.search(
+            r"\bin\s+the\s+(?:present|instant)\s+case\b", norm, re.I
+        ):
+            return "general_principle"
         if section == "application_to_case":
             return "applied_to_facts"
         if section == "general_principles" and not has_concrete:
@@ -2357,6 +2374,16 @@ def _self_test_refined_cues() -> list[str]:
         (f"The principles established in {Y} do not apply here.", Y, "distinguished", "not_followed"),
         (f"The applicant's reliance on {Y} is misplaced.", Y, "distinguished", "not_followed"),
         (f"The Grand Chamber decided to depart from {Y}.", Y, "distinguished", "overruled"),
+        # Single negation of applicability is a refusal to follow; double negation stays "applied".
+        (f"The Court does not consider that {Y} is applicable in the present case.", Y, "distinguished", "not_followed"),
+        (f"The Court does not find that {Y} was directly applicable.", Y, "distinguished", "not_followed"),
+        (f"The Court does not consider that {Y} is not applicable to the present case.", Y, "applied", "followed"),
+        (f"The Court does not consider that {Y} is not applicable in the present case.", Y, "applied", "followed"),
+        # "In <Case>, the Court held ..." restates the precedent's holding rather than applying it to the facts.
+        (f"In {Y}, cited above, the Court held that the portal was liable.", Y, "applied", "general_principle"),
+        ("In Çiçek v. Turkey, cited above, the Court held that the obligation was procedural.", "Çiçek v. Turkey", "applied", "general_principle"),
+        (f"Thus, in {Y} the Grand Chamber held that the portal was liable.", Y, "applied", "general_principle"),
+        (f"In the present case, the Court found, as in {Y}, that the portal was liable.", Y, "applied", "applied_to_facts"),
     ]
     for txt, ref, exp_fn, exp_sub in neg_cases:
         spans = classify_citation_spans(txt, ref)

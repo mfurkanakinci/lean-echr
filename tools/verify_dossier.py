@@ -50,8 +50,25 @@ def load_treaty_registry():
         return json.load(f)
 
 
+# Letters that NFKD does not decompose into an ASCII base letter; without this map they would be
+# silently dropped by the ASCII fold ("Kılıç" -> "KLC", "Łukasz" -> "UKASZ"), so a lower-case
+# Turkish/Polish/Nordic/South-Slavic case name would never match its upper-case HUDOC title.
+_TITLE_FOLD_MAP = str.maketrans({
+    "ı": "i", "İ": "I",
+    "ł": "l", "Ł": "L",
+    "đ": "d", "Đ": "D", "ð": "d", "Ð": "D",
+    "ø": "o", "Ø": "O",
+    "þ": "th", "Þ": "TH",
+    "æ": "ae", "Æ": "AE",
+    "œ": "oe", "Œ": "OE",
+    "ħ": "h", "Ħ": "H",
+    "ß": "ss",
+})
+
+
 def normalize_title(t: str) -> str:
-    s = unicodedata.normalize("NFKD", t or "").encode("ascii", "ignore").decode("ascii").upper()
+    s = (t or "").translate(_TITLE_FOLD_MAP)
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode("ascii").upper()
     s = re.sub(r"^CASE OF\s+", "", s)
     s = re.sub(r"^AFFAIRE\s+", "", s)
     s = re.sub(r"\s*\(DEC\.?\)", "", s)
@@ -125,16 +142,38 @@ def split_parties(norm_title: str) -> tuple[str, str | None]:
     return norm_title, None
 
 
+# One longest-first alternation so that a multi-word alias ("FEDERATION DE RUSSIE") is rewritten
+# before any shorter alias it contains ("RUSSIE"); applying the aliases one by one in dict order
+# turned "FEDERATION DE RUSSIE" into the unmatched "FEDERATION DE RUSSIA".
+_RESPONDENT_ALIAS_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(k) for k in sorted(RESPONDENT_ALIASES, key=len, reverse=True)) + r")\b"
+)
+
+
 def normalize_respondent_side(resp: str) -> str:
     s = resp.strip()
     # Strip trailing parenthetical-turned-tokens like "AND OTHERS" / "ET AUTRES"
     s = re.sub(r"\b(AND OTHERS|ET AUTRES)\b", "", s).strip()
     s = re.sub(r"\s+", " ", s).strip()
-    for k, v in RESPONDENT_ALIASES.items():
-        if s == k:
-            return v
-        s = re.sub(rf"\b{re.escape(k)}\b", v, s)
+    s = _RESPONDENT_ALIAS_RE.sub(lambda m: RESPONDENT_ALIASES[m.group(0)], s)
     return s.strip()
+
+
+_CANON_DROP_WORDS = frozenset({"THE", "AND", "ET"})
+_CANON_APPLICANT_WORDS = {"ET": "AND", "AUTRES": "OTHERS"}
+
+
+def canonical_title_key(norm_title: str) -> str:
+    """Respondent-alias-insensitive lookup key ("SALDUZ V TURKIYE" == "SALDUZ V TURKEY",
+    "X C ROYAUME UNI" == "X V UNITED KINGDOM"), used only as a fallback when the exact
+    normalized title has no HUDOC record (e.g. across the 2022 Turkey/Turkiye renaming)."""
+    applicant, respondent = split_parties(norm_title)
+    if not applicant or respondent is None:
+        return norm_title
+    resp = normalize_respondent_side(respondent)
+    resp = " ".join(w for w in resp.split() if w not in _CANON_DROP_WORDS)
+    appl = " ".join(_CANON_APPLICANT_WORDS.get(w, w) for w in applicant.split())
+    return f"{appl} V {resp}" if resp else norm_title
 
 
 def sides_compatible(a: str, b: str) -> bool:
@@ -189,6 +228,7 @@ def load_hudoc_index():
     by_id = {}
     by_appno = {}
     by_norm_title = {}
+    by_canon_title = {}
     for rec in records:
         by_id[rec["id"]] = rec
         app_raw = rec.get("a") or ""
@@ -199,7 +239,8 @@ def load_hudoc_index():
         nt = normalize_title(rec.get("t") or "")
         if nt:
             by_norm_title.setdefault(nt, []).append(rec)
-    return records, by_id, by_appno, by_norm_title
+            by_canon_title.setdefault(canonical_title_key(nt), []).append(rec)
+    return records, by_id, by_appno, by_norm_title, by_canon_title
 
 
 def select_binding_interval(inst: dict, ev: str) -> tuple[str | None, str | None, list[dict]]:
@@ -456,6 +497,28 @@ def normalize_formation_alias(val: str) -> str:
     return FORMATION_ALIASES.get(raw, raw)
 
 
+_APPNO_PREFIX_RE = re.compile(r"^(?:(?:application|requ[eê]te|req\.?|app\.?)\s*)?(?:n(?:o|os|°|º)\.?\s*)?", re.I)
+_APPNO_CORE_RE = re.compile(r"^(\d{1,6})\s*/\s*(\d{2}|\d{4})$")
+
+
+def canonical_appno(raw: str) -> str:
+    """Map common citation spellings of an application number onto HUDOC's canonical
+    `NNNNN/YY` form: "no. 36391/02", "Application no. 36391/02", "36391 / 02" and
+    "36391/2002" all become "36391/02". Anything that does not parse is returned stripped
+    and unchanged, so a malformed number still surfaces as an appno mismatch."""
+    s = (raw or "").strip()
+    core = _APPNO_PREFIX_RE.sub("", s, count=1).strip()
+    m = _APPNO_CORE_RE.match(core)
+    if not m:
+        return s
+    num, year = m.group(1), m.group(2)
+    if len(year) == 4:
+        if not (1950 <= int(year) <= 2099):
+            return s
+        year = year[2:]
+    return f"{num}/{year}"
+
+
 def extract_appno_set(app_raw: str) -> set[str]:
     return {p.strip().rstrip("+").strip() for p in (app_raw or "").split(";") if p.strip()}
 
@@ -702,7 +765,7 @@ def evaluate_record_against_citation(
     mismatches = []
     notes = []
 
-    appno = parse_strict_opt_str(cit, "appno")
+    appno = canonical_appno(parse_strict_opt_str(cit, "appno"))
     case_name = parse_strict_opt_str(cit, "caseName")
     claimed_formation = normalize_formation_alias(parse_strict_opt_str(cit, "claimedFormation"))
     claimed_resp = parse_strict_opt_str(cit, "claimedRespondent").upper()
@@ -870,12 +933,18 @@ def evaluate_record_against_citation(
     return mismatches, notes
 
 
-def verify_citation(cit: dict, by_id: dict, by_appno: dict, by_norm_title: dict) -> dict:
+def verify_citation(
+    cit: dict,
+    by_id: dict,
+    by_appno: dict,
+    by_norm_title: dict,
+    by_canon_title: dict | None = None,
+) -> dict:
     if not isinstance(cit, dict):
         raise SchemaError("Each entry in 'citations' must be a JSON object")
     cit_id = parse_strict_opt_str(cit, "citationId") or "cit"
     itemid = parse_strict_opt_str(cit, "itemid")
-    appno = parse_strict_opt_str(cit, "appno")
+    appno = canonical_appno(parse_strict_opt_str(cit, "appno"))
     case_name = parse_strict_opt_str(cit, "caseName")
     # Validate remaining citation fields up front so invalid types fail cleanly with exit 1
     # even when lookup returns out_of_coverage.
@@ -929,9 +998,14 @@ def verify_citation(cit: dict, by_id: dict, by_appno: dict, by_norm_title: dict)
         match_method = "appno"
     elif case_name:
         nt = normalize_title(case_name)
-        if nt in by_norm_title:
+        if nt and nt in by_norm_title:
             candidates = by_norm_title[nt]
             match_method = "exact_normalized_title"
+        elif nt:
+            canon = (by_canon_title or {}).get(canonical_title_key(nt))
+            if canon:
+                candidates = canon
+                match_method = "respondent_alias_normalized_title"
 
     if not candidates:
         return {
@@ -1029,7 +1103,7 @@ def main():
         hudoc_count = None
         by_id = by_appno = by_norm_title = None
         if needs_hudoc:
-            recs, by_id, by_appno, by_norm_title = load_hudoc_index()
+            recs, by_id, by_appno, by_norm_title, by_canon_title = load_hudoc_index()
             hudoc_count = len(recs)
             claims = enrich_precedent_authority_claims(claims, by_id)
         else:
@@ -1042,7 +1116,7 @@ def main():
         citation_results = []
         if citations:
             for cit in citations:
-                citation_results.append(verify_citation(cit, by_id, by_appno, by_norm_title))
+                citation_results.append(verify_citation(cit, by_id, by_appno, by_norm_title, by_canon_title))
     except SchemaError as e:
         print(f"Schema error: {e}", file=sys.stderr)
         sys.exit(1)

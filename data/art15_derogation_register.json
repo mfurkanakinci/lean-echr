@@ -1,17 +1,18 @@
 {
   "schemaVersion": "1.1.0",
   "generatedDate": "2026-12-13",
-  "scopeNote": "Curated register of 27 canonical ECHR Article 15 derogation episodes across all 17 Council of Europe derogating States Parties (1957-2024). Entries from 2000-2024 are grounded in pinned official Council of Europe Treaty Office snapshots under data/corpus/art15_sources/; four landmark pre-2000 episodes (IRL-1957, GRC-1967, GBR-1988, TUR-1990) combine the pinned ECtHR Article 15 Factsheet/Guide with cited ECtHR judgment/Commission report dates and article lists noted explicitly per entry.",
-  "selectionCriteria": "Includes (a) four pre-2000 Strasbourg landmark derogations (Lawless, Greek Case, Brannigan & McBride, Aksoy/Sakik), (b) all 10 COVID-19 initial/major wave derogations notified to the CoE Treaty Office in 2020-2021, and (c) major 2001-2024 security, public-health, and armed-conflict derogations from the CoE 2000-2022 chronology and 2022-2024 Ukraine notifications (JJ9325C, JJ9614C). Not an exhaustive dump of every extension note or short domestic episode (e.g., Georgia Nov 2007, Latvia Wave 3 Oct 2021, Moldova Nov 2021/Feb 2022 energy notices are excluded from this curated set).",
+  "scopeNote": "Curated register of 28 canonical ECHR Article 15 derogation episodes across all 17 Council of Europe derogating States Parties (1957-2024). Entries from 2000-2024 are grounded in pinned official Council of Europe Treaty Office snapshots under data/corpus/art15_sources/ (TUR-2023 through the Netherlands Treaty Database reproduction of the CoE notices); four landmark pre-2000 episodes (IRL-1957, GRC-1967, GBR-1988, TUR-1990) combine the pinned ECtHR Article 15 Factsheet/Guide with cited ECtHR judgment/Commission report dates and article lists noted explicitly per entry.",
+  "selectionCriteria": "Includes (a) four pre-2000 Strasbourg landmark derogations (Lawless, Greek Case, Brannigan & McBride, Aksoy/Sakik), (b) all 10 COVID-19 initial/major wave derogations notified to the CoE Treaty Office in 2020-2021, and (c) major 2001-2024 security, public-health, armed-conflict, and natural-disaster derogations from the CoE 2000-2022 chronology, the 2022-2024 Ukraine notifications (JJ9325C, JJ9614C), and the 2023 Türkiye earthquake notices (reproduced in the Netherlands Treaty Database). Not an exhaustive dump of every extension note or short domestic episode (e.g., Georgia Nov 2007, Latvia Wave 3 Oct 2021, Moldova Nov 2021/Feb 2022 energy notices are excluded from this curated set).",
   "sourceIds": [
     "coe_art15_table_2000_2022",
     "coe_art15_covid19_notifications",
     "coe_art15_ukraine_2022_jj9325c",
     "coe_art15_ukraine_2024_jj9614c",
     "ecthr_fs_derogation_eng",
-    "ecthr_guide_art15_eng"
+    "ecthr_guide_art15_eng",
+    "nl_treatydb_tur_2023_earthquake"
   ],
-  "totalEntries": 27,
+  "totalEntries": 28,
   "distinctStates": 17,
   "entries": [
     {
@@ -573,6 +574,34 @@
       "officialReference": "JJ9209C Tr./005-275 (6 Apr 2021; registered 2 Apr) to JJ9225C Tr./005-279 (30 Apr 2021)",
       "sourceUrl": "https://www.coe.int/en/web/conventions/derogations-covid-19",
       "notes": "Second COVID-19 wave derogation (Parliament Decision No. 49 of 31 March 2021); ended 29 April 2021, withdrawal communicated 30 April 2021."
+    },
+    {
+      "entryId": "TUR-2023-EARTHQUAKE",
+      "stateIso3": "TUR",
+      "stateName": "Turkey",
+      "emergencyCategory": "natural_disaster",
+      "domesticActDate": "2023-02-08",
+      "effectStartDate": "2023-02-08",
+      "notificationDate": "2023-02-10",
+      "withdrawalEffectiveDate": "2023-05-09",
+      "withdrawalNotificationDate": "2023-05-12",
+      "terminationKind": "formalWithdrawal",
+      "stillActive": false,
+      "articleSpecMode": "explicitArticleList",
+      "referencedArticles": [
+        { "code": "Art.4", "paragraph": 2 },
+        { "code": "Art.5", "paragraph": null },
+        { "code": "Art.6", "paragraph": 1 },
+        { "code": "Art.8", "paragraph": null },
+        { "code": "Art.10", "paragraph": null },
+        { "code": "Art.11", "paragraph": null },
+        { "code": "P1-Art.1", "paragraph": null },
+        { "code": "P1-Art.2", "paragraph": null }
+      ],
+      "sourceId": "nl_treatydb_tur_2023_earthquake",
+      "officialReference": "Presidential Decision No. 6785 (8 February 2023), approved by the Grand National Assembly on 9 February 2023; CoE notifications JJ9457C Tr./005-304 (13 Feb 2023; registered 10 Feb), JJ9458C Tr./005-305, JJ9463C Tr./005-307, JJ9464C Tr./005-308; notice of 12 May 2023 that the State of Emergency ended on 9 May 2023",
+      "sourceUrl": "https://verdragenbank.overheid.nl/en/Treaty/Details/005132_p.html",
+      "notes": "Three-month State of Emergency in ten provinces (Adana, Adıyaman, Diyarbakır, Gaziantep, Hatay, Kahramanmaraş, Kilis, Malatya, Osmaniye, Şanlıurfa) after the 6 February 2023 Kahramanmaraş earthquakes. The initial notice named Arts. 4 § 2, 8, 10, 11 and P1 Arts. 1-2; the notice of 15 February 2023 added Arts. 5 and 6 § 1 (Presidential Decree No. 120); the notice of 20 February 2023 repeated Arts. 4 § 2 and 8 (Presidential Decree No. 122). The pinned source dates the initial notice 10 February 2023, and the identically worded parallel ICCPR Art. 4 notice to the UN Secretary-General is a letter dated 10 February 2023 (UN depositary notification C.N.49.2023.TREATIES-IV.4). Like the other 2000-2024 entries, notificationDate is meant as the CoE registration date. The Netherlands Treaty Database date column was calibrated against ten registration dates already in this register: it equals the registration date for ROU-2020, ARM-2020-COVID, ALB-2020, MKD-2020, SRB-2020, UKR-2022 and UKR-2024 and for the ARM-2020-MARTIAL withdrawal, and is one day later for SMR-2020 and LVA-2020-COVID-W2. It is never earlier. Its 10-02-2023 date is therefore taken as the registration date. The 13 February 2023 date in an editorial bracket of the 15 February entry is the date of the CoE document itself: the International Law Association's Committee on Human Rights in Times of Emergency, Final Report: Assessment of State practice in respect to times of emergency (submitted to the London Conference, footnote 44, https://www.ila-hq.org/en_GB/documents/ila-chrite-final-report-submitted-to-london-corrected-0824-1) cites 'Council of Europe, Notification - JJ9457C Tr./005-304 – Türkiye, 13 February 2023' next to the UN notice C.N.49.2023 of 10 February 2023. As in the 2020 entries (e.g. JJ9014C dated 18 Mar 2020, registered 17 Mar), the document date follows the registration date. Register-only addition: no ECtHR judgment on this derogation is encoded."
     },
     {
       "entryId": "UKR-2022-MARTIAL-INIT",

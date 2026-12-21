@@ -111,6 +111,17 @@
       "retrievedDate": "2026-12-13",
       "textFile": "art15_sources/ecthr_guide_art15_eng.md",
       "textSha256": "c0f78d241c4b772cd36208c50c7412a055e4d6570469e7ebc4ae786d7ca82222"
+    },
+    {
+      "id": "nl_treatydb_tur_2023_earthquake",
+      "title": "Netherlands Treaty Database, ETS No. 5 reservations and declarations: Türkiye Article 15 notices of 10, 15, 20 and 28 February 2023 and end-of-emergency notice of 12 May 2023",
+      "authority": "Netherlands Ministry of Foreign Affairs Treaty Database (reproducing Council of Europe Treaty Office notifications)",
+      "language": "en",
+      "authentic": false,
+      "url": "https://verdragenbank.overheid.nl/en/Treaty/Details/005132_p.html",
+      "retrievedDate": "2026-12-20",
+      "textFile": "art15_sources/nl_treatydb_tur_2023_earthquake.md",
+      "textSha256": "91074aba25d5b301d12d6dddfd8ed220bce4cc200381213bf4e1cd64cb110800"
     }
   ]
 }

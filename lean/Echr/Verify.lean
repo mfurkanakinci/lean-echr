@@ -2414,7 +2414,13 @@ def runVerifyJson (rawInput : String) : Except String (UInt32 × String) := do
     match root.getObjVal? "claims" with
     | .ok (Json.arr xs) => .ok xs.toList
     | .ok _ => .error "Top-level 'claims' must be a JSON array"
-    | .error _ => .ok [root]
+    | .error _ =>
+      -- A bare top-level object is accepted as a single claim; any other JSON value
+      -- (array, null, string, number, bool) is rejected here instead of surfacing later
+      -- as a misleading "Claim 'claim_1': missing required field 'kind'".
+      match root with
+      | Json.obj _ => .ok [root]
+      | _ => .error "Top-level JSON must be an object: a single claim or { \"claims\": [ ... ] }"
   let mut results : List Json := []
   let mut nConsistent : Nat := 0
   let mut nContradicted : Nat := 0

@@ -1,13 +1,13 @@
 {
-  "generatedDate": "2026-12-16",
+  "generatedDate": "2026-12-20",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "summary": {
     "totalNodes": 16,
     "totalModules": 24,
     "reasoningModules": 9,
-    "totalPublicTheorems": 931,
+    "totalPublicTheorems": 932,
     "universalTheorems": 708,
-    "concreteCaseTheorems": 223,
+    "concreteCaseTheorems": 224,
     "zeroAxiomTheorems": 63,
     "totalNegativeControls": 41,
     "totalTreatyAnchors": 60,
@@ -288,7 +288,7 @@
       "dependsOn": [
         "bp-core"
       ],
-      "theoremCount": 20,
+      "theoremCount": 21,
       "axiomClean": true,
       "keyTheorems": [
         {

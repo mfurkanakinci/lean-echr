@@ -8,7 +8,7 @@
     "criminal",
     "civil"
   ],
-  "as_of": "2026-12-16",
+  "as_of": "2026-12-20",
   "sources": [
     {
       "id": "convention_eng",
@@ -91,6 +91,14 @@
       "retrieved": "2026-12-13",
       "sha256": "c0f78d241c4b772cd36208c50c7412a055e4d6570469e7ebc4ae786d7ca82222",
       "localFile": "data/corpus/art15_sources/ecthr_guide_art15_eng.md"
+    },
+    {
+      "id": "nl_treatydb_tur_2023_earthquake",
+      "title": "Netherlands Treaty Database reproduction of Turkiye's Article 15 notices of February 2023 and end-of-emergency notice of 12 May 2023 (CoE JJ9457C, JJ9458C, JJ9463C, JJ9464C)",
+      "url": "https://verdragenbank.overheid.nl/en/Treaty/Details/005132_p.html",
+      "retrieved": "2026-12-20",
+      "sha256": "91074aba25d5b301d12d6dddfd8ed220bce4cc200381213bf4e1cd64cb110800",
+      "localFile": "data/corpus/art15_sources/nl_treatydb_tur_2023_earthquake.md"
     }
   ],
   "levels": [
@@ -107,13 +115,13 @@
   },
   "metrics": {
     "modules": 24,
-    "publicTheorems": 931,
+    "publicTheorems": 932,
     "universalTheorems": 708,
     "zeroAxiomTheorems": 63,
     "negativeControls": 41,
     "treatyTextChecksEnFr": 60,
     "blueprintNodes": 16,
-    "derogationRegisterEntries": 27,
+    "derogationRegisterEntries": 28,
     "derogatingStatesCovered": 17,
     "hudocMetadataRecords": 83089,
     "blindScaleEvalJudgments": 918,

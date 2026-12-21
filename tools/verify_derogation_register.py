@@ -37,6 +37,7 @@ CATEGORY_MAP = {
     "internal_unrest": "internalUnrest",
     "public_health": "publicHealth",
     "covid19_pandemic": "covid19Pandemic",
+    "natural_disaster": "naturalDisaster",
 }
 
 
