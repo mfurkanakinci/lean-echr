@@ -4,7 +4,7 @@
 Parses EVERY field of EVERY `DerogationEntry` and EVERY `StateBindingRecord` in
 `lean/Echr/Core/DerogationRegister.lean` (no substring windows!) and asserts exact
 structural equality against:
-  1. `data/art15_derogation_register.json` (27 canonical episodes across 17 States)
+  1. `data/art15_derogation_register.json` (28 canonical episodes across 17 States)
   2. `data/treaty_registry.json` (exact-day ECHR `bindingIntervals` for all 17 States)
   3. `data/corpus/provenance.json` (pinned CoE source snapshots and SHA-256 hashes)
 

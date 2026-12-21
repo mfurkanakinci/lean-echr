@@ -277,10 +277,10 @@ BLUEPRINT_NODES: list[dict[str, Any]] = [
         "category": "bilingual_and_register",
         "titleEn": "Article 15 Derogation Register (1957-2024) & VCLT Art. 33 EN-FR Concordance",
         "titleTr": "Madde 15 Askiya Alma Sicili (1957-2024) ve VCLT m. 33 EN-FR Metin Uyumu",
-        "summaryEn": "Kernel-verified register of 27 canonical Council of Europe Article 15 derogation episodes across all 17 derogating States (checking valid Gregorian chronology, explicit termination kinds, exact-day ECHR binding-interval membership including Greece's 1970-1974 gap, non-derogable hard-core flagging, and structural-clause flagging on Ukraine 2022 vs 2024) paired with 57-article English-French authentic text concordance and Arts. 8-11 legitimate-aim parity.",
-        "summaryTr": "17 taraf devletin 27 resmi Avrupa Konseyi m. 15 askiya alma bildirimini takvim gecerliligi, acik sona erme turu, kesin gunlu baglayicilik araligi (Yunanistan 1970-1974 boslugu dahil), cekirdek hak kilidi ve yapisal madde bayragi (Ukrayna 2022/2024) bakimindan dogrulayan sicil ile 57 maddelik resmi Ingilizce-Fransizca VCLT m. 33 metin uyumu.",
+        "summaryEn": "Kernel-verified register of 28 canonical Council of Europe Article 15 derogation episodes across all 17 derogating States (checking valid Gregorian chronology, explicit termination kinds, exact-day ECHR binding-interval membership including Greece's 1970-1974 gap, non-derogable hard-core flagging, structural-clause flagging on Ukraine 2022 vs 2024, and Turkiye 2023 earthquake Art. 4 § 2 derogability) paired with 57-article English-French authentic text concordance and Arts. 8-11 legitimate-aim parity.",
+        "summaryTr": "17 taraf devletin 28 resmi Avrupa Konseyi m. 15 askiya alma bildirimini takvim gecerliligi, acik sona erme turu, kesin gunlu baglayicilik araligi (Yunanistan 1970-1974 boslugu dahil), cekirdek hak kilidi, yapisal madde bayragi (Ukrayna 2022/2024) ve Turkiye 2023 deprem m. 4 § 2 askiya alinabilirligi bakimindan dogrulayan sicil ile 57 maddelik resmi Ingilizce-Fransizca VCLT m. 33 metin uyumu.",
         "provisions": [
-            "Art. 15 §§ 1-3 (17 States, 27 episodes)",
+            "Art. 15 §§ 1-3 (17 States, 28 episodes)",
             "Arts. 8-11 § 2 EN-FR closed aims",
             "Final Clause (Rome, 4 Nov 1950, EN & FR equally authentic)",
             "VCLT Art. 33",
