@@ -1930,7 +1930,10 @@ private def readingCountsByArticleJson (entries : List ReadingEntry) : Json :=
     let counts := (entries.filter (fun e => e.baseCase.article == a)).map (fun e => Json.num e.readings.length)
     (a, Json.arr counts.toArray))
 
-private def evalSingleQueryJson (j : Json) : Except String Json := do
+/-- Evaluate one query. Single objects and batch items share this path, so `excludeCaseId`
+    and the seed flags mean the same thing whether or not a shared pool is present. -/
+private def evalQueryJson (sharedExtras : List ReadingEntry)
+    (defaultIncludeSeeds defaultExpandSeeds : Bool) (j : Json) : Except String Json := do
   checkOptionalKind j
   let qid := match j.getObjValAs? String "queryId" with | .ok s => s | .error _ => "q"
   let artRaw ← j.getObjValAs? String "article"
@@ -1942,8 +1945,9 @@ private def evalSingleQueryJson (j : Json) : Except String Json := do
     match j.getObjVal? "dimensions" with
     | .ok dv => parseDimsObj specs art dv
     | .error _ => .ok []
-  let includeSeeds := match j.getObjValAs? Bool "includeSeeds" with | .ok b => b | .error _ => true
-  let expandSeeds := match j.getObjValAs? Bool "expandSeeds" with | .ok b => b | .error _ => true
+  let excludeId := match j.getObjValAs? String "excludeCaseId" with | .ok s => some s | .error _ => none
+  let includeSeeds := match j.getObjValAs? Bool "includeSeeds" with | .ok b => b | .error _ => defaultIncludeSeeds
+  let expandSeeds := match j.getObjValAs? Bool "expandSeeds" with | .ok b => b | .error _ => defaultExpandSeeds
   let computeFlips := match j.getObjValAs? Bool "computeCounterfactuals" with | .ok b => b | .error _ => true
   let seedEntries :=
     if !includeSeeds then []
@@ -1954,9 +1958,13 @@ private def evalSingleQueryJson (j : Json) : Except String Json := do
     | .ok (Json.arr arr) => arr.toList.mapM (parseExtraEntry specs)
     | .ok _ => .error "extraCases must be a JSON array"
     | .error _ => .ok []
+  let combined := seedEntries ++ sharedExtras ++ extraEntries
+  let entries := match excludeId with
+    | some eid => combined.filter (fun e => e.baseCase.caseId != eid)
+    | none => combined
   let rs : CaseReadingSpace := {
     specs      := specs
-    entries    := seedEntries ++ extraEntries
+    entries    := entries
     departures := defaultStrasbourgCaseBase.departures
   }
   let target : TargetCase := { article := art, dims := dims }
@@ -1996,58 +2004,7 @@ def runReadingInvarianceJson (raw : String) : Except String (UInt32 × String) :
       else if topExpandSeeds then defaultStrasbourgReadingSpace.entries
       else defaultStrasbourgCaseBase.cases.map (fun p => { baseCase := p, readings := [originalReading p] })
     let baseEntries := topSeedEntries ++ sharedExtras
-    let results ← arr.toList.mapM fun item => do
-      if sharedExtras.isEmpty then
-        evalSingleQueryJson item
-      else
-        checkOptionalKind item
-        let qid := match item.getObjValAs? String "queryId" with | .ok s => s | .error _ => "q"
-        let artRaw ← item.getObjValAs? String "article"
-        let art ← normArticle artRaw
-        let dateStr ← item.getObjValAs? String "queryDate"
-        let qDate ← match parseIsoDate dateStr with | some d => .ok d | none => .error s!"invalid queryDate '{dateStr}'"
-        let dims ←
-          match item.getObjVal? "dimensions" with
-          | .ok dv => parseDimsObj specs art dv
-          | .error _ => .ok []
-        let excludeId := match item.getObjValAs? String "excludeCaseId" with | .ok s => some s | .error _ => none
-        let computeFlips := match item.getObjValAs? Bool "computeCounterfactuals" with | .ok b => b | .error _ => true
-        let itemIncludeSeeds := match item.getObjValAs? Bool "includeSeeds" with | .ok b => b | .error _ => topIncludeSeeds
-        let itemExpandSeeds := match item.getObjValAs? Bool "expandSeeds" with | .ok b => b | .error _ => topExpandSeeds
-        let itemSeedEntries :=
-          if !itemIncludeSeeds then []
-          else if itemExpandSeeds then defaultStrasbourgReadingSpace.entries
-          else defaultStrasbourgCaseBase.cases.map (fun p => { baseCase := p, readings := [originalReading p] })
-        let itemExtras ←
-          match item.getObjVal? "extraCases" with
-          | .ok (Json.arr iArr) => iArr.toList.mapM (parseExtraEntry specs)
-          | .ok _ => .error "extraCases must be a JSON array"
-          | .error _ => .ok []
-        let combined := itemSeedEntries ++ sharedExtras ++ itemExtras
-        let entries := match excludeId with
-          | some eid => combined.filter (fun e => e.baseCase.caseId != eid)
-          | none => combined
-        let rs : CaseReadingSpace := {
-          specs      := specs
-          entries    := entries
-          departures := defaultStrasbourgCaseBase.departures
-        }
-        let target : TargetCase := { article := art, dims := dims }
-        let res := evalReadingInvariantAt rs qDate target Verdict.mkSat
-        let flips := if computeFlips then findCounterfactualFlips rs qDate target Verdict.mkSat else []
-        return Json.mkObj [
-          ("queryId", Json.str qid),
-          ("article", Json.str art),
-          ("queryDate", Json.str dateStr),
-          ("invariantStatus", Json.str res.invariantStatus.toCode),
-          ("combinedStatus", Json.str (match res.combinedVerdict.status with | .sat => "sat" | .viol => "viol" | .undet => "undet" | .conf => "conf")),
-          ("mustSupportApplicant", Json.arr (res.mustSupportApplicant.map Json.str).toArray),
-          ("maySupportApplicant", Json.arr (res.maySupportApplicant.map Json.str).toArray),
-          ("mustSupportState", Json.arr (res.mustSupportState.map Json.str).toArray),
-          ("maySupportState", Json.arr (res.maySupportState.map Json.str).toArray),
-          ("readingSensitiveIds", Json.arr (res.readingSensitiveIds.map Json.str).toArray),
-          ("counterfactualFlips", Json.arr (flips.map flipToJson).toArray)
-        ]
+    let results ← arr.toList.mapM (evalQueryJson sharedExtras topIncludeSeeds topExpandSeeds)
     let out := Json.mkObj [
       ("count", Json.num results.length),
       ("poolReadingCountsByArticle", readingCountsByArticleJson baseEntries),
@@ -2056,7 +2013,7 @@ def runReadingInvarianceJson (raw : String) : Except String (UInt32 × String) :
     return (0, out.compress)
   | .ok _ => .error "batch must be a JSON array"
   | .error _ =>
-    let r ← evalSingleQueryJson j
+    let r ← evalQueryJson [] true true j
     return (0, r.compress)
 
 /-! ### 9. Non-Vacuous vs Vacuous Invariance Diagnosis & Same-Day Boundary -/

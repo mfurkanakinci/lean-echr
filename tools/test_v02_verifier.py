@@ -2403,6 +2403,36 @@ def main():
     assert ri_out["same_day_vacuous"]["mustSupportApplicant"] == []
     assert ri_out["prior_day_nonvacuous"]["invariantStatus"] == "invariant_applicant"
     assert ri_out["prior_day_nonvacuous"]["mustSupportApplicant"] == ["P_PRIOR"]
+
+    # excludeCaseId and the seed flags must mean the same thing on the single, empty-pool
+    # batch and shared-pool batch paths. The held-out case predates the query date, so only
+    # excludeCaseId (not the chronological cutoff) can keep it out.
+    def ri_entry(cid):
+        return {"caseId": cid, "article": "Art.10", "decisionDate": "2001-01-01", "formation": "CH",
+                "holding": "applicant", "ratioFactors": {"art10_speech_public_interest": 2},
+                "counterFactors": {}, "canonicalExpansion": False}
+
+    def ri_run(payload):
+        p = subprocess.run([str(echr_bin), "reading-invariance", "--stdin"], input=json.dumps(payload),
+                           text=True, capture_output=True, check=True)
+        return json.loads(p.stdout)
+
+    item = {"queryId": "held_out", "article": "Art.10", "queryDate": "2020-01-01",
+            "dimensions": {"art10_speech_public_interest": 3}, "computeCounterfactuals": False,
+            "includeSeeds": False, "extraCases": [ri_entry("HELD_OUT")], "excludeCaseId": "HELD_OUT"}
+    assert ri_run(item)["mustSupportApplicant"] == []
+    assert ri_run({"batch": [item]})["results"][0]["mustSupportApplicant"] == []
+    shared = {"sharedExtraCases": [ri_entry("OTHER")], "batch": [item]}
+    assert ri_run(shared)["results"][0]["mustSupportApplicant"] == ["OTHER"]
+
+    # A batch-level includeSeeds=false must apply with an empty shared pool too.
+    inherited = {"queryId": "seeded", "article": "Art.10", "queryDate": "2030-01-01",
+                 "computeCounterfactuals": False,
+                 "dimensions": {"art10_speech_public_interest": "unknown", "art10_sanction_severity": 2, "art10_factual_basis_good_faith": "unknown", "art10_hate_violence_incitement": 0, "art10_domestic_balancing_quality": 2}}
+    seeded = ri_run({"batch": [inherited]})["results"][0]
+    unseeded = ri_run({"includeSeeds": False, "batch": [inherited]})["results"][0]
+    assert seeded["maySupportApplicant"] or seeded["maySupportState"], "query must match at least one seed"
+    assert unseeded["maySupportApplicant"] == [] and unseeded["maySupportState"] == []
     passed += 1
 
     # 40. HUDOC title normalization for non-decomposable Latin letters and respondent aliases:
